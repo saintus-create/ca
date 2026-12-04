@@ -61,9 +61,11 @@ const TOOLS: Array<[string, string]> = [
   ['Rule search', 'The Rules of Court in full, with a named rule number matched exactly.'],
   ['Case search', 'Family case annotations locally, plus published Supreme Court and Court of Appeal opinions live via CourtListener.'],
   ['Authority network', 'For any section: the official cross-references in and out of it, the case annotations linked to it, and the Digest topics that cite the connected case law. Built from the corpus, so it is instant and auditable.'],
-  ['Citation lookup', 'The exact record behind a citation the question names: a code section, a rule of court, a rule of professional conduct, a bill, a form number, or a case annotation.'],
+  ['Citation lookup', 'The exact record behind a citation the question names: a code section, a rule of court, a rule of professional conduct, a bill, a form number, a jury instruction, or a case annotation.'],
   ['Deadline calculator', 'Court deadlines computed from trigger dates — motion notice periods, unlawful detainer answer time, three-day pay-or-quit notices, appeal time, the six-month limit to set aside a default, probate creditor claims — with court days and judicial holidays (Gov. Code § 6700, CCP § 135) applied, the CCP § 12a roll-forward rule, and the governing rule text quoted from the corpus. Local rules and the court calendar always control.'],
   ['Open data', 'data.ca.gov, California’s open data portal: datasets from state agencies and many cities and counties, searched live and keyless.'],
+  ['Jury instructions', 'The 2026 edition of the Civil Jury Instructions (CACI) — 667 instructions in full: the elements, definitions, and standards juries are given in civil cases, by instruction number or topic.'],
+  ['Judicial discipline', 'Published Commission on Judicial Performance records — decisions, suspension, removal, censure, and public admonishment orders against California judges, with judge names, dates, and dispositions. Published disciplinary documents; the disposition and date are relayed exactly.'],
   ['Web research', 'When a Firecrawl key is configured: live web search, scraping, and full-text bill search alongside the corpus.'],
 ]
 
