@@ -1,0 +1,334 @@
+{
+  "format": "caleginfo-corpus-clean-v1",
+  "source_format": "fern-corpus-index-v1",
+  "datasets": [
+    {
+      "file": "cases/FAM_CASES.jsonl.gz",
+      "rows": 65,
+      "sha256": "98c84a2d7c0b3f5d21d3223825fc8b3967efe5d878ceaf605fb25f7b50dcb3d8"
+    },
+    {
+      "file": "directory/DIRECTORY.jsonl.gz",
+      "rows": 570,
+      "sha256": "5d3416ae912bc537db27cb822fc08ffa4b7413316530f10adfc24d74a841d991"
+    },
+    {
+      "file": "forms/FORMS.jsonl.gz",
+      "rows": 1670,
+      "sha256": "8cee52c7a16817994cd3a6714319b3e7ccfe06f660ed1dc5072b7cec58fbecc5"
+    },
+    {
+      "file": "law/BPC.jsonl.gz",
+      "rows": 11618,
+      "sha256": "780b695ecddad3d24f7cabc3e71af48d65a6d89f53b4ff03ea58b866b44add37"
+    },
+    {
+      "file": "law/CCP.jsonl.gz",
+      "rows": 4040,
+      "sha256": "d625fc87f9cd0fe71c0390e4d46bdcf6c1baae60066b755b5c800a3985272f79"
+    },
+    {
+      "file": "law/CIV.jsonl.gz",
+      "rows": 4726,
+      "sha256": "96b3b92f79d3f19fdbb0a1c5ac15eb64a7219884278ab0a57ea8295db2c645df"
+    },
+    {
+      "file": "law/COM.jsonl.gz",
+      "rows": 746,
+      "sha256": "ea679dcd6d97acde49b7eab0673f4ff0e7cba000afa3407b2ba304c577c55a57"
+    },
+    {
+      "file": "law/CONS.jsonl.gz",
+      "rows": 404,
+      "sha256": "a7f416e27863f78861b7c6cdf0b7f1f0cb3cca0dd719efd64fdf560eda56aafe"
+    },
+    {
+      "file": "law/CORP.jsonl.gz",
+      "rows": 2840,
+      "sha256": "cff16cc8e21d00cf03debd9e660d7846b9e2d41505ee644b3073104fe595aa7f"
+    },
+    {
+      "file": "law/EDC.jsonl.gz",
+      "rows": 13505,
+      "sha256": "89c4627453bd29f921b0a4b53eb5994666e904fcba473a3e5fdd3e4515a585f0"
+    },
+    {
+      "file": "law/ELEC.jsonl.gz",
+      "rows": 2821,
+      "sha256": "65200a65b4fd685516ee66a028b621e68700a7f36256cb824186e7e0a9bab360"
+    },
+    {
+      "file": "law/EVID.jsonl.gz",
+      "rows": 603,
+      "sha256": "4aadc2ef72dc4fa17fced4d1672ccb9b59a42bfdb93078614f9fe55c3d92bfae"
+    },
+    {
+      "file": "law/FAC.jsonl.gz",
+      "rows": 11266,
+      "sha256": "1309a1b4ad170f58c09eaf1e1c4ed9247ae162f38e2ced49c1845bf9b99fde14"
+    },
+    {
+      "file": "law/FAM.jsonl.gz",
+      "rows": 1946,
+      "sha256": "70114342aba265827d4f4b76cac2f0bd3456664e379fdb0926042d9e7e7afc39"
+    },
+    {
+      "file": "law/FGC.jsonl.gz",
+      "rows": 2670,
+      "sha256": "9b3403309c9f843193135bc7178a73dc31340e79625370636040ca2c0680f107"
+    },
+    {
+      "file": "law/FIN.jsonl.gz",
+      "rows": 3824,
+      "sha256": "985a058cbf8510ea9a4f6a7608c32cbc109449ce4d93fb605519b7d14e3c7c47"
+    },
+    {
+      "file": "law/GOV.jsonl.gz",
+      "rows": 24789,
+      "sha256": "d2612a97b208dff9b6efa115d03facac5e0e105cb4031aacc3729dac6854f359"
+    },
+    {
+      "file": "law/HNC.jsonl.gz",
+      "rows": 1528,
+      "sha256": "506a05fe8dc66c207a800e7dfe5da1120db4e130a6e85ec63231225615edb643"
+    },
+    {
+      "file": "law/HSC.jsonl.gz",
+      "rows": 20438,
+      "sha256": "32b7264e2e3e46d1be5e7f2d9bab5b075d0cc65d7cf3be01de782e8d762cf4c2"
+    },
+    {
+      "file": "law/INS.jsonl.gz",
+      "rows": 5033,
+      "sha256": "639086c415be73a8324125e2fe6048e12936ca7bc1854ba3667b3534a7b458e8"
+    },
+    {
+      "file": "law/LAB.jsonl.gz",
+      "rows": 2943,
+      "sha256": "42befdba19abfc645ef9edfe9998d4ba0508922b862489bcc5b160c8059ac87b"
+    },
+    {
+      "file": "law/MVC.jsonl.gz",
+      "rows": 1384,
+      "sha256": "4c714171d3c5f3bc8d84f4d0ca1895e8ac33fb8fae8797574b35a60d0441f6be"
+    },
+    {
+      "file": "law/PCC.jsonl.gz",
+      "rows": 1940,
+      "sha256": "4d8ed8b87da7733f886f0fc71b2e71825cd0ec5138c79650c56b2cf181f21a6b"
+    },
+    {
+      "file": "law/PEN.jsonl.gz",
+      "rows": 6476,
+      "sha256": "19a409702a37f702f163f664858126f8343d36b026339477ac038792cf2e0c2f"
+    },
+    {
+      "file": "law/PRC.jsonl.gz",
+      "rows": 9528,
+      "sha256": "436832d64248a8effd11bb38f01ac50eaa1f630d65c5d9b71e2905d7caeae108"
+    },
+    {
+      "file": "law/PROB.jsonl.gz",
+      "rows": 3274,
+      "sha256": "56fb668b9eec97f4aed8dcaced11955d8bb6257fb10edafbe1745cd3cea1f22e"
+    },
+    {
+      "file": "law/PUC.jsonl.gz",
+      "rows": 8812,
+      "sha256": "6d2309922cdd41eec4f9083f9c29ad736c91bad434daedebb1cc7786806f15fb"
+    },
+    {
+      "file": "law/RTC.jsonl.gz",
+      "rows": 8499,
+      "sha256": "ea09c79bff5047603440adecbf7f2dccba635e42b02285040ec7be1bfaec7422"
+    },
+    {
+      "file": "law/SHC.jsonl.gz",
+      "rows": 5218,
+      "sha256": "e9effae901b641259567f10b100bea901276ae725dffb6874b500140b15e922b"
+    },
+    {
+      "file": "law/UIC.jsonl.gz",
+      "rows": 1269,
+      "sha256": "67f22d61138c19c5c065f20e0749182ae2a857860fa623dddac3c55b9cf835c9"
+    },
+    {
+      "file": "law/VEH.jsonl.gz",
+      "rows": 4247,
+      "sha256": "59d0af2ca3c0c369477248706f42eb3845c4974232c1acf07b6f3c3f513bbf06"
+    },
+    {
+      "file": "law/WAT.jsonl.gz",
+      "rows": 12106,
+      "sha256": "ea280246f690f3858c9248f0c8eeeaa83c52e4b384e9f1718c2e50001b313a65"
+    },
+    {
+      "file": "law/WIC.jsonl.gz",
+      "rows": 8064,
+      "sha256": "657d3817448253d7fa233eb8b0c04cef3f11a73d3cbc0afc07ce8d7cf86720ac"
+    },
+    {
+      "file": "legislation/BILLS.jsonl.gz",
+      "rows": 5062,
+      "sha256": "6b477dc5f06adafd8a97ef209729abd4a03f0a1539e7ed575fe7225f6873c2a8"
+    },
+    {
+      "file": "library/CROSSREF.jsonl.gz",
+      "rows": 3050,
+      "sha256": "97e36fad7d916e4ac969bfb58bf137dc3b4731894c3940c1e4a2ffdf2c2f34b3"
+    },
+    {
+      "file": "library/RPC.jsonl.gz",
+      "rows": 65,
+      "sha256": "fe06fac32a8d19042f2e41841bb019517f8d8a79f6fc72d392433b7f10f41fc7"
+    },
+    {
+      "file": "library/wp-digest.jsonl.gz",
+      "rows": 4672,
+      "sha256": "08e2598d5bdd8f57221387e948d350035bd1f82607012f29f50c9d124eebb33b"
+    },
+    {
+      "file": "rules/ROC.jsonl.gz",
+      "rows": 1501,
+      "sha256": "d2e829fea91b9e6702bc6861abb04d8ff7d5f492bf22b7371a5488da5d097edd"
+    },
+    {
+      "file": "instructions/CACI.jsonl.gz",
+      "rows": 667,
+      "sha256": "5704c2f29560161e83bed1f5ac5291fbb6b8e8b6300b44213f98e17a1046b8c5"
+    }
+  ],
+  "assets": {
+    "law/BPC.jsonl.gz": [
+      "law/BPC.jsonl.gz.b64.part001",
+      "law/BPC.jsonl.gz.b64.part002",
+      "law/BPC.jsonl.gz.b64.part003"
+    ],
+    "law/CCP.jsonl.gz": [
+      "law/CCP.jsonl.gz.b64"
+    ],
+    "law/CIV.jsonl.gz": [
+      "law/CIV.jsonl.gz.b64"
+    ],
+    "law/COM.jsonl.gz": [
+      "law/COM.jsonl.gz.b64"
+    ],
+    "law/CONS.jsonl.gz": [
+      "law/CONS.jsonl.gz.b64"
+    ],
+    "law/CORP.jsonl.gz": [
+      "law/CORP.jsonl.gz.b64"
+    ],
+    "law/EDC.jsonl.gz": [
+      "law/EDC.jsonl.gz.b64.part001",
+      "law/EDC.jsonl.gz.b64.part002",
+      "law/EDC.jsonl.gz.b64.part003"
+    ],
+    "law/ELEC.jsonl.gz": [
+      "law/ELEC.jsonl.gz.b64"
+    ],
+    "law/EVID.jsonl.gz": [
+      "law/EVID.jsonl.gz.b64"
+    ],
+    "law/FAC.jsonl.gz": [
+      "law/FAC.jsonl.gz.b64"
+    ],
+    "law/FAM.jsonl.gz": [
+      "law/FAM.jsonl.gz.b64"
+    ],
+    "law/FGC.jsonl.gz": [
+      "law/FGC.jsonl.gz.b64"
+    ],
+    "law/FIN.jsonl.gz": [
+      "law/FIN.jsonl.gz.b64"
+    ],
+    "law/GOV.jsonl.gz": [
+      "law/GOV.jsonl.gz.b64.part001",
+      "law/GOV.jsonl.gz.b64.part002",
+      "law/GOV.jsonl.gz.b64.part003",
+      "law/GOV.jsonl.gz.b64.part004",
+      "law/GOV.jsonl.gz.b64.part005"
+    ],
+    "law/HNC.jsonl.gz": [
+      "law/HNC.jsonl.gz.b64"
+    ],
+    "law/HSC.jsonl.gz": [
+      "law/HSC.jsonl.gz.b64.part001",
+      "law/HSC.jsonl.gz.b64.part002",
+      "law/HSC.jsonl.gz.b64.part003",
+      "law/HSC.jsonl.gz.b64.part004",
+      "law/HSC.jsonl.gz.b64.part005"
+    ],
+    "law/INS.jsonl.gz": [
+      "law/INS.jsonl.gz.b64"
+    ],
+    "law/LAB.jsonl.gz": [
+      "law/LAB.jsonl.gz.b64"
+    ],
+    "law/MVC.jsonl.gz": [
+      "law/MVC.jsonl.gz.b64"
+    ],
+    "law/PCC.jsonl.gz": [
+      "law/PCC.jsonl.gz.b64"
+    ],
+    "law/PEN.jsonl.gz": [
+      "law/PEN.jsonl.gz.b64"
+    ],
+    "law/PRC.jsonl.gz": [
+      "law/PRC.jsonl.gz.b64"
+    ],
+    "law/PROB.jsonl.gz": [
+      "law/PROB.jsonl.gz.b64"
+    ],
+    "law/PUC.jsonl.gz": [
+      "law/PUC.jsonl.gz.b64"
+    ],
+    "law/RTC.jsonl.gz": [
+      "law/RTC.jsonl.gz.b64"
+    ],
+    "law/SHC.jsonl.gz": [
+      "law/SHC.jsonl.gz.b64"
+    ],
+    "law/UIC.jsonl.gz": [
+      "law/UIC.jsonl.gz.b64"
+    ],
+    "law/VEH.jsonl.gz": [
+      "law/VEH.jsonl.gz.b64"
+    ],
+    "law/WAT.jsonl.gz": [
+      "law/WAT.jsonl.gz.b64"
+    ],
+    "law/WIC.jsonl.gz": [
+      "law/WIC.jsonl.gz.b64.part001",
+      "law/WIC.jsonl.gz.b64.part002",
+      "law/WIC.jsonl.gz.b64.part003"
+    ],
+    "legislation/BILLS.jsonl.gz": [
+      "legislation/BILLS.jsonl.gz.b64"
+    ],
+    "rules/ROC.jsonl.gz": [
+      "rules/ROC.jsonl.gz.b64"
+    ],
+    "forms/FORMS.jsonl.gz": [
+      "forms/FORMS.jsonl.gz.b64"
+    ],
+    "cases/FAM_CASES.jsonl.gz": [
+      "cases/FAM_CASES.jsonl.gz.b64"
+    ],
+    "directory/DIRECTORY.jsonl.gz": [
+      "directory/DIRECTORY.jsonl.gz.b64"
+    ],
+    "library/wp-digest.jsonl.gz": [
+      "library/wp-digest.jsonl.gz.b64"
+    ],
+    "library/RPC.jsonl.gz": [
+      "library/RPC.jsonl.gz.b64"
+    ],
+    "library/CROSSREF.jsonl.gz": [
+      "library/CROSSREF.jsonl.gz.b64"
+    ],
+    "instructions/CACI.jsonl.gz": [
+      "instructions/CACI.jsonl.gz.b64"
+    ]
+  }
+}

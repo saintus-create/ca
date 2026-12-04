@@ -1,0 +1,61 @@
+name: Weekly retrieval eval
+
+# Recurring quality gate: every Monday the golden-question eval runs against
+# the shipped corpus, alongside the full test suite and a production build.
+# Reports land in reports/ and are uploaded as artifacts, so retrieval
+# regressions surface without anyone watching. Fails the run when recall@5
+# drops below the 0.8 floor (--min-recall5).
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch:
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit + SSE tests
+        run: |
+          node --experimental-strip-types scripts/test-units.mjs
+          node --experimental-strip-types scripts/test-sse.mjs
+
+      - name: Production build
+        run: npm run build
+
+      - name: Smoke test (against the production build)
+        run: node --experimental-strip-types scripts/smoke.mjs
+
+      - name: Retrieval eval (39+ golden questions, recall@5 floor 0.8)
+        run: node --experimental-strip-types scripts/eval-harness.mjs --min-recall5
+
+      - name: Upload eval reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: warn
+
+      - name: Commit refreshed reports back to the repo
+        if: success() && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "eval-bot"
+          git config user.email "eval-bot@users.noreply.github.com"
+          git add reports/ || true
+          git diff --cached --quiet || git commit -m "chore: weekly eval reports $(date -u +%F)"
+          git push || echo "push skipped (no credentials in this environment)"

@@ -1,0 +1,331 @@
+
+/* Neue Haas Grotesk Display Pro — the interface typeface. */
+@font-face {
+  font-family: "Neue Haas Grotesk Display Pro";
+  src: url("/fonts/NeueHaasDisplayRoman.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Neue Haas Grotesk Display Pro";
+  src: url("/fonts/NeueHaasDisplayLight.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Neue Haas Grotesk Display Pro";
+  src: url("/fonts/NeueHaasDisplayMedium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Neue Haas Grotesk Display Pro";
+  src: url("/fonts/NeueHaasDisplayBold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Typography tokens
+   Public Sans is self-hosted (see app/layout.tsx). These are the families that
+   Tailwind's `font-sans` / `font-mono` utilities resolve to. Previously
+   tailwind.config.ts pointed `sans` at `--font-inter`, which nothing defines,
+   and Tailwind v4 never loads that config anyway - so every glyph in the app
+   was falling back to the OS UI font.
+--------------------------------------------------------------------------- */
+@theme inline {
+  /* Body copy: Public Sans, the California design system typeface, drawn for
+     text sizes. */
+  --font-body: "Public Sans Variable", "Public Sans", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Display: headings and the interface chrome only. */
+  --font-display: "Neue Haas Grotesk Display Pro", "Public Sans Variable", "Public Sans", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-display);
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  --text-xs--line-height: 1.25rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base--line-height: 1.55;
+  --text-lg--line-height: 1.55;
+  --text-xl--line-height: 1.4;
+  --text-2xl--line-height: 1.3;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Design-system colour tokens. Higher-contrast muted text and borders. */
+@theme {
+  --color-background: hsl(0 0% 100%);
+  --color-foreground: hsl(240 10% 3.9%);
+  --color-card: hsl(0 0% 100%);
+  --color-card-foreground: hsl(240 10% 3.9%);
+  --color-popover: hsl(0 0% 100%);
+  --color-popover-foreground: hsl(240 10% 3.9%);
+  --color-primary: hsl(240 5.9% 10%);
+  --color-primary-foreground: hsl(0 0% 98%);
+  --color-secondary: hsl(240 4.8% 95.9%);
+  --color-secondary-foreground: hsl(240 5.9% 10%);
+  --color-muted: hsl(240 4.8% 95.9%);
+  --color-muted-foreground: hsl(240 5% 28%);
+  --color-accent: hsl(240 4.8% 95.9%);
+  --color-accent-foreground: hsl(240 5.9% 10%);
+  --color-destructive: hsl(0 84.2% 60.2%);
+  --color-destructive-foreground: hsl(0 0% 98%);
+  --color-border: hsl(240 6% 78%);
+  --color-input: hsl(240 6% 78%);
+  --color-ring: hsl(240 10% 3.9%);
+  --color-chart-1: hsl(12 76% 61%);
+  --color-chart-2: hsl(173 58% 39%);
+  --color-chart-3: hsl(197 37% 24%);
+  --color-chart-4: hsl(43 74% 66%);
+  --color-chart-5: hsl(27 87% 67%);
+  --color-sidebar: hsl(0 0% 100%);
+  --color-sidebar-foreground: hsl(240 10% 3.9%);
+  --color-sidebar-accent: hsl(240 4.8% 95.9%);
+  --color-sidebar-accent-foreground: hsl(240 5.9% 10%);
+  --color-sidebar-border: hsl(240 6% 78%);
+  --color-sidebar-ring: hsl(240 10% 3.9%);
+  /* Motion: one duration scale and two easings, used instead of ad-hoc
+     duration-[160ms] / ease-[cubic-bezier(...)] values at call sites. */
+  --duration-fast: 140ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --color-brand: #22364a;
+  --color-brand-foreground: oklch(0.985 0 0);
+  --color-citation: #8a6d1a;
+  --color-citation-foreground: #8a6d1a;
+  --radius: 0.5rem;
+}
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --color-sidebar: hsl(240 8% 6%);
+    --color-sidebar-foreground: hsl(0 0% 98%);
+    --color-sidebar-accent: hsl(240 3.7% 15.9%);
+    --color-sidebar-accent-foreground: hsl(0 0% 98%);
+    --color-sidebar-border: hsl(240 4% 28%);
+    --color-sidebar-ring: hsl(240 4.9% 83.9%);
+    --color-background: hsl(240 10% 3.9%);
+    --color-foreground: hsl(0 0% 98%);
+    --color-card: hsl(240 10% 3.9%);
+    --color-card-foreground: hsl(0 0% 98%);
+    --color-popover: hsl(240 10% 3.9%);
+    --color-popover-foreground: hsl(0 0% 98%);
+    --color-primary: hsl(0 0% 98%);
+    --color-primary-foreground: hsl(240 5.9% 10%);
+    --color-secondary: hsl(240 3.7% 15.9%);
+    --color-secondary-foreground: hsl(0 0% 98%);
+    --color-muted: hsl(240 3.7% 15.9%);
+    --color-muted-foreground: hsl(240 5% 78%);
+    --color-accent: hsl(240 3.7% 15.9%);
+    --color-accent-foreground: hsl(0 0% 98%);
+    --color-destructive: hsl(0 62.8% 30.6%);
+    --color-destructive-foreground: hsl(0 0% 98%);
+    --color-border: hsl(240 4% 28%);
+    --color-input: hsl(240 4% 28%);
+    --color-ring: hsl(240 4.9% 83.9%);
+    --color-chart-1: hsl(220 70% 50%);
+    --color-chart-2: hsl(160 60% 45%);
+    --color-chart-3: hsl(30 80% 55%);
+    --color-chart-4: hsl(280 65% 60%);
+    --color-chart-5: hsl(340 75% 55%);
+    --color-brand: #33506b;
+    --color-brand-foreground: oklch(0.985 0 0);
+    --color-citation: #d3ab55;
+    --color-citation-foreground: #d3ab55;
+  }
+
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-foreground) 25%, transparent) transparent;
+  }
+
+  /* Keyboard focus is visible everywhere, from one rule, on the ring token. */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  /* Motion that carries meaning is suppressed for anyone who asked for less. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  .markdown-content {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.65;
+    letter-spacing: -0.003em;
+    color: var(--color-foreground);
+    overflow-wrap: break-word;
+  }
+
+  /* The renderer wraps its HTML in a div, so the rhythm rules have to reach
+     one level in or paragraphs run together. */
+  .markdown-content > div > :first-child { margin-top: 0; }
+  .markdown-content > div > :last-child { margin-bottom: 0; }
+  .markdown-content > div > * + * { margin-top: 0.875rem; }
+  .markdown-content > div > * + h2 { margin-top: 1.5rem; }
+  .markdown-content > div > * + h3 { margin-top: 1.25rem; }
+  .markdown-content > div > h1 + *,
+  .markdown-content > div > h2 + *,
+  .markdown-content > div > h3 + * { margin-top: 0.5rem; }
+
+  .markdown-content > :first-child { margin-top: 0; }
+  .markdown-content > :last-child { margin-bottom: 0; }
+  .markdown-content > * + * { margin-top: 0.875rem; }
+  .markdown-content > * + h1 { margin-top: 1.75rem; }
+  .markdown-content > * + h2 { margin-top: 1.5rem; }
+  .markdown-content > * + h3 { margin-top: 1.25rem; }
+  .markdown-content > * + h4 { margin-top: 1.125rem; }
+  .markdown-content > h1 + *,
+  .markdown-content > h2 + *,
+  .markdown-content > h3 + *,
+  .markdown-content > h4 + * { margin-top: 0.5rem; }
+  .markdown-content p { text-wrap: pretty; }
+  .markdown-content h1,
+  .markdown-content h2,
+  .markdown-content h3,
+  .markdown-content h4 {
+    color: var(--color-foreground);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .markdown-content h1 { font-size: 1.375rem; }
+  .markdown-content h2 { font-size: 1.2rem; }
+  .markdown-content h3 { font-size: 1.05rem; }
+  .markdown-content h4 { font-size: 1rem; }
+  .markdown-content a {
+    color: var(--color-citation);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .markdown-content code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+  }
+  .markdown-content pre {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+    background: var(--color-muted);
+    padding: 0.75rem 1rem;
+  }
+  .markdown-content ul { list-style: disc; padding-left: 1.25rem; }
+  .markdown-content ol { list-style: decimal; padding-left: 1.25rem; }
+  .markdown-content li::marker { color: var(--color-muted-foreground); }
+  .markdown-content blockquote {
+    border-left: 3px solid color-mix(in oklab, var(--color-citation) 40%, transparent);
+    padding-left: 0.875rem;
+    color: var(--color-muted-foreground);
+  }
+  .markdown-content sup.citation,
+  .markdown-content a.citation {
+    color: var(--color-citation);
+  }
+  /* Citations inside prose use brand colour so they read as interactive. */
+  .markdown-content a {
+    text-decoration-color: color-mix(in oklab, var(--color-citation) 45%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--duration-fast) ease;
+  }
+  .markdown-content a:hover {
+    text-decoration-color: var(--color-citation);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Chat surface polish — one visual language for the research experience
+--------------------------------------------------------------------------- */
+
+/* Short, intentional transitions feel responsive. */
+.animate-fade-in {
+  animation-duration: 220ms;
+  animation-timing-function: ease-out;
+}
+.animate-slide-up {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+/* Suggested-prompt chips in the empty state. Scoped tightly so other button
+   groups in the app are unaffected. */
+@layer components {
+  /* The composer input ring should follow the brand token, not the generic ring. */
+  .composer-input:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brand) 18%, transparent),
+                0 0 0 1px var(--color-brand);
+  }
+
+  /* Suggestion row buttons in the empty-thread state. */
+  .suggestion-row {
+    border-radius: 0.8rem;
+    border-color: color-mix(in oklab, var(--color-border) 80%, transparent);
+    background: color-mix(in oklab, var(--color-muted) 38%, transparent);
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard);
+  }
+  .suggestion-row:hover {
+    border-color: color-mix(in oklab, var(--color-brand) 35%, var(--color-border));
+    background: color-mix(in oklab, var(--color-brand) 5%, var(--color-background));
+    transform: translateY(-1px);
+  }
+
+  /* Tool-call step chips inside an assistant message. */
+  .tool-chip {
+    border-radius: 0.8rem;
+    border-color: color-mix(in oklab, var(--color-border) 75%, transparent);
+    background: color-mix(in oklab, var(--color-muted) 45%, transparent);
+    transition:
+      border-color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard);
+  }
+}
+
+/* Two-pane research stacks vertically on phones. */
+@media (max-width: 1023px) {
+  .animate-slide-up [class~="h-[45vh]"] {
+    height: min(38dvh, 360px);
+    min-height: 220px;
+  }
+}

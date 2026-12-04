@@ -1,0 +1,423 @@
+{
+  "date": "2026-12-04T08:21:14.815Z",
+  "total": 41,
+  "passed": 41,
+  "recall_at_3": 0.9756,
+  "recall_at_5": 1,
+  "mrr": 0.8272,
+  "min_recall5": 0.8,
+  "pass": true,
+  "failures": [],
+  "results": [
+    {
+      "id": "burglary-elements",
+      "kind": "corpus",
+      "question": "elements of burglary",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 4942
+    },
+    {
+      "id": "robbery-vs-theft",
+      "kind": "corpus",
+      "question": "definition of robbery",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 0.5,
+      "ms": 33
+    },
+    {
+      "id": "security-deposit",
+      "kind": "corpus",
+      "question": "how much can a landlord charge for a security deposit",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 0.3333333333333333,
+      "ms": 1228
+    },
+    {
+      "id": "dVRO-temporary",
+      "kind": "corpus",
+      "question": "ex parte emergency protective order domestic violence law enforcement",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 0.3333333333333333,
+      "ms": 83
+    },
+    {
+      "id": "eviction-notice",
+      "kind": "corpus",
+      "question": "three day notice to pay rent or quit",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 0.5,
+      "ms": 2550
+    },
+    {
+      "id": "dui-pen",
+      "kind": "corpus",
+      "question": "driving under the influence blood alcohol limit",
+      "pass": true,
+      "rank3": false,
+      "rank5": true,
+      "rr": 0.25,
+      "ms": 1450
+    },
+    {
+      "id": "marital-dissolution-grounds",
+      "kind": "corpus",
+      "question": "grounds for divorce in california irreconcilable differences",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 17
+    },
+    {
+      "id": "custody-best-interest",
+      "kind": "corpus",
+      "question": "best interest of the child factors the court considers custody",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 0.5,
+      "ms": 81
+    },
+    {
+      "id": "evidence-hearsay",
+      "kind": "corpus",
+      "question": "hearsay exception excited utterance",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 0.5,
+      "ms": 1120
+    },
+    {
+      "id": "small-claims-limit",
+      "kind": "corpus",
+      "question": "small claims dollar limit individual",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 0.5,
+      "ms": 2437
+    },
+    {
+      "id": "probate-intestate",
+      "kind": "corpus",
+      "question": "who inherits when someone dies without a will",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 226
+    },
+    {
+      "id": "employment-at-will",
+      "kind": "corpus",
+      "question": "employment at will termination notice",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 1656
+    },
+    {
+      "id": "rpc-conflict",
+      "kind": "corpus",
+      "question": "conflict of interest current clients lawyer must not represent",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 2423
+    },
+    {
+      "id": "rpc-candor",
+      "kind": "corpus",
+      "question": "candor toward the tribunal lawyer false evidence",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 2001
+    },
+    {
+      "id": "marijuana-hs",
+      "kind": "corpus",
+      "question": "marijuana possession adult legal age",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 0.3333333333333333,
+      "ms": 1985
+    },
+    {
+      "id": "identity-theft",
+      "kind": "corpus",
+      "question": "identity theft penalty pc 530",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 107
+    },
+    {
+      "id": "dVRO-custody",
+      "kind": "corpus",
+      "question": "protective order firearm possession prohibition",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 0.3333333333333333,
+      "ms": 60
+    },
+    {
+      "id": "landlord-entry",
+      "kind": "corpus",
+      "question": "landlord entry tenant notice 24 hours",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 2484
+    },
+    {
+      "id": "child-support-guideline",
+      "kind": "corpus",
+      "question": "how is child support calculated",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 0.3333333333333333,
+      "ms": 53
+    },
+    {
+      "id": "dUI-challenge",
+      "kind": "corpus",
+      "question": "refusal chemical test suspension revocation hearing",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 0.5,
+      "ms": 2281
+    },
+    {
+      "id": "bills-ab1930",
+      "kind": "bills",
+      "question": "AB 1930",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 27
+    },
+    {
+      "id": "bills-status-guide",
+      "kind": "bills",
+      "question": "wildfire insurance residential",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 11
+    },
+    {
+      "id": "forms-feewaiver",
+      "kind": "forms",
+      "question": "fee waiver request",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 26
+    },
+    {
+      "id": "forms-divorce",
+      "kind": "forms",
+      "question": "start a divorce case",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 19
+    },
+    {
+      "id": "jury-fiduciary",
+      "kind": "jury",
+      "question": "fiduciary duty explained",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 261
+    },
+    {
+      "id": "jury-negligence",
+      "kind": "jury",
+      "question": "CACI 400",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 111
+    },
+    {
+      "id": "rules-appeal-time",
+      "kind": "rules",
+      "question": "time to appeal civil judgment",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 206
+    },
+    {
+      "id": "rules-motion",
+      "kind": "rules",
+      "question": "motion papers served filed time",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 89
+    },
+    {
+      "id": "cases-dvro",
+      "kind": "cases",
+      "question": "domestic violence restraining order child support",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 88
+    },
+    {
+      "id": "related-fam2030",
+      "kind": "related",
+      "question": "FAM 2030",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 180
+    },
+    {
+      "id": "related-fam6250",
+      "kind": "related",
+      "question": "FAM 6250",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 0
+    },
+    {
+      "id": "deadline-ud",
+      "kind": "deadline",
+      "question": "{\"rule\":\"ud_answer\",\"date\":\"2026-12-01\"}",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 2
+    },
+    {
+      "id": "deadline-motion",
+      "kind": "deadline",
+      "question": "{\"rule\":\"motion_notice\",\"date\":\"2027-01-15\"}",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 2
+    },
+    {
+      "id": "deadline-appeal-rollover",
+      "kind": "deadline",
+      "question": "{\"rule\":\"appeal_notice\",\"date\":\"2026-10-20\"}",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 1
+    },
+    {
+      "id": "deadline-creditor",
+      "kind": "deadline",
+      "question": "{\"rule\":\"creditor_claim\",\"date\":\"2026-06-27\",\"date2\":\"2026-07-01\"}",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 0
+    },
+    {
+      "id": "deadline-3day",
+      "kind": "deadline",
+      "question": "{\"rule\":\"rent_demand_3day\",\"date\":\"2026-12-03\"}",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 0
+    },
+    {
+      "id": "resolve-statute",
+      "kind": "resolver",
+      "question": "CIV 1950.5",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 3
+    },
+    {
+      "id": "resolve-rpc",
+      "kind": "resolver",
+      "question": "RPC 1.1",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 0
+    },
+    {
+      "id": "resolve-form",
+      "kind": "resolver",
+      "question": "FL-100",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 0
+    },
+    {
+      "id": "resolve-rule",
+      "kind": "resolver",
+      "question": "rule 8.104",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 74
+    },
+    {
+      "id": "resolve-bill",
+      "kind": "resolver",
+      "question": "AB 1930",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 5
+    }
+  ]
+}
