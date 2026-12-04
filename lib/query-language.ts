@@ -208,6 +208,7 @@ export const CODE_NAMES: Record<string, string> = {
   DIRECTORY: 'Agency Directory',
   WPDIGEST: "West's California Digest",
   CACI: 'Civil Jury Instructions',
+  CJP: 'Commission on Judicial Performance Discipline',
 }
 
 /**
@@ -271,6 +272,8 @@ export function extractCodeHints(text: string): string[] {
   if (/\bpc\b/i.test(text)) hints.add('PEN')
   // Jury instructions are named in prose far more often than in caps.
   if (/\bcaci\b|\bcacis\b|jury instruction/i.test(text)) hints.add('CACI')
+  // Judicial discipline: the Commission on Judicial Performance publishes its records.
+  if (/\bcjp\b|judicial discipline|judicial misconduct|judge discipline/i.test(text)) hints.add('CJP')
   return [...hints]
 }
 

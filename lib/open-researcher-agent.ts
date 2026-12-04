@@ -7,6 +7,7 @@ import {
   resolveCitationContent,
   searchBillsContent,
   searchCasesContent,
+  searchDisciplineContent,
   searchFormsContent,
   searchJuryInstructionsContent,
   searchRulesContent,
@@ -330,6 +331,25 @@ const tools: ToolDefinition[] = [
         limit: {
           type: "number",
           description: "Number of instructions to return",
+          default: 5
+        }
+      },
+      required: ["query"]
+    }
+  },
+  {
+    name: "search_discipline",
+    description: "Search California Commission on Judicial Performance (CJP) public discipline records: published decisions, orders of suspension, removal, retirement, censure, and public admonishments against California California judges \u2014 real disciplinary documents with judge names, dates, and dispositions. Use for questions about judicial misconduct, what discipline judges have received, or the disciplinary process. Relay dispositions and dates exactly; these are published disciplinary documents, not rumors.",
+    input_schema: {
+      type: "object",
+      properties: {
+        query: {
+          type: "string",
+          description: "Judicial-conduct topic, a judge name, or a discipline type"
+        },
+        limit: {
+          type: "number",
+          description: "Number of documents to return",
           default: 5
         }
       },
@@ -926,6 +946,7 @@ const KEYLESS_TOOLS = new Set([
   'search_rules',
   'search_cases',
   'search_jury_instructions',
+  'search_discipline',
   'analyze_content',
   'find_related_authorities',
   'resolve_citation',
@@ -997,6 +1018,8 @@ export async function executeTool(toolName: string, input: Record<string, unknow
       return await searchCasesContent(String(input.query ?? ''), (input.limit as number) || 5);
     case 'search_jury_instructions':
       return await searchJuryInstructionsContent(String(input.query ?? ''), (input.limit as number) || 5);
+    case 'search_discipline':
+      return await searchDisciplineContent(String(input.query ?? ''), (input.limit as number) || 5);
     case 'bill_text_search':
       return await billTextSearchContent(String(input.keyword ?? ''), {
         page: input.page as number | undefined,
@@ -1059,6 +1082,7 @@ Your tools, and when to reach for each:
 - search_forms: the Judicial Council forms catalog. When the question involves a filing or a court form, name the form number, its title, whether use is mandatory or optional, and its effective date.
 - search_rules: the Rules of Court for procedure, deadlines, filings, continuances, service.
 - search_cases: family case annotations locally, and published Supreme Court and Court of Appeal opinions live. Annotations are summaries of decisions, not the law itself; treat them as pointers and say when you are relying on one.
+- search_discipline: the Commission on Judicial Performance's published discipline records \u2014 decisions, suspension/removal orders, censures, and public admonishments against California judges, with judge names, dates, and dispositions. Use for questions about judicial misconduct or what discipline a judge received; relay the disposition and date exactly.
 - search_jury_instructions: the Civil Jury Instructions (CACI) — what a jury must be told about the elements, definitions, and standards of a civil claim. Use when the question is about jury instructions, elements of a civil cause of action, or how a claim is framed for trial.
 - find_related_authorities: the network around one section — what references it, what it references, the case annotations linked to it, and the Digest topics that cite the connected case law. Use it to make sure you have seen everything that bears on a section before you answer.
 - resolve_citation: the exact record behind a citation the question names (a code section, a rule of court, a rule of professional conduct, a bill, a form number, a case). Use it instead of a search when the authority is already identified.

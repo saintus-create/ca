@@ -11,7 +11,7 @@ This build merges the `ca` research assistant with the search and legislative-da
 ## Features
 
 - **AI-Powered Legal Research**: Answers grounded in the California codes, Rules of Court, forms, and bill catalog
-- **Local Corpus Search**: 203,000+ records across 38 datasets of California law data shipped with the repo; searches without any API key
+- **Local Corpus Search**: 203,900+ records across 40 datasets of California law data shipped with the repo; searches without any API key
 - **Dataset Tools**: Bills, forms, rules, case annotations, and full-text section lookup the model calls on its own
 - **Real-time Web Scraping**: Powered by Firecrawl for accurate, up-to-date information
 - **Thinking Display**: See the AI's reasoning process in real-time

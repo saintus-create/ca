@@ -696,6 +696,41 @@ export async function searchJuryInstructionsContent(query: string, limit = 5): P
   }
 }
 
+// ------------------------------------------------- judicial discipline
+
+export async function searchDisciplineContent(query: string, limit = 5): Promise<{ content: string }> {
+  try {
+    const recs = await loadDataset('discipline/CJP.jsonl.gz')
+    if (!recs.length) return { content: 'Judicial discipline corpus unavailable.' }
+    const plan = interpretQuery(query)
+    const { docs } = hybridRetrieve(
+      recs.map((r) => ({ abbr: 'CJP', r: r as unknown as Record<string, unknown> })),
+      plan,
+      { limit: limit + 3 },
+    )
+    const top = docs.slice(0, limit)
+    if (!top.length) return { content: `No judicial discipline records matched "${query}".` }
+    const lines = top.map((doc, i) => {
+      const r = doc.r
+      const extra = parseExtra(r.extra) as { judge?: string; document_type?: string; date?: string }
+      const parts = [
+        `[${i + 1}] ${r.citation}`,
+        extra.judge
+          ? `Judge: ${extra.judge}${extra.document_type ? ` \u2014 ${extra.document_type.replace(/_/g, ' ')}` : ''}${extra.date ? ` (${extra.date})` : ''}`
+          : '',
+        String(r.text || '').slice(0, 1200),
+        r.url ? `Source: ${r.url}` : '',
+      ]
+      return parts.filter(Boolean).join('\n')
+    })
+    return {
+      content: `California judicial discipline \u2014 Commission on Judicial Performance published records for "${query}" (${recs.length} documents):\n\n${lines.join('\n\n')}`,
+    }
+  } catch (error) {
+    return { content: `Error searching judicial discipline: ${error instanceof Error ? error.message : 'Unknown error'}` }
+  }
+}
+
 // ------------------------------------------------------- exact lookup
 
 export async function lookupSectionContent(code: string, section: string): Promise<{ content: string }> {

@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-04T08:21:14.815Z",
-  "total": 41,
-  "passed": 41,
-  "recall_at_3": 0.9756,
+  "date": "2026-12-04T08:34:08.555Z",
+  "total": 43,
+  "passed": 43,
+  "recall_at_3": 0.9767,
   "recall_at_5": 1,
-  "mrr": 0.8272,
+  "mrr": 0.8353,
   "min_recall5": 0.8,
   "pass": true,
   "failures": [],
@@ -17,7 +17,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 4942
+      "ms": 4941
     },
     {
       "id": "robbery-vs-theft",
@@ -27,7 +27,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.5,
-      "ms": 33
+      "ms": 29
     },
     {
       "id": "security-deposit",
@@ -37,7 +37,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.3333333333333333,
-      "ms": 1228
+      "ms": 1231
     },
     {
       "id": "dVRO-temporary",
@@ -47,7 +47,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.3333333333333333,
-      "ms": 83
+      "ms": 84
     },
     {
       "id": "eviction-notice",
@@ -57,7 +57,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.5,
-      "ms": 2550
+      "ms": 2532
     },
     {
       "id": "dui-pen",
@@ -67,7 +67,7 @@
       "rank3": false,
       "rank5": true,
       "rr": 0.25,
-      "ms": 1450
+      "ms": 1457
     },
     {
       "id": "marital-dissolution-grounds",
@@ -77,7 +77,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 17
+      "ms": 16
     },
     {
       "id": "custody-best-interest",
@@ -87,7 +87,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.5,
-      "ms": 81
+      "ms": 77
     },
     {
       "id": "evidence-hearsay",
@@ -97,7 +97,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.5,
-      "ms": 1120
+      "ms": 1072
     },
     {
       "id": "small-claims-limit",
@@ -107,7 +107,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.5,
-      "ms": 2437
+      "ms": 2407
     },
     {
       "id": "probate-intestate",
@@ -117,7 +117,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 226
+      "ms": 127
     },
     {
       "id": "employment-at-will",
@@ -127,7 +127,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 1656
+      "ms": 1722
     },
     {
       "id": "rpc-conflict",
@@ -137,7 +137,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 2423
+      "ms": 2373
     },
     {
       "id": "rpc-candor",
@@ -147,7 +147,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 2001
+      "ms": 1936
     },
     {
       "id": "marijuana-hs",
@@ -157,7 +157,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.3333333333333333,
-      "ms": 1985
+      "ms": 1940
     },
     {
       "id": "identity-theft",
@@ -167,7 +167,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 107
+      "ms": 108
     },
     {
       "id": "dVRO-custody",
@@ -177,7 +177,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.3333333333333333,
-      "ms": 60
+      "ms": 57
     },
     {
       "id": "landlord-entry",
@@ -187,7 +187,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 2484
+      "ms": 2368
     },
     {
       "id": "child-support-guideline",
@@ -197,7 +197,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.3333333333333333,
-      "ms": 53
+      "ms": 52
     },
     {
       "id": "dUI-challenge",
@@ -207,7 +207,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.5,
-      "ms": 2281
+      "ms": 2261
     },
     {
       "id": "bills-ab1930",
@@ -247,7 +247,27 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 19
+      "ms": 16
+    },
+    {
+      "id": "cjp-dismissal",
+      "kind": "discipline",
+      "question": "judge dismissal disciplinary action Murray",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 280
+    },
+    {
+      "id": "cjp-admonition",
+      "kind": "discipline",
+      "question": "public admonition judicial misconduct",
+      "pass": true,
+      "rank3": true,
+      "rank5": true,
+      "rr": 1,
+      "ms": 186
     },
     {
       "id": "jury-fiduciary",
@@ -257,7 +277,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 261
+      "ms": 264
     },
     {
       "id": "jury-negligence",
@@ -267,7 +287,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 111
+      "ms": 105
     },
     {
       "id": "rules-appeal-time",
@@ -277,7 +297,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 206
+      "ms": 196
     },
     {
       "id": "rules-motion",
@@ -287,7 +307,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 89
+      "ms": 86
     },
     {
       "id": "cases-dvro",
@@ -297,7 +317,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 88
+      "ms": 80
     },
     {
       "id": "related-fam2030",
@@ -307,7 +327,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 180
+      "ms": 88
     },
     {
       "id": "related-fam6250",
@@ -347,7 +367,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 1
+      "ms": 0
     },
     {
       "id": "deadline-creditor",
@@ -357,7 +377,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "deadline-3day",
@@ -377,7 +397,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 3
+      "ms": 6
     },
     {
       "id": "resolve-rpc",
@@ -387,7 +407,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 0
+      "ms": 2
     },
     {
       "id": "resolve-form",
@@ -407,7 +427,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 74
+      "ms": 143
     },
     {
       "id": "resolve-bill",
@@ -417,7 +437,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 5
+      "ms": 4
     }
   ]
 }

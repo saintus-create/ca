@@ -34,6 +34,7 @@ const {
   searchRulesContent,
   searchJuryInstructionsContent,
   resolveCitationContent,
+  searchDisciplineContent,
 } = await import('../lib/dataset-search.ts')
 const { findRelatedAuthorities, formatRelatedAuthorities } = await import('../lib/related.ts')
 const { calculateDeadline } = await import('../lib/deadlines.ts')
@@ -69,6 +70,8 @@ const CASES = [
   { id: 'bills-status-guide', kind: 'bills', question: 'wildfire insurance residential', expectContains: ['Chaptered'] },
   { id: 'forms-feewaiver', kind: 'forms', question: 'fee waiver request', expectContains: ['FW-001'] },
   { id: 'forms-divorce', kind: 'forms', question: 'start a divorce case', expectContains: ['FL-100'] },
+  { id: 'cjp-dismissal', kind: 'discipline', question: 'judge dismissal disciplinary action Murray', expectContains: ['Murray'] },
+  { id: 'cjp-admonition', kind: 'discipline', question: 'public admonition judicial misconduct', expectContains: ['CJP'] },
   { id: 'jury-fiduciary', kind: 'jury', question: 'fiduciary duty explained', expectContains: ['CACI No. 4100'] },
   { id: 'jury-negligence', kind: 'jury', question: 'CACI 400', expectContains: ['CACI No. 400'] },
   { id: 'rules-appeal-time', kind: 'rules', question: 'time to appeal civil judgment', expectContains: ['8.104'] },
@@ -128,9 +131,10 @@ async function runCase(c) {
       case 'bills':
       case 'forms':
       case 'rules':
+      case 'discipline':
       case 'jury':
       case 'cases': {
-        const fn = { bills: searchBillsContent, forms: searchFormsContent, rules: searchRulesContent, cases: searchCasesContent, jury: searchJuryInstructionsContent }[c.kind]
+        const fn = { bills: searchBillsContent, forms: searchFormsContent, rules: searchRulesContent, cases: searchCasesContent, jury: searchJuryInstructionsContent, discipline: searchDisciplineContent }[c.kind]
         const { content } = await fn(c.question, 5)
         const found = (c.expectContains || []).every((s) => content.includes(s))
         return { pass: found, rank3: found, rank5: found, rr: found ? 1 : 0, detail: content.slice(0, 120).replace(/\n/g, ' '), ms: Date.now() - start }

@@ -196,6 +196,11 @@
       "file": "instructions/CACI.jsonl.gz",
       "rows": 667,
       "sha256": "5704c2f29560161e83bed1f5ac5291fbb6b8e8b6300b44213f98e17a1046b8c5"
+    },
+    {
+      "file": "discipline/CJP.jsonl.gz",
+      "rows": 79,
+      "sha256": "be1e3b727fd7bbe9db7f1a46862e17fa7571778e4a06642debe15d6b329a781d"
     }
   ],
   "assets": {
@@ -329,6 +334,9 @@
     ],
     "instructions/CACI.jsonl.gz": [
       "instructions/CACI.jsonl.gz.b64"
+    ],
+    "discipline/CJP.jsonl.gz": [
+      "discipline/CJP.jsonl.gz.b64"
     ]
   }
 }

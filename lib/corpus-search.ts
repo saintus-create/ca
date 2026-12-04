@@ -235,6 +235,11 @@ async function resolveTargets(
     const caci = byCode.get('CACI')
     if (caci) picked.add(caci)
   }
+  // Judicial-discipline questions route to the CJP published-records dataset.
+  if (/\bcjp\b|judicial discipline|judicial misconduct|judge discipline/i.test(query.raw)) {
+    const cjp = byCode.get('CJP')
+    if (cjp) picked.add(cjp)
+  }
 
   // Datasets named in the question (a code, ROC, ...) come first.
   let named = false
