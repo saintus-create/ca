@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 // Self-hosted type (fontsource packages) instead of next/font/google:
 // fetching fonts.googleapis.com at build time made `next build` fail outright
 // on any network-restricted builder. Public Sans is the typeface of the
@@ -22,6 +22,10 @@ export const metadata: Metadata = {
   },
 };
 
+
+export const viewport: Viewport = {
+  themeColor: '#ffffff',
+};
 export default function RootLayout({
   children,
 }: Readonly<{

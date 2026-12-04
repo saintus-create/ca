@@ -329,3 +329,10 @@
     min-height: 220px;
   }
 }
+
+/* Stronghold: long unbreakable strings (URLs, citations, record ids) must
+   never widen the page on narrow screens. overflow-wrap only acts when a
+   string would actually overflow, so normal layout is untouched. */
+main :where(p, li, a, td, th, code, pre, span, div) {
+  overflow-wrap: break-word;
+}
