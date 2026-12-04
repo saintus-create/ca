@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04T08:34:08.555Z",
+  "date": "2026-12-04T08:48:30.672Z",
   "total": 43,
   "passed": 43,
   "recall_at_3": 0.9767,
@@ -17,7 +17,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 4941
+      "ms": 4751
     },
     {
       "id": "robbery-vs-theft",
@@ -27,7 +27,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.5,
-      "ms": 29
+      "ms": 32
     },
     {
       "id": "security-deposit",
@@ -37,7 +37,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.3333333333333333,
-      "ms": 1231
+      "ms": 1228
     },
     {
       "id": "dVRO-temporary",
@@ -47,7 +47,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.3333333333333333,
-      "ms": 84
+      "ms": 78
     },
     {
       "id": "eviction-notice",
@@ -57,7 +57,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.5,
-      "ms": 2532
+      "ms": 2463
     },
     {
       "id": "dui-pen",
@@ -67,7 +67,7 @@
       "rank3": false,
       "rank5": true,
       "rr": 0.25,
-      "ms": 1457
+      "ms": 1419
     },
     {
       "id": "marital-dissolution-grounds",
@@ -77,7 +77,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 16
+      "ms": 19
     },
     {
       "id": "custody-best-interest",
@@ -87,7 +87,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.5,
-      "ms": 77
+      "ms": 78
     },
     {
       "id": "evidence-hearsay",
@@ -97,7 +97,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.5,
-      "ms": 1072
+      "ms": 1085
     },
     {
       "id": "small-claims-limit",
@@ -107,7 +107,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.5,
-      "ms": 2407
+      "ms": 2341
     },
     {
       "id": "probate-intestate",
@@ -117,7 +117,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 127
+      "ms": 187
     },
     {
       "id": "employment-at-will",
@@ -127,7 +127,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 1722
+      "ms": 1622
     },
     {
       "id": "rpc-conflict",
@@ -137,7 +137,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 2373
+      "ms": 2364
     },
     {
       "id": "rpc-candor",
@@ -147,7 +147,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 1936
+      "ms": 1942
     },
     {
       "id": "marijuana-hs",
@@ -157,7 +157,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.3333333333333333,
-      "ms": 1940
+      "ms": 1912
     },
     {
       "id": "identity-theft",
@@ -167,7 +167,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 108
+      "ms": 103
     },
     {
       "id": "dVRO-custody",
@@ -187,7 +187,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 2368
+      "ms": 2329
     },
     {
       "id": "child-support-guideline",
@@ -197,7 +197,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.3333333333333333,
-      "ms": 52
+      "ms": 54
     },
     {
       "id": "dUI-challenge",
@@ -207,7 +207,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 0.5,
-      "ms": 2261
+      "ms": 2232
     },
     {
       "id": "bills-ab1930",
@@ -217,7 +217,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 27
+      "ms": 29
     },
     {
       "id": "bills-status-guide",
@@ -227,7 +227,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 11
+      "ms": 12
     },
     {
       "id": "forms-feewaiver",
@@ -237,7 +237,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 26
+      "ms": 28
     },
     {
       "id": "forms-divorce",
@@ -247,7 +247,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 16
+      "ms": 18
     },
     {
       "id": "cjp-dismissal",
@@ -257,7 +257,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 280
+      "ms": 278
     },
     {
       "id": "cjp-admonition",
@@ -267,7 +267,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 186
+      "ms": 184
     },
     {
       "id": "jury-fiduciary",
@@ -277,7 +277,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 264
+      "ms": 263
     },
     {
       "id": "jury-negligence",
@@ -287,7 +287,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 105
+      "ms": 104
     },
     {
       "id": "rules-appeal-time",
@@ -297,7 +297,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 196
+      "ms": 201
     },
     {
       "id": "rules-motion",
@@ -307,7 +307,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 86
+      "ms": 88
     },
     {
       "id": "cases-dvro",
@@ -317,7 +317,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 80
+      "ms": 88
     },
     {
       "id": "related-fam2030",
@@ -327,7 +327,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 88
+      "ms": 150
     },
     {
       "id": "related-fam6250",
@@ -357,7 +357,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 2
+      "ms": 1
     },
     {
       "id": "deadline-appeal-rollover",
@@ -377,7 +377,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 1
+      "ms": 0
     },
     {
       "id": "deadline-3day",
@@ -387,7 +387,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "resolve-statute",
@@ -397,7 +397,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 6
+      "ms": 8
     },
     {
       "id": "resolve-rpc",
@@ -407,7 +407,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 2
+      "ms": 0
     },
     {
       "id": "resolve-form",
@@ -417,7 +417,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "resolve-rule",
@@ -427,7 +427,7 @@
       "rank3": true,
       "rank5": true,
       "rr": 1,
-      "ms": 143
+      "ms": 77
     },
     {
       "id": "resolve-bill",
