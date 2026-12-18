@@ -52,6 +52,14 @@ export function readLlmKey(): string {
 }
 
 export function readLlmProvider(): BrowserProvider | '' {
+  // Infer a provider from the saved key first. This repairs older browser
+  // sessions where a Vercel Gateway key was saved before the provider existed.
+  const key = read(LLM_KEY_STORAGE)
+  if (key.startsWith('vck_')) return 'vercel'
+  if (key.startsWith('cfat_')) return 'cloudflare'
+  if (key.startsWith('sk-ant-')) return 'anthropic'
+  if (key.startsWith('sk-or-')) return 'openrouter'
+
   const value = read(LLM_PROVIDER_STORAGE)
   return value === 'sarvam' ||
     value === 'venice' ||

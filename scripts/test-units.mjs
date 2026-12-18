@@ -128,9 +128,14 @@ section('browser provider persistence')
 
 const previousWindow = globalThis.window
 const storedProvider = { value: 'mistral' }
+const storedKey = { value: '' }
 Object.defineProperty(globalThis, 'window', {
   configurable: true,
-  value: { localStorage: { getItem: (key) => key === 'ca-llm-provider' ? storedProvider.value : null } },
+  value: {
+    localStorage: {
+      getItem: (key) => key === 'ca-llm-provider' ? storedProvider.value : key === 'ca-llm-key' ? storedKey.value : null,
+    },
+  },
 })
 check('restores Mistral after reload', readLlmProvider() === 'mistral')
 storedProvider.value = 'openrouter'
@@ -141,6 +146,9 @@ storedProvider.value = 'sarvam'
 check('restores the default provider after reload', readLlmProvider() === 'sarvam')
 storedProvider.value = 'pollinations'
 check('does not accept a server-only provider as a browser key provider', readLlmProvider() === '')
+storedProvider.value = 'sarvam'
+storedKey.value = 'vck_saved-before-provider-support'
+check('detects a previously saved Vercel Gateway key', readLlmProvider() === 'vercel')
 if (previousWindow === undefined) delete globalThis.window
 else Object.defineProperty(globalThis, 'window', { configurable: true, value: previousWindow })
 
