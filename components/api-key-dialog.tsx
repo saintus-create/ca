@@ -50,6 +50,7 @@ const PROVIDERS: Array<{ value: BrowserProvider; label: string }> = [
   { value: 'orchestrate', label: 'IBM watsonx Orchestrate' },
   { value: 'openrouter', label: 'OpenRouter (any model)' },
   { value: 'mistral', label: 'Mistral AI' },
+  { value: 'vercel', label: 'Vercel AI Gateway' },
 ]
 
 export function ApiKeyDialog({ open, onOpenChange, onSaved }: ApiKeyDialogProps) {
@@ -106,7 +107,14 @@ export function ApiKeyDialog({ open, onOpenChange, onSaved }: ApiKeyDialogProps)
   }
 
   const save = () => {
-    saveKeys({ llmKey, provider, firecrawlKey, cloudflareAccount: accountId })
+    const saved = saveKeys({ llmKey, provider, firecrawlKey, cloudflareAccount: accountId })
+    if (!saved) {
+      setTestResult({
+        ok: false,
+        message: 'This browser blocked local storage. The key was not saved; enable site storage and try again.',
+      })
+      return
+    }
     onSaved?.()
     onOpenChange(false)
   }
@@ -201,11 +209,12 @@ export function ApiKeyDialog({ open, onOpenChange, onSaved }: ApiKeyDialogProps)
                 if (value.trim().startsWith('cfat_')) setProvider('cloudflare')
                 else if (value.trim().startsWith('sk-ant-')) setProvider('anthropic')
                 else if (value.trim().startsWith('sk-or-')) setProvider('openrouter')
+                else if (value.trim().startsWith('vck_')) setProvider('vercel')
               }}
             />
             <p className="text-[11.5px] leading-[1.5] text-muted-foreground">
-              Required for answers. Get one from dashboard.sarvam.ai, or pick Cloudflare, Venice,
-              Anthropic, OpenRouter or Mistral above. With no key at all, the app answers through
+              Select the service that issued your key. Vercel AI Gateway keys beginning with vck_ are
+              detected automatically. With no key at all, the app answers through
               the free keyless engine and the corpus.
             </p>
             {testResult && (

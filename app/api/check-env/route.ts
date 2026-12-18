@@ -12,6 +12,7 @@ export async function GET() {
     SARVAM_API_KEY: !!process.env.SARVAM_API_KEY,
     VENICE_API_KEY: !!process.env.VENICE_API_KEY,
     ANTHROPIC_API_KEY: !!process.env.ANTHROPIC_API_KEY,
+    AI_GATEWAY_API_KEY: !!process.env.AI_GATEWAY_API_KEY,
     LLM_PROVIDER: provider,
     LLM_MODEL: model,
     LLM_KEY_ENV: apiKeyEnv,

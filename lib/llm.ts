@@ -27,6 +27,7 @@ export type LlmProvider =
   | 'orchestrate'
   | 'openrouter'
   | 'mistral'
+  | 'vercel'
   | 'pollinations';
 
 const PROVIDER_IDS: readonly LlmProvider[] = [
@@ -37,6 +38,7 @@ const PROVIDER_IDS: readonly LlmProvider[] = [
   'orchestrate',
   'openrouter',
   'mistral',
+  'vercel',
   'pollinations',
 ];
 
@@ -105,6 +107,8 @@ const OPENROUTER_DEFAULT_MODEL = 'openrouter/auto';
 // Mistral AI.
 const MISTRAL_DEFAULT_BASE_URL = 'https://api.mistral.ai/v1';
 const MISTRAL_DEFAULT_MODEL = 'mistral-small-latest';
+const VERCEL_AI_GATEWAY_DEFAULT_BASE_URL = 'https://ai-gateway.vercel.sh/v1';
+const VERCEL_AI_GATEWAY_DEFAULT_MODEL = 'anthropic/claude-sonnet-4.5';
 // Pollinations: a free, keyless OpenAI-compatible engine. The last-resort
 // provider so a deployment with no keys still answers.
 const POLLINATIONS_DEFAULT_BASE_URL = 'https://text.pollinations.ai/openai';
@@ -122,6 +126,7 @@ export function resolveProvider(): LlmProvider {
   if (explicit && (PROVIDER_IDS as readonly string[]).includes(explicit)) {
     return explicit as LlmProvider;
   }
+  if (envValue('AI_GATEWAY_API_KEY')) return 'vercel';
   if (envValue('SARVAM_API_KEY')) return 'sarvam';
   if (envValue('CLOUDFLARE_API_TOKEN')) return 'cloudflare';
   if (envValue('ORCHESTRATE_API_KEY')) return 'orchestrate';
@@ -147,6 +152,7 @@ export function providerForKey(key: string | undefined): LlmProvider | undefined
   if (value.startsWith('cfat_')) return 'cloudflare';
   if (value.startsWith('sk-ant-')) return 'anthropic';
   if (value.startsWith('sk-or-')) return 'openrouter';
+  if (value.startsWith('vck_')) return 'vercel';
   return undefined;
 }
 
@@ -170,6 +176,11 @@ export function providerDefaults(provider: LlmProvider): { model: string; apiKey
       return { model: envValue('OPENROUTER_MODEL') ?? OPENROUTER_DEFAULT_MODEL, apiKeyEnv: 'OPENROUTER_API_KEY' };
     case 'mistral':
       return { model: envValue('MISTRAL_MODEL') ?? MISTRAL_DEFAULT_MODEL, apiKeyEnv: 'MISTRAL_API_KEY' };
+    case 'vercel':
+      return {
+        model: envValue('VERCEL_AI_GATEWAY_MODEL') ?? VERCEL_AI_GATEWAY_DEFAULT_MODEL,
+        apiKeyEnv: 'AI_GATEWAY_API_KEY',
+      };
     case 'pollinations':
       return { model: envValue('POLLINATIONS_MODEL') ?? POLLINATIONS_DEFAULT_MODEL, apiKeyEnv: 'POLLINATIONS_API_KEY' };
     default:
@@ -209,7 +220,7 @@ export async function createChat(request: ChatRequest, options?: ChatOptions): P
       ? await veniceChat(model, request, options?.apiKey, signal)
       : provider === 'anthropic'
       ? await anthropicChat(model, request, options?.apiKey, signal)
-      : provider === 'openrouter' || provider === 'mistral' || provider === 'pollinations'
+      : provider === 'openrouter' || provider === 'mistral' || provider === 'vercel' || provider === 'pollinations'
       ? await openAiCompatibleChat(provider, model, request, options?.apiKey, signal)
       : await sarvamChat(model, request, options?.apiKey, signal);
 
@@ -238,7 +249,7 @@ interface OpenAiCompatibleConfig {
   modelEnv: string
 }
 
-const OPENAI_COMPATIBLE: Record<'openrouter' | 'mistral' | 'pollinations', OpenAiCompatibleConfig> = {
+const OPENAI_COMPATIBLE: Record<'openrouter' | 'mistral' | 'vercel' | 'pollinations', OpenAiCompatibleConfig> = {
   openrouter: {
     label: 'OpenRouter',
     baseUrlEnv: 'OPENROUTER_BASE_URL',
@@ -254,6 +265,14 @@ const OPENAI_COMPATIBLE: Record<'openrouter' | 'mistral' | 'pollinations', OpenA
     keyEnv: 'MISTRAL_API_KEY',
     requiresKey: true,
     modelEnv: 'MISTRAL_MODEL',
+  },
+  vercel: {
+    label: 'Vercel AI Gateway',
+    baseUrlEnv: 'VERCEL_AI_GATEWAY_BASE_URL',
+    defaultBaseUrl: VERCEL_AI_GATEWAY_DEFAULT_BASE_URL,
+    keyEnv: 'AI_GATEWAY_API_KEY',
+    requiresKey: true,
+    modelEnv: 'VERCEL_AI_GATEWAY_MODEL',
   },
   pollinations: {
     label: 'Pollinations',
@@ -272,7 +291,7 @@ const OPENAI_COMPATIBLE: Record<'openrouter' | 'mistral' | 'pollinations', OpenA
  * provider, and a slow free tier should not hold a chat for three minutes.
  */
 async function openAiCompatibleChat(
-  provider: 'openrouter' | 'mistral' | 'pollinations',
+  provider: 'openrouter' | 'mistral' | 'vercel' | 'pollinations',
   model: string,
   request: ChatRequest,
   apiKeyOverride?: string,

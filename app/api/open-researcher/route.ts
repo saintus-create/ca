@@ -97,7 +97,8 @@ export async function POST(req: NextRequest) {
             browserProvider === 'cloudflare' ||
             browserProvider === 'orchestrate' ||
             browserProvider === 'openrouter' ||
-            browserProvider === 'mistral'
+            browserProvider === 'mistral' ||
+            browserProvider === 'vercel'
               ? (browserProvider as LlmProvider)
               : undefined,
           accountId: req.headers.get('X-Cloudflare-Account')?.trim() || undefined,

@@ -24,6 +24,7 @@ export type BrowserProvider =
   | 'orchestrate'
   | 'openrouter'
   | 'mistral'
+  | 'vercel'
 
 function read(name: string): string {
   if (typeof window === 'undefined') return ''
@@ -35,13 +36,14 @@ function read(name: string): string {
   }
 }
 
-function write(name: string, value: string): void {
-  if (typeof window === 'undefined') return
+function write(name: string, value: string): boolean {
+  if (typeof window === 'undefined') return false
   try {
     if (value.trim()) window.localStorage.setItem(name, value.trim())
     else window.localStorage.removeItem(name)
+    return true
   } catch {
-    /* storage unavailable */
+    return false
   }
 }
 
@@ -57,7 +59,8 @@ export function readLlmProvider(): BrowserProvider | '' {
     value === 'cloudflare' ||
     value === 'orchestrate' ||
     value === 'openrouter' ||
-    value === 'mistral'
+    value === 'mistral' ||
+    value === 'vercel'
     ? value
     : ''
 }
@@ -89,11 +92,14 @@ export function saveKeys(input: {
   provider: BrowserProvider | ''
   firecrawlKey: string
   cloudflareAccount?: string
-}): void {
-  write(LLM_KEY_STORAGE, input.llmKey)
-  write(LLM_PROVIDER_STORAGE, input.provider)
-  write(FIRECRAWL_KEY_STORAGE, input.firecrawlKey)
+}): boolean {
+  const results = [
+    write(LLM_KEY_STORAGE, input.llmKey),
+    write(LLM_PROVIDER_STORAGE, input.provider),
+    write(FIRECRAWL_KEY_STORAGE, input.firecrawlKey),
+  ]
   if (input.cloudflareAccount !== undefined) {
-    write(CLOUDFLARE_ACCOUNT_STORAGE, input.cloudflareAccount)
+    results.push(write(CLOUDFLARE_ACCOUNT_STORAGE, input.cloudflareAccount))
   }
+  return results.every(Boolean)
 }

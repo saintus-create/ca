@@ -120,6 +120,7 @@ check('a non-URL is returned as-is rather than throwing', hostnameOf('CIV § 195
 section('providerForKey (merged providers)')
 
 check('openrouter key', providerForKey('sk-or-v1-abc') === 'openrouter')
+check('Vercel AI Gateway key', providerForKey('vck_test-key') === 'vercel')
 check('the sarvam key shape is still not guessed', providerForKey('sk_live_abc') === undefined)
 
 // ---------------------------------------------------------------------------
@@ -134,6 +135,8 @@ Object.defineProperty(globalThis, 'window', {
 check('restores Mistral after reload', readLlmProvider() === 'mistral')
 storedProvider.value = 'openrouter'
 check('restores OpenRouter after reload', readLlmProvider() === 'openrouter')
+storedProvider.value = 'vercel'
+check('restores Vercel AI Gateway after reload', readLlmProvider() === 'vercel')
 storedProvider.value = 'sarvam'
 check('restores the default provider after reload', readLlmProvider() === 'sarvam')
 storedProvider.value = 'pollinations'
@@ -145,6 +148,8 @@ else Object.defineProperty(globalThis, 'window', { configurable: true, value: pr
 section('provider registry')
 
 check('mistral defaults name the env var', providerDefaults('mistral').apiKeyEnv === 'MISTRAL_API_KEY')
+check('Vercel AI Gateway defaults name the env var', providerDefaults('vercel').apiKeyEnv === 'AI_GATEWAY_API_KEY')
+check('Vercel AI Gateway default endpoint model is namespaced', providerDefaults('vercel').model.includes('/'))
 check('openrouter default model', providerDefaults('openrouter').model === 'openrouter/auto')
 check('pollinations needs no key', isProviderConfigured('pollinations'))
 if (!process.env.SARVAM_API_KEY) {

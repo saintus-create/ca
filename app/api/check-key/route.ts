@@ -19,7 +19,8 @@ function providerFrom(value: string | null): LlmProvider | undefined {
     provider === 'cloudflare' ||
     provider === 'orchestrate' ||
     provider === 'openrouter' ||
-    provider === 'mistral'
+    provider === 'mistral' ||
+    provider === 'vercel'
     ? provider
     : undefined
 }
@@ -93,7 +94,9 @@ export async function POST(req: NextRequest) {
       const base =
         provider === 'venice'
           ? (process.env.VENICE_BASE_URL || 'https://api.venice.ai/api/v1')
-          : (process.env.SARVAM_BASE_URL || 'https://api.sarvam.ai/v1')
+          : provider === 'vercel'
+            ? (process.env.VERCEL_AI_GATEWAY_BASE_URL || 'https://ai-gateway.vercel.sh/v1')
+            : (process.env.SARVAM_BASE_URL || 'https://api.sarvam.ai/v1')
       url = `${base.replace(/\/+$/, '')}/chat/completions`
       headers = {
         'Content-Type': 'application/json',
