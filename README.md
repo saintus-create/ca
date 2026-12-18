@@ -22,7 +22,7 @@ This build merges the `ca` research assistant with the search and legislative-da
 ## Prerequisites
 
 - Node.js 22+ and npm (the test scripts use `--experimental-strip-types`, and `@mendable/firecrawl-js` requires Node 22)
-- API Keys (at least one model-provider key required):
+- A model-provider API key is optional. Without one, the app uses its free keyless fallback and the local California-law corpus.
   - `SARVAM_API_KEY` - For AI functionality (default model: `sarvam-105b`)
   - `VENICE_API_KEY` - Optional uncensored alternative provider
   - `ANTHROPIC_API_KEY` - Optional fallback provider (Claude)
@@ -33,8 +33,8 @@ This build merges the `ca` research assistant with the search and legislative-da
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/mendableai/open-researcher
-   cd open-researcher
+   git clone https://github.com/saintus-create/ca.git
+   cd ca
    ```
 
 2. **Install dependencies**
@@ -71,7 +71,7 @@ This build merges the `ca` research assistant with the search and legislative-da
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `SARVAM_API_KEY` | Yes | Sarvam AI key; the agent runs on `sarvam-105b` |
+| `SARVAM_API_KEY` | No | Optional Sarvam AI key; when configured, the agent runs on `sarvam-105b` |
 | `FIRECRAWL_API_KEY` | No* | Firecrawl API key for web search and scraping |
 | `FIRECRAWL_BASE_URL` | No | Point the Firecrawl SDK at a proxy or self-hosted deployment (default `https://api.firecrawl.dev`) |
 | `SARVAM_MODEL` | No | Sarvam model id (default `sarvam-105b`) |
@@ -168,7 +168,7 @@ npm run lint
 # so no keys or network access are required)
 npm run test
 
-# Retrieval quality gate: 39 golden questions over the shipped corpus.
+# Retrieval quality gate: golden questions over the shipped corpus.
 # Writes reports/eval-<date>.{json,md} and fails below the recall@5
 # threshold (0.8) when --min-recall5 is passed.
 npm run eval

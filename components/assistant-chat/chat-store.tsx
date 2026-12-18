@@ -542,7 +542,7 @@ export function AssistantChat() {
           {hasKey === false && !bannerDismissed && (
             <div className="mx-auto mt-3 flex w-full max-w-[760px] items-center justify-between gap-3 rounded-xl border border-citation/30 bg-citation/[0.06] px-3 py-2 sm:px-4">
               <p className="text-[12.5px] leading-[1.5] text-foreground/80">
-                No API key yet. Add one to start asking questions.
+                No provider key configured. Questions still work with the free fallback and California corpus. Add a key to choose a specific provider.
               </p>
               <div className="flex shrink-0 items-center gap-1.5">
                 <Button

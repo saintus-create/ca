@@ -55,7 +55,9 @@ export function readLlmProvider(): BrowserProvider | '' {
     value === 'venice' ||
     value === 'anthropic' ||
     value === 'cloudflare' ||
-    value === 'orchestrate'
+    value === 'orchestrate' ||
+    value === 'openrouter' ||
+    value === 'mistral'
     ? value
     : ''
 }

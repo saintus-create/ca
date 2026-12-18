@@ -17,6 +17,7 @@ import {
   DATASET_PATTERN,
 } from '../lib/validate.ts'
 import { providerForKey, resolveProvider, providerDefaults, isProviderConfigured } from '../lib/llm.ts'
+import { readLlmProvider } from '../lib/browser-keys.ts'
 import { hostnameOf } from '../lib/utils.ts'
 import {
   termsOf,
@@ -120,6 +121,25 @@ section('providerForKey (merged providers)')
 
 check('openrouter key', providerForKey('sk-or-v1-abc') === 'openrouter')
 check('the sarvam key shape is still not guessed', providerForKey('sk_live_abc') === undefined)
+
+// ---------------------------------------------------------------------------
+section('browser provider persistence')
+
+const previousWindow = globalThis.window
+const storedProvider = { value: 'mistral' }
+Object.defineProperty(globalThis, 'window', {
+  configurable: true,
+  value: { localStorage: { getItem: (key) => key === 'ca-llm-provider' ? storedProvider.value : null } },
+})
+check('restores Mistral after reload', readLlmProvider() === 'mistral')
+storedProvider.value = 'openrouter'
+check('restores OpenRouter after reload', readLlmProvider() === 'openrouter')
+storedProvider.value = 'sarvam'
+check('restores the default provider after reload', readLlmProvider() === 'sarvam')
+storedProvider.value = 'pollinations'
+check('does not accept a server-only provider as a browser key provider', readLlmProvider() === '')
+if (previousWindow === undefined) delete globalThis.window
+else Object.defineProperty(globalThis, 'window', { configurable: true, value: previousWindow })
 
 // ---------------------------------------------------------------------------
 section('provider registry')
