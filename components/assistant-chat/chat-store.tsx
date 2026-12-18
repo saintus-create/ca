@@ -553,7 +553,7 @@ export function AssistantChat() {
                   className="gap-1.5 rounded-full"
                 >
                   <KeyRound className="size-3.5" />
-                  Add key
+                  Provider settings
                 </Button>
                 <button
                   type="button"
