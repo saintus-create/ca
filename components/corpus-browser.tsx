@@ -172,7 +172,7 @@ export function CorpusBrowser() {
                       <span className="text-[15px] font-medium text-neutral-900 dark:text-neutral-50">
                         {hit.citation || displayTitle(hit.title)}
                       </span>
-                      <span className="rounded bg-citation/10 px-1.5 py-0.5 text-[11px] text-citation">
+                      <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
                         {displayNameFor(hit.dataset)}
                       </span>
                     </div>
