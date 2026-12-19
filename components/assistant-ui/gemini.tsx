@@ -55,21 +55,23 @@ export const Gemini: FC<{
   return (
       <ThreadPrimitive.Root className="flex h-full flex-col overflow-hidden bg-background text-foreground">
         <AuiIf condition={(s) => s.thread.messages.length === 0}>
-          <div className="relative flex grow flex-col">
-            <div className="flex grow flex-col items-center justify-center px-4">
+          <div className="relative flex min-h-0 grow flex-col">
+            <div className="flex min-h-0 grow flex-col items-center justify-center px-4 pb-28">
               <div className="flex w-full max-w-3xl flex-col">
                 <h2 className="fade-in slide-in-from-bottom-3 motion-safe:animate-in fill-mode-both relative z-10 mb-6 text-center text-4xl font-normal text-foreground delay-500 duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]">
                   How can I help you today?
                 </h2>
                 <Suggestions />
-                <div className="relative">
-                  <div
-                    aria-hidden="true"
-                    className="fade-in zoom-in-40 blur-in-[90px] motion-safe:animate-in fill-mode-both pointer-events-none absolute top-1/2 left-1/2 h-[260px] w-[680px] max-w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-[140px] bg-brand/15 blur-[90px] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-brand/25"
-                  />
-                  <div className="relative z-10">
-                    <Composer onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} />
-                  </div>
+              </div>
+            </div>
+            <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+              <div className="relative mx-auto w-full max-w-3xl">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-8 bottom-0 h-20 rounded-full bg-brand/10 blur-3xl dark:bg-brand/20"
+                />
+                <div className="relative z-10">
+                  <Composer onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} />
                 </div>
               </div>
             </div>
@@ -130,7 +132,7 @@ const Composer: FC<{
   onScopeChange?: (scope: string) => void;
 }> = ({ onOpenKeys, datasets = [], scope = "", onScopeChange }) => {
   return (
-    <ComposerPrimitive.Root className="mx-auto flex w-full max-w-2xl flex-col rounded-4xl border border-border/70 bg-card p-3">
+    <ComposerPrimitive.Root className="mx-auto flex w-full max-w-3xl flex-col rounded-[1.75rem] border border-border/60 bg-card/95 p-2 shadow-[0_8px_28px_rgba(0,0,0,0.14)] backdrop-blur-xl">
       <AuiIf condition={(s) => s.composer.attachments.length > 0}>
         <div className="flex flex-row gap-2.5 overflow-x-auto px-1 pt-1 pb-2.5">
           <ComposerPrimitive.Attachments
@@ -144,7 +146,7 @@ const Composer: FC<{
         <ComposerPrimitive.Input
             rows={1}
             placeholder="Ask about California law"
-            className="composer-input max-h-40 flex-1 resize-none rounded-md bg-transparent px-2 py-1.5 text-[17px] leading-6 text-foreground placeholder:text-muted-foreground focus-visible:outline-none"
+            className="composer-input max-h-32 min-h-10 flex-1 resize-none rounded-md bg-transparent px-2 py-1.5 text-[16px] leading-6 text-foreground placeholder:text-muted-foreground focus-visible:outline-none"
           />
         <VoiceButton />
         <GeminiSendButton />
