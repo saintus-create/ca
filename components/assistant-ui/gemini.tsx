@@ -16,6 +16,10 @@ import {
   ArrowUpIcon,
   BookOpen,
   CheckIcon,
+  ChevronDown,
+  FileSearch,
+  Globe2,
+  Search,
   CopyIcon,
   EllipsisVertical,
   Lightbulb,
@@ -338,7 +342,48 @@ const ChatMessage: FC = () => {
             </ActionBarPrimitive.Edit>
           </ActionBarPrimitive.Root>
           <div className="max-w-[75%] rounded-3xl bg-muted px-5 py-3 wrap-break-word text-foreground">
-            <MessagePrimitive.Parts components={{ Text: MarkdownText }} />
+            <MessagePrimitive.Parts>
+              {({ part }) => {
+                if (part.type === "text") return <MarkdownText />;
+                if (part.type === "reasoning") {
+                  return (
+                    <details className="research-step research-reasoning group/step">
+                      <summary className="research-step-summary">
+                        <Sparkles className="size-3.5 shrink-0 text-brand/75" />
+                        <span>Research notes</span>
+                        <ChevronDown className="research-step-chevron" />
+                      </summary>
+                      <div className="research-step-detail">{part.text}</div>
+                    </details>
+                  );
+                }
+                if (part.type === "tool-call") {
+                  const label = part.toolName || "Research step";
+                  const Icon = /web|scrape/i.test(label)
+                    ? Globe2
+                    : /california|law|code/i.test(label)
+                      ? BookOpen
+                      : /search/i.test(label)
+                        ? Search
+                        : FileSearch;
+                  const complete = part.result !== undefined;
+                  return (
+                    <details className="research-step research-tool-step group/step" open={!complete}>
+                      <summary className="research-step-summary">
+                        <Icon className="size-3.5 shrink-0 text-muted-foreground" />
+                        <span className="min-w-0 flex-1 truncate">{label}</span>
+                        <span className="research-step-status">{complete ? "Complete" : "In progress"}</span>
+                        <ChevronDown className="research-step-chevron" />
+                      </summary>
+                      {part.result !== undefined && (
+                        <div className="research-step-detail whitespace-pre-wrap">{part.result}</div>
+                      )}
+                    </details>
+                  );
+                }
+                return null;
+              }}
+            </MessagePrimitive.Parts>
           </div>
         </div>
       </AuiIf>
