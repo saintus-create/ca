@@ -53,9 +53,9 @@ function inline(text: string): string {
     '<sup class="citation">[$1]</sup>'
   );
 
-  // Bold and italic markers are stripped: answers render in one plain weight.
-  out = out.replace(/\*\*([^*]+)\*\*/g, '$1');
-  out = out.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1$2');
+  // Preserve semantic emphasis so important legal terms and distinctions scan clearly.
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  out = out.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
 
   out = out.replace(
     /\u0000CODE(\d+)\u0000/g,
@@ -241,7 +241,12 @@ export function renderBlocks(blocks: Block[]): string {
       switch (block.kind) {
         case 'heading': {
           const tag = `h${Math.min(block.level, 4)}`;
-          return `<${tag}>${inline(block.text)}</${tag}>`;
+          const letters = block.text.replace(/[^A-Za-z]/g, '');
+          const uppercase = letters.length >= 8 && letters.replace(/[^A-Z]/g, '').length / letters.length >= 0.8;
+          const headingText = uppercase
+            ? block.text.toLowerCase().replace(/^([a-z])/, (letter) => letter.toUpperCase())
+            : block.text;
+          return `<${tag}>${inline(headingText)}</${tag}>`;
         }
         case 'paragraph':
           return `<p>${inline(block.text)}</p>`;
