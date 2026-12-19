@@ -124,22 +124,6 @@ function friendlyError(error: unknown): string {
 
 type ToolCallAcc = { id: string; name: string; args: Record<string, unknown>; result?: string }
 
-function buildParts(reasoning: string, toolCalls: ToolCallAcc[], text: string): ChatMessagePart[] {
-  const parts: ChatMessagePart[] = []
-  if (reasoning) parts.push({ type: 'reasoning', text: reasoning })
-  for (const tc of toolCalls) {
-    parts.push({
-      type: 'tool-call',
-      toolCallId: tc.id,
-      toolName: tc.name,
-      args: tc.args,
-      ...(tc.result !== undefined ? { result: tc.result } : {}),
-    })
-  }
-  if (text) parts.push({ type: 'text', text })
-  return parts
-}
-
 function ThreadList({
   threads,
   currentId,
@@ -304,17 +288,16 @@ export function AssistantChat() {
         updatedAt: Date.now(),
       }))
 
-      let reasoning = ''
       let text = ''
       let sources: ChatSource[] = []
       const toolCalls: ToolCallAcc[] = []
+      const orderedParts: ChatMessagePart[] = []
       let streamError: string | null = null
 
       const applyParts = () => {
-        const parts = buildParts(reasoning, toolCalls, text)
         updateThread(threadId, (t) => ({
           ...t,
-          messages: t.messages.map((m) => (m.id === assistantId ? { ...m, content: parts } : m)),
+          messages: t.messages.map((m) => (m.id === assistantId ? { ...m, content: orderedParts } : m)),
         }))
       }
 
@@ -355,17 +338,31 @@ export function AssistantChat() {
           if (data.type === 'event' && data.event) {
             const event = data.event
             if (event.type === 'thinking' && event.content) {
-              reasoning += (reasoning ? '\n' : '') + event.content
+              const previous = orderedParts[orderedParts.length - 1]
+              if (previous?.type === 'reasoning') {
+                previous.text += (previous.text ? '\n' : '') + event.content
+              } else {
+                orderedParts.push({ type: 'reasoning', text: event.content })
+              }
             } else if (event.type === 'tool_call') {
-              toolCalls.push({
+              const call: ToolCallAcc = {
                 id: `call-${toolCalls.length}`,
                 name: toolLabel(event.tool),
                 args: event.parameters ?? {},
+              }
+              toolCalls.push(call)
+              orderedParts.push({
+                type: 'tool-call',
+                toolCallId: call.id,
+                toolName: call.name,
+                args: call.args,
               })
             } else if (event.type === 'tool_result') {
               const open = [...toolCalls].reverse().find((c) => c.name === toolLabel(event.tool) && c.result === undefined)
-              if (open && event.result) {
-                open.result = event.result.length > 600 ? `${event.result.slice(0, 600)}...` : event.result
+              if (open) {
+                open.result = (event.result ?? '').length > 600 ? `${(event.result ?? '').slice(0, 600)}...` : (event.result ?? '')
+                const part = orderedParts.find((p): p is Extract<ChatMessagePart, { type: 'tool-call' }> => p.type === 'tool-call' && p.toolCallId === open.id)
+                if (part) part.result = open.result
               }
               if ((event.tool === 'web_search' || event.tool === 'search_california_law') && event.result) {
                 const parsed = parseSearchResults(event.result)
@@ -375,6 +372,9 @@ export function AssistantChat() {
             applyParts()
           } else if (data.type === 'response') {
             text = data.content ?? ''
+            const last = orderedParts[orderedParts.length - 1]
+            if (last?.type === 'text') last.text = text
+            else if (text) orderedParts.push({ type: 'text', text })
             applyParts()
           } else if (data.type === 'error') {
             streamError = data.error ?? 'The research request failed.'
