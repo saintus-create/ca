@@ -79,11 +79,11 @@ export const Gemini: FC<{
         </AuiIf>
 
         <AuiIf condition={(s) => s.thread.messages.length > 0}>
-          <ThreadPrimitive.Viewport className="flex grow flex-col overflow-y-scroll pt-12">
+          <ThreadPrimitive.Viewport className="relative flex min-h-0 grow flex-col overflow-y-auto overscroll-contain scroll-smooth px-0 pt-12 pb-3">
             <ThreadPrimitive.Messages components={{ Message: ChatMessage }} />
-            <ThreadPrimitive.ViewportFooter className="sticky bottom-0 mt-auto flex w-full flex-col items-center gap-1.5 bg-background px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <ThreadPrimitive.ViewportFooter className="sticky bottom-0 z-20 mt-auto flex w-full flex-col items-center gap-2 border-t border-border/35 bg-background/78 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-12px_32px_rgba(0,0,0,0.035)] backdrop-blur-2xl supports-[backdrop-filter]:bg-background/68">
               <Composer onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} />
-              <p className="text-center text-xs text-muted-foreground">
+              <p className="text-center text-[11px] leading-4 text-muted-foreground/75">
                 Not legal advice. Check the cited section before relying on it.
               </p>
             </ThreadPrimitive.ViewportFooter>
@@ -132,7 +132,7 @@ const Composer: FC<{
   onScopeChange?: (scope: string) => void;
 }> = ({ onOpenKeys, datasets = [], scope = "", onScopeChange }) => {
   return (
-    <ComposerPrimitive.Root className="mx-auto flex w-full max-w-3xl flex-col rounded-[1.75rem] border border-border/60 bg-card/95 p-2 shadow-[0_8px_28px_rgba(0,0,0,0.14)] backdrop-blur-xl">
+    <ComposerPrimitive.Root className="mx-auto flex w-full max-w-3xl flex-col rounded-[1.55rem] border border-border/55 bg-background/78 p-1.5 shadow-[0_8px_30px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.72)] backdrop-blur-2xl transition-[border-color,box-shadow,background-color] duration-200 focus-within:border-brand/35 focus-within:shadow-[0_10px_34px_rgba(15,23,42,0.13),0_0_0_3px_color-mix(in_oklab,var(--color-brand)_9%,transparent)] dark:bg-background/72 dark:shadow-[0_8px_30px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.07)]">
       <AuiIf condition={(s) => s.composer.attachments.length > 0}>
         <div className="flex flex-row gap-2.5 overflow-x-auto px-1 pt-1 pb-2.5">
           <ComposerPrimitive.Attachments
@@ -146,7 +146,7 @@ const Composer: FC<{
         <ComposerPrimitive.Input
             rows={1}
             placeholder="Ask about California law"
-            className="composer-input max-h-32 min-h-10 flex-1 resize-none rounded-md bg-transparent px-2 py-1.5 text-[16px] leading-6 text-foreground placeholder:text-muted-foreground focus-visible:outline-none"
+            className="composer-input max-h-32 min-h-10 flex-1 resize-none rounded-xl bg-transparent px-2.5 py-2 text-[16px] leading-[1.45] text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none"
           />
         <VoiceButton />
         <GeminiSendButton />
@@ -175,7 +175,7 @@ const GeminiPlusMenu: FC<{
           variant="ghost"
           size="icon"
           aria-label="More"
-          className="size-9 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+          className="size-9 shrink-0 rounded-full text-muted-foreground transition-colors hover:bg-muted/65 hover:text-foreground"
         >
           <PlusIcon width={20} height={20} />
         </Button>
