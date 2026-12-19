@@ -354,15 +354,15 @@ const ChatMessage: FC = () => {
               {({ part }) => {
                 if (part.type === "text") return <MarkdownText />;
                 if (part.type === "reasoning") {
+                  // Show that analysis occurred without exposing provider
+                  // reasoning text in the user-facing transcript.
                   return (
-                    <details className="research-step research-reasoning group/step">
-                      <summary className="research-step-summary">
+                    <div className="research-step research-analysis-indicator" aria-label="Model analysis">
+                      <span className="research-step-summary cursor-default">
                         <Sparkles className="size-3.5 shrink-0 text-brand/75" />
-                        <span>Research notes</span>
-                        <ChevronDown className="research-step-chevron" />
-                      </summary>
-                      <div className="research-step-detail">{part.text}</div>
-                    </details>
+                        <span>Analysis</span>
+                      </span>
+                    </div>
                   );
                 }
                 if (part.type === "tool-call") {
