@@ -380,7 +380,7 @@ const ChatMessage: FC = () => {
                       <summary className="research-step-summary">
                         <Icon className="size-3.5 shrink-0 text-muted-foreground" />
                         <span className="min-w-0 flex-1 truncate">{label}</span>
-                        <span className="research-step-status">{complete ? "Complete" : "In progress"}</span>
+                        <span className={`research-step-status ${complete ? "is-complete" : "is-active"}`}>{complete ? "Complete" : "In progress"}</span>
                         <ChevronDown className="research-step-chevron" />
                       </summary>
                       {part.result !== undefined && (
