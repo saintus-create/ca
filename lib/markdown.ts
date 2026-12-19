@@ -221,8 +221,9 @@ export function parseBlocks(text: string): Block[] {
       continue;
     }
 
-    // Indented or lazy continuation of the previous item
-    if (list && !listInterrupted && (/^\s+/.test(raw) || true)) {
+    // Only indented lines continue a list item. An ordinary unindented line
+    // starts a new paragraph; it must not be swallowed into the preceding bullet.
+    if (list && !listInterrupted && /^\s{2,}\S/.test(raw)) {
       list[list.length - 1].text += ' ' + line.trim();
       continue;
     }
