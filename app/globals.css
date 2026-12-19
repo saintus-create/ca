@@ -332,11 +332,24 @@
 /* Suggested-prompt chips in the empty state. Scoped tightly so other button
    groups in the app are unaffected. */
 @layer components {
-  /* The composer input ring should follow the brand token, not the generic ring. */
+  /* Keep the composer as one continuous glass control. The textarea must
+     never draw a second rectangular focus frame inside the outer pill. */
+  .composer-input,
+  .composer-input:focus,
   .composer-input:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brand) 18%, transparent),
-                0 0 0 1px var(--color-brand);
+    appearance: none;
+    border: 0;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .composer-input {
+    min-width: 0;
+    border-radius: 0.75rem;
+  }
+  .composer-input::placeholder {
+    opacity: 0.78;
   }
 
   /* Suggestion row buttons in the empty-thread state. */
