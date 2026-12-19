@@ -103,7 +103,7 @@ const Suggestions: FC = () => {
   const aui = useAui();
 
   return (
-    <div className="mb-5 flex w-full flex-col">
+    <div className="mb-5 flex w-full flex-col gap-1.5">
       {SUGGESTIONS.map(({ Icon, label }) => (
         <button
           key={label}
@@ -112,7 +112,7 @@ const Suggestions: FC = () => {
             aui.composer().setText(label);
             aui.composer().send();
           }}
-          className="suggestion-row flex items-center gap-4 rounded-2xl border border-border/60 bg-muted/40 px-4 py-2.5 text-left text-[15px] text-foreground"
+          className="suggestion-row flex items-center gap-4 rounded-2xl border border-transparent bg-transparent px-4 py-3 text-left text-[15px] text-foreground transition-colors hover:bg-muted/45 focus-visible:bg-muted/45"
         >
           <Icon className="size-[18px] shrink-0 text-muted-foreground" />
           <span>{label}</span>
