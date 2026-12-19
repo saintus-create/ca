@@ -382,7 +382,7 @@ const ChatMessage: FC = () => {
                         <ChevronDown className="research-step-chevron" />
                       </summary>
                       {part.result !== undefined && (
-                        <div className="research-step-detail whitespace-pre-wrap">{part.result}</div>
+                        <div className="research-step-detail whitespace-pre-wrap">{typeof part.result === "string" ? part.result : JSON.stringify(part.result)}</div>
                       )}
                     </details>
                   );
