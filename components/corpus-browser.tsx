@@ -135,6 +135,12 @@ export function CorpusBrowser() {
                         />
                         {d.name}
                       </button>
+                      <div className="ml-4 -mt-1 mb-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-neutral-500">
+                        <a href={`/api/corpus-export?dataset=${encodeURIComponent(d.code)}&format=jsonl`} className="underline underline-offset-2 hover:text-citation">JSONL</a>
+                        <a href={`/api/corpus-export?dataset=${encodeURIComponent(d.code)}&format=json`} className="underline underline-offset-2 hover:text-citation">JSON</a>
+                        <a href={`/api/corpus-export?dataset=${encodeURIComponent(d.code)}&format=csv`} className="underline underline-offset-2 hover:text-citation">CSV</a>
+                        <a href={`/api/corpus-export?dataset=${encodeURIComponent(d.code)}&format=md`} className="underline underline-offset-2 hover:text-citation">Markdown</a>
+                      </div>
                     )
                   })}
                 </div>
