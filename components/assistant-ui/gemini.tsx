@@ -350,7 +350,7 @@ const ChatMessage: FC = () => {
           <div className="wrap-break-word text-foreground">
                         <MessagePrimitive.Parts>
               {({ part }) => {
-                if (part.type === "text") return <MarkdownText />;
+                if (part.type === "text") return <MarkdownText text={part.text} />;
                 if (part.type === "reasoning") {
                   // Show that analysis occurred without exposing provider
                   // reasoning text in the user-facing transcript.
