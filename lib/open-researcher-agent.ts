@@ -1287,7 +1287,7 @@ async function runResearch(
       screenshots: fallbackResult.screenshots,
     });
     finalResponse = fallbackResult.content
-      ? `The language model did not return an answer. These are the matching California law corpus results for “${query}”:\\n\\n${fallbackResult.content}`
+      ? `The language model did not return an answer. These are the matching California law corpus results for “${query}”:\n\n${fallbackResult.content}`
       : `The language model did not return an answer, and the California law corpus returned no matching material for “${query}”. Try a section number or a different search phrase.`;
     onEvent({ type: 'response', content: finalResponse });
   }
