@@ -1262,6 +1262,36 @@ async function runResearch(
     }
   }
 
+  // A model can finish a turn without text and without a tool call (for
+  // example, an unsupported tool-call response or an empty completion). Do
+  // not leave the primary chat workflow blank: return the actual corpus
+  // retrieval in that case, while preserving the model answer whenever one
+  // was produced.
+  if (!finalResponse.trim() && !signal?.aborted) {
+    const fallbackInput: Record<string, unknown> = { query, limit: 6 };
+    if (scopeDataset) fallbackInput.dataset = scopeDataset;
+    toolCallCount++;
+    onEvent({
+      type: 'tool_call',
+      number: toolCallCount,
+      tool: displayToolName('search_california_law'),
+      parameters: fallbackInput,
+    });
+    const startedAt = Date.now();
+    const fallbackResult = await executeTool('search_california_law', fallbackInput, firecrawlApiKey);
+    onEvent({
+      type: 'tool_result',
+      tool: 'search_california_law',
+      duration: Date.now() - startedAt,
+      result: fallbackResult.content,
+      screenshots: fallbackResult.screenshots,
+    });
+    finalResponse = fallbackResult.content
+      ? `The language model did not return an answer. These are the matching California law corpus results for “${query}”:\\n\\n${fallbackResult.content}`
+      : `The language model did not return an answer, and the California law corpus returned no matching material for “${query}”. Try a section number or a different search phrase.`;
+    onEvent({ type: 'response', content: finalResponse });
+  }
+
   onEvent({ type: 'summary', thinkingBlocks: thinkingCount, toolCalls: toolCallCount });
   return finalResponse;
 }
