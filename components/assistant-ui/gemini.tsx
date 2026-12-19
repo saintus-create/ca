@@ -62,9 +62,7 @@ export const Gemini: FC<{
           <div className="relative flex min-h-0 grow flex-col">
             <div className="flex min-h-0 grow flex-col items-center justify-center px-4 pb-28">
               <div className="flex w-full max-w-3xl flex-col">
-                <h2 className="fade-in slide-in-from-bottom-3 motion-safe:animate-in fill-mode-both relative z-10 mb-6 text-center text-4xl font-normal text-foreground delay-500 duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]">
-                  How can I help you today?
-                </h2>
+                <h2 className="sr-only">Start a California law research question</h2>
                 <Suggestions />
               </div>
             </div>
@@ -109,7 +107,7 @@ const Suggestions: FC = () => {
   const aui = useAui();
 
   return (
-    <div className="mb-5 flex w-full flex-col gap-1.5">
+    <div className="mx-auto mb-3 flex w-full max-w-2xl flex-col gap-1">
       {SUGGESTIONS.map(({ Icon, label }) => (
         <button
           key={label}
@@ -118,9 +116,9 @@ const Suggestions: FC = () => {
             aui.composer().setText(label);
             aui.composer().send();
           }}
-          className="suggestion-row flex items-center gap-4 rounded-2xl border border-transparent bg-transparent px-4 py-3 text-left text-[15px] text-foreground transition-colors hover:bg-muted/45 focus-visible:bg-muted/45"
+          className="suggestion-row flex min-h-12 items-center gap-3 rounded-xl border border-transparent bg-transparent px-3 py-2 text-left text-[15px] leading-5 text-foreground transition-colors hover:bg-muted/45 focus-visible:bg-muted/45 active:bg-muted/55"
         >
-          <Icon className="size-[18px] shrink-0 text-muted-foreground" />
+          <Icon className="size-5 shrink-0 text-muted-foreground/80" />
           <span>{label}</span>
         </button>
       ))}
