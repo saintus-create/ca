@@ -322,14 +322,14 @@ const VoiceButton: FC = () => {
 };
 
 const actionBtnClass =
-  "flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
+  "flex size-8 items-center justify-center rounded-full border border-transparent text-muted-foreground/75 transition-[background-color,border-color,color] duration-150 hover:border-border/45 hover:bg-background/75 hover:text-foreground hover:shadow-sm focus-visible:border-border/50 focus-visible:bg-background/80";
 
 const ChatMessage: FC = () => {
   return (
     <MessagePrimitive.Root className="group/message mx-auto mb-7 flex w-full max-w-3xl flex-col px-4">
       <AuiIf condition={(s) => s.message.role === "user"}>
         <div className="flex items-center justify-end gap-1">
-          <ActionBarPrimitive.Root className="flex items-center gap-0.5 opacity-0 transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100">
+          <ActionBarPrimitive.Root className="flex items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 group-focus-within/message:opacity-100 group-hover/message:opacity-100">
             <ActionBarPrimitive.Copy className={actionBtnClass}>
               <CopyIcon width={16} height={16} />
             </ActionBarPrimitive.Copy>
@@ -353,7 +353,7 @@ const ChatMessage: FC = () => {
               <ErrorPrimitive.Message className="line-clamp-3" />
             </ErrorPrimitive.Root>
           </MessagePrimitive.Error>
-          <ActionBarPrimitive.Root className="mt-1.5 -ml-2 flex items-center gap-0.5 opacity-0 transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100">
+          <ActionBarPrimitive.Root className="mt-1.5 -ml-2 flex items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 group-focus-within/message:opacity-100 group-hover/message:opacity-100">
             <ActionBarPrimitive.FeedbackPositive className={actionBtnClass}>
               <ThumbsUp width={16} height={16} />
             </ActionBarPrimitive.FeedbackPositive>
