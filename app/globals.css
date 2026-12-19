@@ -342,17 +342,14 @@
   /* Suggestion row buttons in the empty-thread state. */
   .suggestion-row {
     border-radius: 0.8rem;
-    border-color: color-mix(in oklab, var(--color-border) 80%, transparent);
-    background: color-mix(in oklab, var(--color-muted) 38%, transparent);
-    transition:
-      border-color var(--duration-fast) var(--ease-standard),
-      background-color var(--duration-fast) var(--ease-standard),
-      transform var(--duration-fast) var(--ease-standard);
+    border-color: transparent;
+    background: transparent;
+    transition: background-color var(--duration-fast) var(--ease-standard);
   }
-  .suggestion-row:hover {
-    border-color: color-mix(in oklab, var(--color-brand) 35%, var(--color-border));
-    background: color-mix(in oklab, var(--color-brand) 5%, var(--color-background));
-    transform: translateY(-1px);
+  .suggestion-row:hover,
+  .suggestion-row:focus-visible {
+    border-color: transparent;
+    background: color-mix(in oklab, var(--color-muted) 48%, transparent);
   }
 
   /* Tool-call step chips inside an assistant message. */
