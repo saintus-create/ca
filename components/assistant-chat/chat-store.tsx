@@ -288,7 +288,6 @@ export function AssistantChat() {
         updatedAt: Date.now(),
       }))
 
-      let text = ''
       let sources: ChatSource[] = []
       const toolCalls: ToolCallAcc[] = []
       const orderedParts: ChatMessagePart[] = []
@@ -371,10 +370,10 @@ export function AssistantChat() {
             }
             applyParts()
           } else if (data.type === 'response') {
-            text = data.content ?? ''
+            const responseText = data.content ?? ''
             const last = orderedParts[orderedParts.length - 1]
-            if (last?.type === 'text') last.text = text
-            else if (text) orderedParts.push({ type: 'text', text })
+            if (last?.type === 'text') last.text = responseText
+            else if (responseText) orderedParts.push({ type: 'text', text: responseText })
             applyParts()
           } else if (data.type === 'error') {
             streamError = data.error ?? 'The research request failed.'
