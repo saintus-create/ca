@@ -117,6 +117,7 @@ export function CorpusBrowser() {
                   {items.map((d) => {
                     const active = selected === d.code
                     return (
+                      <>
                       <button
                         key={d.code}
                         type="button"
@@ -141,6 +142,7 @@ export function CorpusBrowser() {
                         <a href={`/api/corpus-export?dataset=${encodeURIComponent(d.code)}&format=csv`} className="underline underline-offset-2 hover:text-citation">CSV</a>
                         <a href={`/api/corpus-export?dataset=${encodeURIComponent(d.code)}&format=md`} className="underline underline-offset-2 hover:text-citation">Markdown</a>
                       </div>
+                      </>
                     )
                   })}
                 </div>
