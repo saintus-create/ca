@@ -81,15 +81,15 @@ export const Gemini: FC<{
         </AuiIf>
 
         <AuiIf condition={(s) => s.thread.messages.length > 0}>
-          <ThreadPrimitive.Viewport className="relative flex min-h-0 grow flex-col overflow-y-auto overscroll-contain scroll-smooth px-0 pt-12 pb-3">
+          <ThreadPrimitive.Viewport className="relative flex min-h-0 grow flex-col overflow-y-auto overscroll-contain scroll-smooth px-0 pt-12 pb-4">
             <ThreadPrimitive.Messages components={{ Message: ChatMessage }} />
-            <ThreadPrimitive.ViewportFooter className="sticky bottom-0 z-20 mt-auto flex w-full flex-col items-center gap-2 border-t border-border/35 bg-background/78 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-12px_32px_rgba(0,0,0,0.035)] backdrop-blur-2xl supports-[backdrop-filter]:bg-background/68">
-              <Composer onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} />
-              <p className="text-center text-[11px] leading-4 text-muted-foreground/75">
-                Not legal advice. Check the cited section before relying on it.
-              </p>
-            </ThreadPrimitive.ViewportFooter>
           </ThreadPrimitive.Viewport>
+          <div className="relative z-20 flex w-full shrink-0 flex-col items-center gap-2 border-t border-border/35 bg-background/78 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-12px_32px_rgba(0,0,0,0.035)] backdrop-blur-2xl supports-[backdrop-filter]:bg-background/68">
+            <Composer onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} />
+            <p className="text-center text-[11px] leading-4 text-muted-foreground/75">
+              Not legal advice. Check the cited section before relying on it.
+            </p>
+          </div>
         </AuiIf>
       </ThreadPrimitive.Root>
   );
