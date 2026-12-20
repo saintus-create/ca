@@ -536,7 +536,11 @@ export async function fuseEmbeddings<R extends object>(
     if (!res.ok) return docs
     const json = (await res.json()) as { data?: Array<{ embedding: number[] }> }
     const vecs = json.data?.map((d) => d.embedding) || []
-    if (vecs.length !== texts.length) return docs
+    if (
+      vecs.length !== texts.length ||
+      !vecs[0]?.length ||
+      !vecs.every((v) => Array.isArray(v) && v.length === vecs[0].length && v.every(Number.isFinite))
+    ) return docs
     const cos = (a: number[], b: number[]) => {
       let s = 0
       let na = 0
