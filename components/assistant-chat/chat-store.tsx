@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Sidebar, SidebarInset, SidebarProvider, useSidebar } from '@/components/ui/sidebar'
 import { ConversationList, type ConversationEntry } from '@/components/spectrum/ai-assistants/conversation-list'
 import { ResearchRuntimeProvider } from '@/components/assistant-ui/research-runtime'
