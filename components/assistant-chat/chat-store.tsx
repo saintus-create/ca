@@ -8,7 +8,6 @@ import { ConversationList, type ConversationEntry } from '@/components/spectrum/
 import { ResearchRuntimeProvider } from '@/components/assistant-ui/research-runtime'
 import { Gemini } from '@/components/assistant-ui/gemini'
 import { SidebarTrigger } from '@/components/ui/sidebar'
-import { SquarePen, X } from 'lucide-react'
 import type { ChatMessage, ChatMessagePart, ChatSource, ChatThread } from './types'
 import { fetchDatasets, type DatasetInfo } from '@/components/corpus/datasets'
 import { readSse, parseSseFrame } from '@/lib/sse'
@@ -152,8 +151,8 @@ function ThreadList({
     group: 'Threads',
   }))
   return (
-    <div className="flex h-full min-h-0 flex-col px-4 pb-5 pt-[calc(env(safe-area-inset-top)+1.25rem)]">
-      <div className="mb-5 px-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/75">
+    <div className="flex h-full min-h-0 flex-col px-5 pb-5 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
+      <div className="mb-6 px-1 text-[15px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/80">
         Threads
       </div>
       {conversations.length > 0 && (
@@ -174,7 +173,7 @@ function ThreadList({
           onNew()
           closeDrawer()
         }}
-        className="mt-auto flex min-h-14 w-full items-center gap-3 border-t border-border/50 px-2 pt-4 text-left text-[17px] font-semibold text-brand transition-opacity hover:opacity-75 active:opacity-60 dark:text-[#9bb9ef]"
+        className="mt-auto flex min-h-16 w-full items-center gap-3 border-t border-border/50 px-2 pt-5 text-left text-[19px] font-semibold text-[#4269e1] transition-opacity hover:opacity-75 active:opacity-60 dark:text-[#8eabff]"
       >
         <Plus className="size-5 shrink-0" />
         <span>New chat</span>
@@ -493,9 +492,9 @@ export function AssistantChat() {
   }
 
   return (
-    <SidebarProvider defaultOpen={false} className="flex min-h-0 flex-1 flex-col">
+    <SidebarProvider defaultOpen={false} className="flex min-h-0 flex-1 flex-col [--sidebar-width:19rem] [--sidebar-width-mobile:88vw]">
       <div className="flex h-full min-h-0 w-full flex-1">
-        <Sidebar side="left" collapsible="offcanvas" className="border-r border-black/[0.08] dark:border-white/[0.09]">
+        <Sidebar side="left" collapsible="offcanvas" className="w-[var(--sidebar-width)] border-r border-black/[0.08] dark:border-white/[0.09]">
           <ThreadList {...sidebarProps} />
         </Sidebar>
         <SidebarInset className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -512,17 +511,7 @@ export function AssistantChat() {
             >
               {current.title}
             </span>
-            <button
-              type="button"
-              aria-label="New thread"
-              onClick={newThread}
-              className="relative grid size-11 place-items-center rounded-full border border-white/10 bg-white/[0.07] text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_4px_14px_rgba(0,0,0,0.16)] backdrop-blur-xl transition-all hover:bg-white/[0.12] hover:text-foreground active:scale-95"
-            >
-              <SquarePen className="size-5" />
-              {current.messages.length === 0 && (
-                <span aria-label="New thread" className="absolute right-0.5 top-0.5 size-2.5 rounded-full border-2 border-background bg-brand shadow-[0_0_10px_color-mix(in_oklab,var(--color-brand)_45%,transparent)]" />
-              )}
-            </button>
+
           </div>
           <ResearchRuntimeProvider
             key={current.id}
