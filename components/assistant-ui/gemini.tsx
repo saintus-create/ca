@@ -55,7 +55,9 @@ export const Gemini: FC<{
   datasets?: Array<{ code: string; name: string; group: string }>;
   scope?: string;
   onScopeChange?: (scope: string) => void;
-}> = ({ onOpenKeys, datasets = [], scope = "", onScopeChange }) => {
+  onFocusChange?: (focused: boolean) => void;
+}> = ({ onOpenKeys, datasets = [], scope = "", onScopeChange, onFocusChange }) => {
+  const [composerFocused, setComposerFocused] = useState(false);
   return (
       <ThreadPrimitive.Root className="flex h-full flex-col overflow-hidden bg-background text-foreground">
         <AuiIf condition={(s) => s.thread.messages.length === 0}>
@@ -63,7 +65,7 @@ export const Gemini: FC<{
             <div className="flex min-h-0 grow flex-col items-center justify-start px-4 pt-8 pb-28 sm:justify-center sm:pt-0">
               <div className="flex w-full max-w-3xl flex-col">
                 <h2 className="sr-only">Start a California law research question</h2>
-                <Suggestions />
+                {!composerFocused && <Suggestions />}
               </div>
             </div>
             <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
@@ -73,7 +75,7 @@ export const Gemini: FC<{
                   className="pointer-events-none absolute inset-x-8 bottom-0 h-20 rounded-full bg-brand/10 blur-3xl dark:bg-brand/20"
                 />
                 <div className="relative z-10">
-                  <Composer onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} />
+                  <Composer onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} onFocusChange={setComposerFocused} />
                 </div>
               </div>
             </div>
@@ -153,6 +155,8 @@ const Composer: FC<{
         <ComposerPrimitive.Input
             rows={1}
             placeholder="Ask about California law"
+            onFocus={() => onFocusChange?.(true)}
+            onBlur={() => onFocusChange?.(false)}
             className="composer-input max-h-32 min-h-10 flex-1 resize-none rounded-xl bg-transparent px-2.5 py-2 text-[17px] leading-[1.45] text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none"
           />
         <VoiceButton />
