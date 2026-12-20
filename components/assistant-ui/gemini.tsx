@@ -60,7 +60,7 @@ export const Gemini: FC<{
       <ThreadPrimitive.Root className="flex h-full flex-col overflow-hidden bg-background text-foreground">
         <AuiIf condition={(s) => s.thread.messages.length === 0}>
           <div className="relative flex min-h-0 grow flex-col">
-            <div className="flex min-h-0 grow flex-col items-center justify-center px-4 pb-28">
+            <div className="flex min-h-0 grow flex-col items-center justify-start px-4 pt-8 pb-28 sm:justify-center sm:pt-0">
               <div className="flex w-full max-w-3xl flex-col">
                 <h2 className="sr-only">Start a California law research question</h2>
                 <Suggestions />
