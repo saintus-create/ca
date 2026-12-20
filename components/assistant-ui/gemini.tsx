@@ -116,9 +116,9 @@ const Suggestions: FC = () => {
             aui.composer().setText(label);
             aui.composer().send();
           }}
-          className="suggestion-row flex min-h-12 items-center gap-3 rounded-xl border border-transparent bg-transparent px-3 py-2 text-left text-[15px] leading-5 text-foreground transition-colors hover:bg-muted/45 focus-visible:bg-muted/45 active:bg-muted/55"
+          className="suggestion-row flex min-h-14 items-center gap-3 rounded-xl border border-transparent bg-transparent px-3 py-2.5 text-left text-[17px] font-medium leading-[1.35] tracking-[-0.015em] text-foreground transition-colors hover:bg-muted/45 focus-visible:bg-muted/45 active:bg-muted/55"
         >
-          <Icon className="size-5 shrink-0 text-muted-foreground/80" />
+          <Icon className="size-5 shrink-0 text-brand" />
           <span>{label}</span>
         </button>
       ))}
@@ -148,7 +148,7 @@ const Composer: FC<{
         <ComposerPrimitive.Input
             rows={1}
             placeholder="Ask about California law"
-            className="composer-input max-h-32 min-h-10 flex-1 resize-none rounded-xl bg-transparent px-2.5 py-2 text-[16px] leading-[1.45] text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none"
+            className="composer-input max-h-32 min-h-10 flex-1 resize-none rounded-xl bg-transparent px-2.5 py-2 text-[17px] leading-[1.45] text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none"
           />
         <VoiceButton />
         <GeminiSendButton />
