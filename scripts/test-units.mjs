@@ -343,6 +343,9 @@ try {
   const fused = await fuseEmbeddings(vectorDocs, 'security deposit')
   check('semantic similarity can reorder lexical candidates', fused[0]?.r.text === 'security deposit rules', fused.map((d) => d.r.text).join(' | '))
   check('fusion preserves candidate provenance', fused[0]?.signals.bm25 === 1 && Array.isArray(fused[0]?.matchedExpansion))
+  globalThis.fetch = async () => new Response(JSON.stringify({ data: [{ embedding: [1, 0] }, { embedding: [1] }, { embedding: [0, 1] }] }), { status: 200 })
+  const malformed = await fuseEmbeddings(vectorDocs, 'security deposit')
+  check('malformed vector dimensions fall back to lexical order', malformed[0]?.r.text === 'unrelated text' && malformed.every((d) => Number.isFinite(d.score)))
 } finally {
   globalThis.fetch = oldFetch
   if (oldEmbeddingEnv.base === undefined) delete process.env.EMBEDDING_API_BASE
