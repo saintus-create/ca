@@ -132,6 +132,8 @@ async function runCase(c) {
           rank3: ranks.some((r) => r != null && r <= 3),
           rank5: Number.isFinite(best) && best <= 5,
           rr: Number.isFinite(best) ? 1 / best : 0,
+          evidencePass: Boolean(evidencePass),
+          evidenceChecked: evidenceTerms.length > 0,
           detail: `top: ${citations.slice(0, 3).join(' | ') || '(none)'}${evidenceTerms.length ? ` · evidence: ${evidencePass ? 'verified' : 'MISSING'}` : ''}`,
           ms: Date.now() - start,
         }
@@ -198,7 +200,12 @@ async function main() {
   const recall3 = results.filter((r) => r.rank3).length / total
   const recall5 = results.filter((r) => r.rank5).length / total
   const mrr = results.reduce((s, r) => s + r.rr, 0) / total
-  const pass = recall5 >= minRecall5
+  const evidenceResults = results.filter((r) => r.evidenceChecked)
+  const evidenceRate = evidenceResults.length
+    ? evidenceResults.filter((r) => r.evidencePass).length / evidenceResults.length
+    : 1
+  const minEvidence = Number(args[args.indexOf('--min-evidence') + 1] ?? 1)
+  const pass = recall5 >= minRecall5 && evidenceRate >= minEvidence
 
   const summary = {
     date: new Date().toISOString(),
@@ -208,6 +215,9 @@ async function main() {
     recall_at_5: Number(recall5.toFixed(4)),
     mrr: Number(mrr.toFixed(4)),
     min_recall5: minRecall5,
+    evidence_checked: evidenceResults.length,
+    evidence_accuracy: Number(evidenceRate.toFixed(4)),
+    min_evidence: minEvidence,
     pass,
     failures: results.filter((r) => !r.pass).map((r) => ({ id: r.id, kind: r.kind, detail: r.detail })),
     results: results.map(({ id, kind, question, pass, rank3, rank5, rr, ms }) => ({ id, kind, question, pass, rank3, rank5, rr, ms })),
@@ -220,7 +230,7 @@ async function main() {
   const md = [
     `# Retrieval eval — ${stamp}`,
     '',
-    `**${passed}/${total} passed** · recall@3 ${recall3.toFixed(3)} · recall@5 ${recall5.toFixed(3)} · MRR ${mrr.toFixed(3)} · threshold recall@5 ≥ ${minRecall5} → **${pass ? 'PASS' : 'FAIL'}**`,
+    `**${passed}/${total} passed** · recall@3 ${recall3.toFixed(3)} · recall@5 ${recall5.toFixed(3)} · MRR ${mrr.toFixed(3)} · evidence accuracy ${evidenceRate.toFixed(3)} (${evidenceResults.length} checked) · thresholds recall@5 ≥ ${minRecall5}, evidence ≥ ${minEvidence} → **${pass ? 'PASS' : 'FAIL'}**`,
     '',
     '| case | kind | result | detail |',
     '| --- | --- | --- | --- |',
@@ -229,7 +239,7 @@ async function main() {
   ].join('\n')
   writeFileSync(resolve(REPORTS, `eval-${stamp}.md`), md)
 
-  console.log(`\n${passed}/${total} passed · recall@5 ${recall5.toFixed(3)} (min ${minRecall5}) · MRR ${mrr.toFixed(3)} → ${pass ? 'PASS' : 'FAIL'}`)
+  console.log(`\n${passed}/${total} passed · recall@5 ${recall5.toFixed(3)} (min ${minRecall5}) · evidence ${evidenceRate.toFixed(3)} (min ${minEvidence}) · MRR ${mrr.toFixed(3)} → ${pass ? 'PASS' : 'FAIL'}`)
   console.log(`report: reports/eval-${stamp}.md`)
   process.exit(pass ? 0 : 1)
 }
