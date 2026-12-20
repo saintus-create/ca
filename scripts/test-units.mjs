@@ -29,7 +29,7 @@ import {
   isRepealedRecord,
   parseExtra,
 } from '../lib/query-language.ts'
-import { interpretQuery, hybridRetrieve } from '../lib/retrieval.ts'
+import { interpretQuery, hybridRetrieve, fuseEmbeddings } from '../lib/retrieval.ts'
 import { scoreFormRecords, formInputFrom } from '../lib/dataset-search.ts'
 
 let passed = 0
@@ -309,6 +309,49 @@ check(
     mapped.effective === 'January 1, 2026' &&
     mapped.category === 'Dissolution',
 )
+
+
+section('dense embedding fusion')
+
+const oldEmbeddingEnv = {
+  base: process.env.EMBEDDING_API_BASE,
+  key: process.env.EMBEDDING_API_KEY,
+  openai: process.env.OPENAI_API_KEY,
+}
+const oldFetch = globalThis.fetch
+try {
+  process.env.EMBEDDING_API_BASE = 'https://embeddings.test/v1'
+  process.env.EMBEDDING_API_KEY = 'test-key'
+  delete process.env.OPENAI_API_KEY
+  globalThis.fetch = async (url, init) => {
+    check('embedding request uses configured endpoint', String(url) === 'https://embeddings.test/v1/embeddings')
+    check('embedding request sends bearer key', init.headers.authorization === 'Bearer test-key')
+    const payload = JSON.parse(init.body)
+    check('embedding request includes query and candidate text', payload.input.length === 3 && payload.input[0] === 'security deposit')
+    return new Response(JSON.stringify({
+      data: [
+        { embedding: [1, 0] },
+        { embedding: [0, 1] },
+        { embedding: [1, 0] },
+      ],
+    }), { status: 200, headers: { 'content-type': 'application/json' } })
+  }
+  const vectorDocs = [
+    { abbr: 'CIV', r: { text: 'unrelated text' }, score: 0.9, signals: { bm25: 1, expansion: 0, phrase: 0, definition: 0, metadata: 0, rerank: 0 }, matchedExpansion: [] },
+    { abbr: 'CIV', r: { text: 'security deposit rules' }, score: 0.5, signals: { bm25: 1, expansion: 0, phrase: 0, definition: 0, metadata: 0, rerank: 0 }, matchedExpansion: [] },
+  ]
+  const fused = await fuseEmbeddings(vectorDocs, 'security deposit')
+  check('semantic similarity can reorder lexical candidates', fused[0]?.r.text === 'security deposit rules', fused.map((d) => d.r.text).join(' | '))
+  check('fusion preserves candidate provenance', fused[0]?.signals.bm25 === 1 && Array.isArray(fused[0]?.matchedExpansion))
+} finally {
+  globalThis.fetch = oldFetch
+  if (oldEmbeddingEnv.base === undefined) delete process.env.EMBEDDING_API_BASE
+  else process.env.EMBEDDING_API_BASE = oldEmbeddingEnv.base
+  if (oldEmbeddingEnv.key === undefined) delete process.env.EMBEDDING_API_KEY
+  else process.env.EMBEDDING_API_KEY = oldEmbeddingEnv.key
+  if (oldEmbeddingEnv.openai === undefined) delete process.env.OPENAI_API_KEY
+  else process.env.OPENAI_API_KEY = oldEmbeddingEnv.openai
+}
 
 // ---------------------------------------------------------------------------
 console.log(`\n${passed} passed, ${failures.length} failed`)
