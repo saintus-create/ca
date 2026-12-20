@@ -26,7 +26,6 @@ export function ConversationList({
   conversations,
   activeId: activeProp,
   onSelect,
-  onTogglePin,
   variant = 'Default',
   className,
 }: ConversationListProps) {
