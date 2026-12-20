@@ -45,11 +45,11 @@ const { calculateDeadline } = await import('../lib/deadlines.ts')
 const CASES = [
   // --- corpus retrieval (recall = expected citation within top-k) ---
   { id: 'burglary-elements', kind: 'corpus', question: 'elements of burglary', expect: ['PEN § 459'] },
-  { id: 'robbery-vs-theft', kind: 'corpus', question: 'definition of robbery', dataset: 'PEN', expect: ['PEN § 211'] },
+  { id: 'robbery-vs-theft', kind: 'corpus', question: 'definition of robbery', dataset: 'PEN', expect: ['PEN § 211'], expectText: ['felonious taking', 'personal property'] },
   { id: 'security-deposit', kind: 'corpus', question: 'how much can a landlord charge for a security deposit', expect: ['CIV § 1950.5'] },
   { id: 'dVRO-temporary', kind: 'corpus', question: 'ex parte emergency protective order domestic violence law enforcement', expect: ['FAM § 6250'], dataset: 'FAM' },
   { id: 'eviction-notice', kind: 'corpus', question: 'three day notice to pay rent or quit', expect: ['CCP § 1161'] },
-  { id: 'dui-pen', kind: 'corpus', question: 'driving under the influence blood alcohol limit', expect: ['VEH § 23152'] },
+  { id: 'dui-pen', kind: 'corpus', question: 'driving under the influence blood alcohol limit', expect: ['VEH § 23152'], expectText: ['0.08 percent'] },
   { id: 'marital-dissolution-grounds', kind: 'corpus', question: 'grounds for divorce in california irreconcilable differences', expect: ['FAM § 2310'], dataset: 'FAM' },
   { id: 'custody-best-interest', kind: 'corpus', question: 'best interest of the child factors the court considers custody', expect: ['FAM § 3011'], dataset: 'FAM' },
   { id: 'evidence-hearsay', kind: 'corpus', question: 'hearsay exception excited utterance', expect: ['EVID § 1240'] },
@@ -119,12 +119,20 @@ async function runCase(c) {
         const citations = hitCitations(hits)
         const ranks = (Array.isArray(c.expect) ? c.expect : [c.expect]).map((e) => rankOf(e, citations))
         const best = Math.min(...ranks.filter((r) => r != null), Infinity)
+        const expectedCitation = (Array.isArray(c.expect) ? c.expect : [c.expect]).find((e) => rankOf(e, citations) != null)
+        const evidenceHit = expectedCitation
+          ? hits.find((h) => rankOf(expectedCitation, [String(h.citation || '')]) === 1)
+          : undefined
+        const evidenceTerms = c.expectText || []
+        const evidencePass = evidenceTerms.length === 0 || (
+          evidenceHit && evidenceTerms.every((term) => String(evidenceHit.text || '').toLowerCase().includes(term.toLowerCase()))
+        )
         return {
-          pass: Number.isFinite(best) && best <= 5,
+          pass: Number.isFinite(best) && best <= 5 && Boolean(evidencePass),
           rank3: ranks.some((r) => r != null && r <= 3),
           rank5: Number.isFinite(best) && best <= 5,
           rr: Number.isFinite(best) ? 1 / best : 0,
-          detail: `top: ${citations.slice(0, 3).join(' | ') || '(none)'}`,
+          detail: `top: ${citations.slice(0, 3).join(' | ') || '(none)'}${evidenceTerms.length ? ` · evidence: ${evidencePass ? 'verified' : 'MISSING'}` : ''}`,
           ms: Date.now() - start,
         }
       }
