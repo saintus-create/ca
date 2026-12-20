@@ -20,6 +20,7 @@ import { gunzipSync } from 'zlib'
 import {
   interpretQuery,
   hybridRetrieve,
+  fuseEmbeddings,
   type QueryIntent,
   type Signals,
 } from './retrieval.ts'
@@ -335,6 +336,11 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
     matchedExpansion: string[]
   }>
   applyExactBoosts(scored, plan)
+
+  // Dense semantic fusion is applied to the final candidate pool when an
+  // embeddings endpoint is configured. The lexical pipeline remains the
+  // deterministic fallback when no endpoint is available or it fails.
+  docs = await fuseEmbeddings(docs, query)
 
   const hits: CorpusHit[] = scored.slice(0, limit).map((d) => {
     const text = String(d.r.text || '')
