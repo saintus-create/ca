@@ -531,9 +531,12 @@ export function AssistantChat() {
               type="button"
               aria-label="New thread"
               onClick={newThread}
-              className="grid size-11 place-items-center rounded-full border border-white/10 bg-white/[0.07] text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_4px_14px_rgba(0,0,0,0.16)] backdrop-blur-xl transition-all hover:bg-white/[0.12] hover:text-foreground active:scale-95"
+              className="relative grid size-11 place-items-center rounded-full border border-white/10 bg-white/[0.07] text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_4px_14px_rgba(0,0,0,0.16)] backdrop-blur-xl transition-all hover:bg-white/[0.12] hover:text-foreground active:scale-95"
             >
               <SquarePen className="size-5" />
+              {current.messages.length === 0 && (
+                <span aria-label="New thread" className="absolute right-0.5 top-0.5 size-2.5 rounded-full border-2 border-background bg-brand shadow-[0_0_10px_color-mix(in_oklab,var(--color-brand)_45%,transparent)]" />
+              )}
             </button>
           </div>
           <ResearchRuntimeProvider
