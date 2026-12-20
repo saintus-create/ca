@@ -551,7 +551,17 @@ async function main() {
     const answer = events.filter((event) => event.type === 'response').map((event) => event.content).join('\n')
     check('answer is non-empty', answer.length > 20, `${answer.length} chars`)
     check('answer kept markdown', answer.includes('## Elements of negligence'))
-    check('answer kept citations', answer.includes('[1]'))
+    check('answer kept citations', answer.includes('[1]') && answer.includes('[2]'))
+    check(
+      'answer identifies all four negligence elements',
+      ['duty', 'breach', 'causation', 'damages'].every((term) => answer.toLowerCase().includes(term)),
+      answer.slice(0, 220),
+    )
+    check(
+      'corpus evidence contains California ordinary-care rule',
+      /ordinary care|ordinary skill/i.test(String(corpusResult?.result || '')),
+      String(corpusResult?.result || '').slice(0, 180),
+    )
 
     // Replay the same request with the response body chopped into 7-byte
     // pieces, the way a real network delivers it, and parse with the client's
