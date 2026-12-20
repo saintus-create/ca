@@ -152,38 +152,13 @@ function ThreadList({
     group: 'Threads',
   }))
   return (
-    <div className="flex h-full flex-col gap-2 p-3">
-      <div className="flex items-center gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => {
-            onNew()
-            closeDrawer()
-          }}
-          className="w-full justify-start gap-2 rounded-full"
-        >
-          <Plus className="size-4" />
-          New thread
-        </Button>
-        {/* shadcn hides the sheet's own close button, so the drawer carries its
-            own way out on a phone. */}
-        {isMobile && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Close threads"
-            onClick={closeDrawer}
-            className="size-9 shrink-0 rounded-full text-muted-foreground"
-          >
-            <X className="size-[18px]" />
-          </Button>
-        )}
+    <div className="flex h-full min-h-0 flex-col px-4 pb-5 pt-[calc(env(safe-area-inset-top)+1.25rem)]">
+      <div className="mb-5 px-1 text-[13px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/75">
+        Threads
       </div>
       {conversations.length > 0 && (
         <ConversationList
-          className="max-w-none flex-1 border-0 bg-transparent p-0 shadow-none"
+          className="min-h-0 flex-1 overflow-y-auto"
           conversations={conversations}
           activeId={currentId}
           onSelect={(id) => {
@@ -193,9 +168,19 @@ function ThreadList({
           variant="Compact"
         />
       )}
+      <button
+        type="button"
+        onClick={() => {
+          onNew()
+          closeDrawer()
+        }}
+        className="mt-auto flex min-h-14 w-full items-center gap-3 border-t border-border/50 px-2 pt-4 text-left text-[17px] font-semibold text-brand transition-opacity hover:opacity-75 active:opacity-60 dark:text-[#9bb9ef]"
+      >
+        <Plus className="size-5 shrink-0" />
+        <span>New chat</span>
+      </button>
     </div>
-  )
-}
+  )}
 
 export function AssistantChat() {
   const [threads, setThreads] = useState<ChatThread[]>(() => [freshThread()])
