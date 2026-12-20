@@ -513,8 +513,8 @@ export function AssistantChat() {
         <Sidebar side="left" collapsible="offcanvas" className="border-r border-black/[0.08] dark:border-white/[0.09]">
           <ThreadList {...sidebarProps} />
         </Sidebar>
-        <SidebarInset className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <div className="flex h-14 shrink-0 items-center justify-between border-b border-border/25 bg-background/55 px-4 backdrop-blur-xl sm:px-5">
+        <SidebarInset className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <div className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-border/25 bg-background/75 px-4 backdrop-blur-2xl sm:px-5">
             <SidebarTrigger
               aria-label="Threads"
               className="grid size-11 place-items-center rounded-full border border-white/10 bg-white/[0.07] text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_4px_14px_rgba(0,0,0,0.16)] backdrop-blur-xl transition-all hover:bg-white/[0.12] hover:text-foreground active:scale-95"
