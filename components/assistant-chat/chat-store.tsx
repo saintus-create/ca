@@ -175,7 +175,7 @@ function ThreadList({
         }}
         className="mt-auto flex min-h-16 w-full items-center gap-3 border-t border-border/50 px-2 pt-5 text-left text-[19px] font-semibold text-[#4269e1] transition-opacity hover:opacity-75 active:opacity-60 dark:text-[#8eabff]"
       >
-        <Plus className="size-5 shrink-0" />
+        <Plus className="size-5 shrink-0 text-muted-foreground" />
         <span>New chat</span>
       </button>
     </div>
@@ -507,7 +507,7 @@ export function AssistantChat() {
               aria-live="polite"
               className={current.messages.length === 0
                 ? "sr-only"
-                : "min-w-0 truncate px-2 text-[15px] font-medium tracking-[-0.01em] text-foreground"}
+                : "absolute left-1/2 min-w-0 max-w-[65%] -translate-x-1/2 truncate px-2 text-[15px] font-medium tracking-[-0.01em] text-foreground"}
             >
               {current.title}
             </span>
