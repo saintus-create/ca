@@ -519,7 +519,12 @@ export function AssistantChat() {
               aria-label="Threads"
               className="grid size-11 place-items-center rounded-full border border-white/10 bg-white/[0.07] text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_4px_14px_rgba(0,0,0,0.16)] backdrop-blur-xl transition-all hover:bg-white/[0.12] hover:text-foreground active:scale-95"
             />
-            <span className="truncate px-2 text-[15px] font-medium tracking-[-0.01em] text-foreground">
+            <span
+              aria-live="polite"
+              className={current.messages.length === 0
+                ? "sr-only"
+                : "min-w-0 truncate px-2 text-[15px] font-medium tracking-[-0.01em] text-foreground"}
+            >
               {current.title}
             </span>
             <button
