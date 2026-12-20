@@ -139,7 +139,7 @@ const Composer: FC<{
   onScopeChange?: (scope: string) => void;
 }> = ({ onOpenKeys, datasets = [], scope = "", onScopeChange }) => {
   return (
-    <ComposerPrimitive.Root className="mx-auto flex w-full max-w-3xl flex-col rounded-[1.55rem] border border-border/55 bg-background/78 p-1.5 shadow-[0_8px_30px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.72)] backdrop-blur-2xl transition-[border-color,box-shadow,background-color] duration-200 focus-within:border-brand/35 focus-within:shadow-[0_10px_34px_rgba(15,23,42,0.13),0_0_0_3px_color-mix(in_oklab,var(--color-brand)_9%,transparent)] dark:bg-background/72 dark:shadow-[0_8px_30px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.07)]">
+    <ComposerPrimitive.Root className="mx-auto flex w-full max-w-3xl flex-col rounded-[1.55rem] border border-[#4269e1]/45 bg-[rgba(66,105,225,0.11)] p-1.5 shadow-[0_10px_34px_rgba(15,23,42,0.12),0_0_0_1px_rgba(66,105,225,0.12),0_0_24px_rgba(66,105,225,0.13),inset_0_1px_0_rgba(255,255,255,0.78)] backdrop-blur-2xl transition-[border-color,box-shadow,background-color] duration-200 focus-within:border-[#4269e1]/65 focus-within:shadow-[0_12px_38px_rgba(15,23,42,0.14),0_0_0_3px_rgba(66,105,225,0.14),0_0_28px_rgba(66,105,225,0.18)] dark:bg-[rgba(66,105,225,0.16)] dark:shadow-[0_10px_34px_rgba(0,0,0,0.30),0_0_24px_rgba(66,105,225,0.18),inset_0_1px_0_rgba(255,255,255,0.10)]">
       <AuiIf condition={(s) => s.composer.attachments.length > 0}>
         <div className="flex flex-row gap-2.5 overflow-x-auto px-1 pt-1 pb-2.5">
           <ComposerPrimitive.Attachments
