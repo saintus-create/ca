@@ -229,7 +229,7 @@ const GeminiPlusMenu: FC<{
 };
 
 const sendBtnClass =
-  "flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground transition-colors hover:bg-brand/90";
+  "flex size-9 shrink-0 items-center justify-center rounded-full bg-[#4269e1] text-white shadow-[0_3px_12px_rgba(66,105,225,0.28)] transition-[background-color,box-shadow,transform] hover:bg-[#3458c8] hover:shadow-[0_4px_16px_rgba(66,105,225,0.36)] active:scale-95";
 
 const GeminiSendButton: FC = () => {
   return (
@@ -339,7 +339,7 @@ const ChatMessage: FC = () => {
               <PencilIcon width={16} height={16} />
             </ActionBarPrimitive.Edit>
           </ActionBarPrimitive.Root>
-          <div className="max-w-[75%] rounded-3xl bg-muted px-5 py-3 wrap-break-word text-foreground">
+          <div className="max-w-[82%] rounded-3xl border border-[#4269e1]/20 bg-[#4269e1]/10 px-5 py-3 wrap-break-word text-foreground shadow-[0_2px_12px_rgba(66,105,225,0.06)]">
             <MessagePrimitive.Parts components={{ Text: MarkdownText }} />
           </div>
         </div>
