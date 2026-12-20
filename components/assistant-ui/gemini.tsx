@@ -81,9 +81,14 @@ export const Gemini: FC<{
         </AuiIf>
 
         <AuiIf condition={(s) => s.thread.messages.length > 0}>
-          <ThreadPrimitive.Viewport className="relative flex min-h-0 grow flex-col overflow-y-auto overscroll-contain scroll-smooth px-0 pt-12 pb-4">
-            <ThreadPrimitive.Messages components={{ Message: ChatMessage }} />
-          </ThreadPrimitive.Viewport>
+          <div className="relative flex min-h-0 grow flex-col">
+            <ThreadPrimitive.Viewport className="relative flex min-h-0 grow flex-col overflow-y-auto overscroll-contain scroll-smooth px-0 pt-12 pb-4">
+              <ThreadPrimitive.Messages components={{ Message: ChatMessage }} />
+            </ThreadPrimitive.Viewport>
+            <ThreadPrimitive.ScrollToBottom className="absolute bottom-4 left-1/2 z-30 grid size-10 -translate-x-1/2 place-items-center rounded-full border border-border/70 bg-background/90 text-brand shadow-lg backdrop-blur-xl transition hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" aria-label="Scroll to latest message">
+              <ChevronDown className="size-5" />
+            </ThreadPrimitive.ScrollToBottom>
+          </div>
           <div className="relative z-20 flex w-full shrink-0 flex-col items-center gap-2 border-t border-border/35 bg-background/78 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-12px_32px_rgba(0,0,0,0.035)] backdrop-blur-2xl supports-[backdrop-filter]:bg-background/68">
             <Composer onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} />
             <p className="text-center text-[11px] leading-4 text-muted-foreground/75">
@@ -288,7 +293,10 @@ const VoiceButton: FC = () => {
       return;
     }
     const Recognition = speechRecognition();
-    if (!Recognition) return;
+    if (!Recognition) {
+      window.dispatchEvent(new CustomEvent("voice-dictation-unavailable"));
+      return;
+    }
     const recognition = new Recognition();
     recognition.lang = "en-US";
     recognition.continuous = false;
@@ -304,8 +312,13 @@ const VoiceButton: FC = () => {
       recognitionRef.current = null;
     };
     recognitionRef.current = recognition;
-    recognition.start();
-    setListening(true);
+    try {
+      recognition.start();
+      setListening(true);
+    } catch {
+      recognitionRef.current = null;
+      setListening(false);
+    }
   };
 
   return (
