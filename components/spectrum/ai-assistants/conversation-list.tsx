@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 import { cn } from '@/lib/utils';
 
 export interface ConversationEntry {
@@ -46,13 +48,13 @@ export function ConversationList({
     <nav
       aria-label="Conversations"
       className={cn(
-        'w-full max-w-[300px] rounded-2xl border border-border/80 bg-card p-2 shadow-xs',
+        'w-full max-w-none rounded-none border-0 bg-transparent p-0 shadow-none',
         className,
       )}
     >
       {groups.map((group) => (
         <div key={group} className="[&:not(:first-child)]:mt-3">
-          <p className="px-2 pb-1 font-mono text-[9.5px] font-medium uppercase tracking-[0.08em] text-neutral-400 dark:text-neutral-600">
+          <p className="px-3 pb-2 font-sans text-[13px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/75">
             {group}
           </p>
           <ul>
@@ -68,7 +70,7 @@ export function ConversationList({
                       onClick={() => select(conversation.id)}
                       className={cn(
                         'flex w-full items-center gap-2 rounded-lg px-2 text-left transition-[background-color,transform] duration-150 active:scale-[0.99]',
-                        compact ? 'min-h-12 py-2.5' : 'min-h-12 py-2.5',
+                        compact ? 'min-h-14 py-3' : 'min-h-14 py-3',
                         'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-neutral-400',
                         isActive
                           ? 'bg-black/[0.05] dark:bg-white/[0.07]'
@@ -78,7 +80,7 @@ export function ConversationList({
                       <span
                         className={cn(
                           'min-w-0 flex-1 truncate',
-                          compact ? 'text-[16px] leading-6' : 'text-[16px] leading-6',
+                          compact ? 'text-[18px] leading-7' : 'text-[18px] leading-7',
                           isActive
                             ? 'font-medium text-neutral-900 dark:text-neutral-50'
                             : 'text-neutral-600 dark:text-neutral-400',
