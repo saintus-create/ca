@@ -55,8 +55,7 @@ export const Gemini: FC<{
   datasets?: Array<{ code: string; name: string; group: string }>;
   scope?: string;
   onScopeChange?: (scope: string) => void;
-  onFocusChange?: (focused: boolean) => void;
-}> = ({ onOpenKeys, datasets = [], scope = "", onScopeChange, onFocusChange }) => {
+}> = ({ onOpenKeys, datasets = [], scope = "", onScopeChange }) => {
   const [composerFocused, setComposerFocused] = useState(false);
   return (
       <ThreadPrimitive.Root className="flex h-full flex-col overflow-hidden bg-background text-foreground">
@@ -139,7 +138,8 @@ const Composer: FC<{
   datasets?: Array<{ code: string; name: string; group: string }>;
   scope?: string;
   onScopeChange?: (scope: string) => void;
-}> = ({ onOpenKeys, datasets = [], scope = "", onScopeChange }) => {
+  onFocusChange?: (focused: boolean) => void;
+}> = ({ onOpenKeys, datasets = [], scope = "", onScopeChange, onFocusChange }) => {
   return (
     <ComposerPrimitive.Root className="mx-auto flex w-full max-w-3xl flex-col rounded-[1.55rem] border border-[#4269e1]/45 bg-[rgba(66,105,225,0.11)] p-1.5 shadow-[0_10px_34px_rgba(15,23,42,0.12),0_0_0_1px_rgba(66,105,225,0.12),0_0_24px_rgba(66,105,225,0.13),inset_0_1px_0_rgba(255,255,255,0.78)] backdrop-blur-2xl transition-[border-color,box-shadow,background-color] duration-200 focus-within:border-[#4269e1]/65 focus-within:shadow-[0_12px_38px_rgba(15,23,42,0.14),0_0_0_3px_rgba(66,105,225,0.14),0_0_28px_rgba(66,105,225,0.18)] dark:bg-[rgba(66,105,225,0.16)] dark:shadow-[0_10px_34px_rgba(0,0,0,0.30),0_0_24px_rgba(66,105,225,0.18),inset_0_1px_0_rgba(255,255,255,0.10)]">
       <AuiIf condition={(s) => s.composer.attachments.length > 0}>
