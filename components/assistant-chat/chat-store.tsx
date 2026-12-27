@@ -150,13 +150,13 @@ function ThreadList({
     group: 'Threads',
   }))
   return (
-    <div className="flex h-full min-h-0 flex-col px-5 pb-5 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
-      <div className="mb-6 px-1 text-[15px] font-semibold uppercase tracking-[0.12em] text-muted-foreground/80">
+    <div className="flex h-full min-h-0 flex-col px-6 pb-6 pt-[calc(env(safe-area-inset-top)+2rem)]">
+      <div className="mb-8 px-2 text-[16px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">
         Threads
       </div>
       {conversations.length > 0 && (
         <ConversationList
-          className="min-h-0 flex-1 overflow-y-auto"
+          className="min-h-0 flex-1 overflow-y-auto [&_svg]:hidden"
           conversations={conversations}
           activeId={currentId}
           onSelect={(id) => {
@@ -172,9 +172,9 @@ function ThreadList({
           onNew()
           closeDrawer()
         }}
-        className="mt-auto flex min-h-16 w-full items-center gap-3 border-t border-border/50 px-2 pt-5 text-left text-[19px] font-semibold text-[#4269e1] transition-opacity hover:opacity-75 active:opacity-60 dark:text-[#8eabff]"
+        className="mt-auto flex min-h-[4.75rem] w-full items-center gap-3 border-t border-border/50 px-2 pt-6 text-left text-[21px] font-semibold tracking-[-0.015em] text-[#4269e1] transition-opacity hover:opacity-75 active:opacity-60 dark:text-[#8eabff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4269e1] focus-visible:ring-offset-4"
       >
-        <Plus className="size-5 shrink-0 text-muted-foreground" />
+        <Plus aria-hidden="true" className="size-6 shrink-0 text-[#4269e1] dark:text-[#8eabff]" />
         <span>New chat</span>
       </button>
     </div>
@@ -491,7 +491,7 @@ export function AssistantChat() {
   }
 
   return (
-    <SidebarProvider defaultOpen={false} className="flex min-h-0 flex-1 flex-col [--sidebar-width:19rem] [--sidebar-width-mobile:88vw]">
+    <SidebarProvider defaultOpen={false} className="flex min-h-0 flex-1 flex-col [--sidebar-width:22rem] [--sidebar-width-mobile:min(92vw,24rem)]">
       <div className="flex h-full min-h-0 w-full flex-1">
         <Sidebar side="left" collapsible="offcanvas" className="w-[var(--sidebar-width)] border-r border-black/[0.08] dark:border-white/[0.09]">
           <ThreadList {...sidebarProps} />
