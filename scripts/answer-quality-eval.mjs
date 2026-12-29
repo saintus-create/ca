@@ -132,9 +132,10 @@ for (const test of cases) {
     Array.isArray(grade.issues) && grade.issues.length === 0
 
   if (!pass) {
-    failures.push(test.id + ': answer-quality gate failed; minimum rubric ' + minScore +
-      '/5; invalid refs ' + invalidRefs.length + '; missing authorities ' +
-      (missingCitations.join(',') || 'none') + '; issues ' + (grade.issues || []).join('; '))
+    const issueText = Array.isArray(grade.issues) ? grade.issues.join('; ') : 'invalid issue list'
+    failures.push('answer-quality gate failed for ' + test.id + ' (minimum rubric ' +
+      minScore + '/5, invalid refs ' + invalidRefs.length + ', missing authorities ' +
+      missingCitations.join(',') + ', issues ' + issueText + ')')
   }
 
   report.cases.push({
