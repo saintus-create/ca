@@ -45,7 +45,7 @@ const { calculateDeadline } = await import('../lib/deadlines.ts')
 const CASES = [
   // --- corpus retrieval (recall = expected citation within top-k) ---
   { id: 'burglary-elements', kind: 'corpus', question: 'elements of burglary', expect: ['PEN § 459'] },
-  { id: 'jury-negligence-corpus', kind: 'corpus', question: 'CACI No. 400 negligence essential factual elements', dataset: 'CACI', expect: ['CACI No. 400'], expectText: ['negligence'] },
+  { id: 'jury-negligence-corpus', kind: 'corpus', question: 'CACI 400', dataset: 'CACI', expect: ['CACI No. 400'], expectText: ['negligence'] },
   { id: 'robbery-vs-theft', kind: 'corpus', question: 'definition of robbery', dataset: 'PEN', expect: ['PEN § 211'], expectText: ['felonious taking', 'personal property'] },
   { id: 'security-deposit', kind: 'corpus', question: 'how much can a landlord charge for a security deposit', expect: ['CIV § 1950.5'] },
   { id: 'dVRO-temporary', kind: 'corpus', question: 'ex parte emergency protective order domestic violence law enforcement', expect: ['FAM § 6250'], dataset: 'FAM' },
@@ -185,7 +185,12 @@ async function runCase(c) {
 
 async function main() {
   const args = process.argv.slice(2)
-  const minRecall5 = Number(args[args.indexOf('--min-recall5') + 1] ?? 0.8)
+  const argValue = (name, fallback) => {
+    const index = args.indexOf(name)
+    const value = index >= 0 ? args[index + 1] : undefined
+    return value && !value.startsWith('--') ? Number(value) : fallback
+  }
+  const minRecall5 = argValue('--min-recall5', 0.8)
 
   console.log(`running ${CASES.length} eval cases...`)
   const results = []
@@ -209,7 +214,7 @@ async function main() {
   const evidenceRate = evidenceResults.length
     ? evidenceResults.filter((r) => r.evidencePass).length / evidenceResults.length
     : 1
-  const minEvidence = Number(args[args.indexOf('--min-evidence') + 1] ?? 1)
+  const minEvidence = argValue('--min-evidence', 1)
   const pass = recall5 >= minRecall5 && evidenceRate >= minEvidence
 
   const summary = {
