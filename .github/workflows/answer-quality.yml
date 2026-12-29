@@ -1,0 +1,35 @@
+name: California Law live answer quality
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 7 * * 1" # Mondays, after the offline retrieval suite
+
+permissions:
+  contents: read
+
+concurrency:
+  group: california-law-live-answer-quality
+  cancel-in-progress: false
+
+jobs:
+  answer-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Generate and audit source-grounded legal answers
+        run: npm run eval:answers
+      - name: Upload answer-quality report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: california-law-answer-quality-${{ github.run_id }}
+          path: reports/answer-quality-*.json
+          if-no-files-found: warn
