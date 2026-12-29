@@ -310,6 +310,23 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
     expand: true,
   })
 
+  // An explicit CACI number is a direct authority lookup, not a fuzzy
+  // topic search. Pull the exact instruction into the candidate set before
+  // semantic/lexical ranking so a common word such as "negligence" cannot
+  // displace the requested instruction.
+  const caciRef = query.match(/\\bcaci\\s*(?:no\\.?\\s*)?(\\d+[a-z]?)\\b/i)
+  if (caciRef) {
+    const wanted = caciRef[1].toLowerCase()
+    const exact = pool.filter(({ r }) => {
+      const citation = String(r.citation || '').toLowerCase().replace(/[^a-z0-9]/g, '')
+      return citation.includes('cacino' + wanted) || citation.includes('caci' + wanted)
+    })
+    if (exact.length) {
+      const exactIds = new Set(exact.map(({ r }) => String(r.id || r.citation || '')))
+      docs = [...exact, ...docs.filter(({ r }) => !exactIds.has(String(r.id || r.citation || '')))]
+    }
+  }
+
   // Thin recall on a scoped query: widen once to the whole corpus.
   if (!datasetCode && !exhaustive && docs.length < limit) {
     const manifest = await loadManifest()
