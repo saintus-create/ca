@@ -105,7 +105,7 @@ for (const test of cases) {
     maxTokens: 1800,
   })
   const answer = answerResult.text.trim()
-  const citationRefs = [...answer.matchAll(/\\[(\\d+)\\]/g)].map((match) => Number(match[1]))
+  const citationRefs = [...answer.matchAll(/\[(\d+)\]/g)].map((match) => Number(match[1]))
   const invalidRefs = citationRefs.filter((ref) => ref < 1 || ref > sources.length)
   const missingCitations = test.expected.filter((section) => {
     const escaped = section
