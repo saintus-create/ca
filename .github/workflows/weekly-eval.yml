@@ -45,6 +45,9 @@ jobs:
       - name: Retrieval eval (39+ golden questions, recall@5 floor 0.8)
         run: node --experimental-strip-types scripts/eval-harness.mjs --min-recall5
 
+      - name: Live source-grounded legal answer evaluation
+        run: npm run eval:answers
+
       - name: Upload eval reports
         if: always()
         uses: actions/upload-artifact@v4
