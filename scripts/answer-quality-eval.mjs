@@ -64,12 +64,213 @@ for (const test of cases) {
   const hits = await searchCorpus(test.query, test.dataset, 8)
   const selected = hits.filter((hit) => test.expected.some((section) => {
     const normalized = String(hit.citation || '').replace(/\s/g, '')
-    return normalized.includes(section)
+    return new RegExp(`${section}(?:\\([a-z0-9]+\\))?#!/usr/bin/env node
+/**
+ * Live answer-quality evaluation.
+ *
+ * Unlike the retrieval harness, this sends real prompts to the configured LLM,
+ * supplies actual California corpus passages, and independently grades the
+ * resulting legal analysis against those passages. It is intentionally kept
+ * separate from offline CI because it uses a live model provider.
+ *
+ * Run: node --experimental-strip-types scripts/answer-quality-eval.mjs
+ */
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { searchCorpus } from '../lib/corpus-search.ts'
+import { createChat, resolveProvider } from '../lib/llm.ts'
+
+const cases = [
+  {
+    id: 'ordinary-negligence-duty',
+    question: 'Under California law, what is the general statutory standard of care for injury caused by another person, and what does the statute say about the injured person’s own lack of ordinary care?',
+    query: 'Civil Code section 1714 ordinary care negligence',
+    dataset: 'CIV',
+    expected: ['1714'],
+  },
+  {
+    id: 'dvpa-abuse-and-relationship',
+    question: 'Explain the distinction between “abuse” under California Family Code section 6203 and the relationship-based scope of “domestic violence” under section 6211. Identify the statutory categories and explain why the two provisions perform different functions.',
+    query: 'Family Code 6203 definition abuse and 6211 domestic violence relationship',
+    dataset: 'FAM',
+    expected: ['6203', '6211'],
+  },
+  {
+    id: 'misdemeanor-limitations',
+    question: 'What is the default California statute of limitations for a misdemeanor under Penal Code section 802(a), and how should a researcher describe the effect of statutory exceptions?',
+    query: 'Penal Code section 802(a) misdemeanor prosecution one year limitations',
+    dataset: 'PEN',
+    expected: ['802'],
+  },
+  {
+    id: 'dvpa-duration-renewal',
+    question: 'Under California Family Code section 6345, what duration may a domestic violence restraining order have, and what does the statute provide about renewal?',
+    query: 'Family Code section 6345 duration renewal domestic violence restraining order',
+    dataset: 'FAM',
+    expected: ['6345'],
+  },
+]
+
+const report = {
+  date: new Date().toISOString(),
+  provider: resolveProvider(),
+  cases: [],
+}
+const failures = []
+
+function extractJson(text) {
+  const start = text.indexOf('{')
+  const end = text.lastIndexOf('}')
+  if (start < 0 || end <= start) throw new Error('grader did not return JSON')
+  return JSON.parse(text.slice(start, end + 1))
+}
+
+for (const test of cases) {
+  const started = Date.now()
+  const hits = await searchCorpus(test.query, test.dataset, 8)
+  const selected = hits.filter((hit) => test.expected.some((section) => {
+, 'i').test(normalized)
   })).slice(0, 6)
 
   if (selected.length !== test.expected.length) {
     const missing = test.expected.filter((section) => !selected.some((hit) =>
-      String(hit.citation || '').replace(/\s/g, '').includes(section)))
+      new RegExp(`${section}(?:\\([a-z0-9]+\\))?#!/usr/bin/env node
+/**
+ * Live answer-quality evaluation.
+ *
+ * Unlike the retrieval harness, this sends real prompts to the configured LLM,
+ * supplies actual California corpus passages, and independently grades the
+ * resulting legal analysis against those passages. It is intentionally kept
+ * separate from offline CI because it uses a live model provider.
+ *
+ * Run: node --experimental-strip-types scripts/answer-quality-eval.mjs
+ */
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { searchCorpus } from '../lib/corpus-search.ts'
+import { createChat, resolveProvider } from '../lib/llm.ts'
+
+const cases = [
+  {
+    id: 'ordinary-negligence-duty',
+    question: 'Under California law, what is the general statutory standard of care for injury caused by another person, and what does the statute say about the injured person’s own lack of ordinary care?',
+    query: 'Civil Code section 1714 ordinary care negligence',
+    dataset: 'CIV',
+    expected: ['1714'],
+  },
+  {
+    id: 'dvpa-abuse-and-relationship',
+    question: 'Explain the distinction between “abuse” under California Family Code section 6203 and the relationship-based scope of “domestic violence” under section 6211. Identify the statutory categories and explain why the two provisions perform different functions.',
+    query: 'Family Code 6203 definition abuse and 6211 domestic violence relationship',
+    dataset: 'FAM',
+    expected: ['6203', '6211'],
+  },
+  {
+    id: 'misdemeanor-limitations',
+    question: 'What is the default California statute of limitations for a misdemeanor under Penal Code section 802(a), and how should a researcher describe the effect of statutory exceptions?',
+    query: 'Penal Code section 802(a) misdemeanor prosecution one year limitations',
+    dataset: 'PEN',
+    expected: ['802'],
+  },
+  {
+    id: 'dvpa-duration-renewal',
+    question: 'Under California Family Code section 6345, what duration may a domestic violence restraining order have, and what does the statute provide about renewal?',
+    query: 'Family Code section 6345 duration renewal domestic violence restraining order',
+    dataset: 'FAM',
+    expected: ['6345'],
+  },
+]
+
+const report = {
+  date: new Date().toISOString(),
+  provider: resolveProvider(),
+  cases: [],
+}
+const failures = []
+
+function extractJson(text) {
+  const start = text.indexOf('{')
+  const end = text.lastIndexOf('}')
+  if (start < 0 || end <= start) throw new Error('grader did not return JSON')
+  return JSON.parse(text.slice(start, end + 1))
+}
+
+for (const test of cases) {
+  const started = Date.now()
+  const hits = await searchCorpus(test.query, test.dataset, 8)
+  const selected = hits.filter((hit) => test.expected.some((section) => {
+    const normalized = String(hit.citation || '').replace(/\s/g, '')
+    return new RegExp(`${section}(?:\\([a-z0-9]+\\))?#!/usr/bin/env node
+/**
+ * Live answer-quality evaluation.
+ *
+ * Unlike the retrieval harness, this sends real prompts to the configured LLM,
+ * supplies actual California corpus passages, and independently grades the
+ * resulting legal analysis against those passages. It is intentionally kept
+ * separate from offline CI because it uses a live model provider.
+ *
+ * Run: node --experimental-strip-types scripts/answer-quality-eval.mjs
+ */
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { searchCorpus } from '../lib/corpus-search.ts'
+import { createChat, resolveProvider } from '../lib/llm.ts'
+
+const cases = [
+  {
+    id: 'ordinary-negligence-duty',
+    question: 'Under California law, what is the general statutory standard of care for injury caused by another person, and what does the statute say about the injured person’s own lack of ordinary care?',
+    query: 'Civil Code section 1714 ordinary care negligence',
+    dataset: 'CIV',
+    expected: ['1714'],
+  },
+  {
+    id: 'dvpa-abuse-and-relationship',
+    question: 'Explain the distinction between “abuse” under California Family Code section 6203 and the relationship-based scope of “domestic violence” under section 6211. Identify the statutory categories and explain why the two provisions perform different functions.',
+    query: 'Family Code 6203 definition abuse and 6211 domestic violence relationship',
+    dataset: 'FAM',
+    expected: ['6203', '6211'],
+  },
+  {
+    id: 'misdemeanor-limitations',
+    question: 'What is the default California statute of limitations for a misdemeanor under Penal Code section 802(a), and how should a researcher describe the effect of statutory exceptions?',
+    query: 'Penal Code section 802(a) misdemeanor prosecution one year limitations',
+    dataset: 'PEN',
+    expected: ['802'],
+  },
+  {
+    id: 'dvpa-duration-renewal',
+    question: 'Under California Family Code section 6345, what duration may a domestic violence restraining order have, and what does the statute provide about renewal?',
+    query: 'Family Code section 6345 duration renewal domestic violence restraining order',
+    dataset: 'FAM',
+    expected: ['6345'],
+  },
+]
+
+const report = {
+  date: new Date().toISOString(),
+  provider: resolveProvider(),
+  cases: [],
+}
+const failures = []
+
+function extractJson(text) {
+  const start = text.indexOf('{')
+  const end = text.lastIndexOf('}')
+  if (start < 0 || end <= start) throw new Error('grader did not return JSON')
+  return JSON.parse(text.slice(start, end + 1))
+}
+
+for (const test of cases) {
+  const started = Date.now()
+  const hits = await searchCorpus(test.query, test.dataset, 8)
+  const selected = hits.filter((hit) => test.expected.some((section) => {
+, 'i').test(normalized)
+  })).slice(0, 6)
+
+  if (selected.length !== test.expected.length) {
+    const missing = test.expected.filter((section) => !selected.some((hit) =>
+, 'i').test(String(hit.citation || '').replace(/\s/g, ''))))
     failures.push(`${test.id}: retrieval missing authority section(s) ${missing.join(', ')}`)
     report.cases.push({
       id: test.id, pass: false, missing, retrieved: hits.map((h) => h.citation),
