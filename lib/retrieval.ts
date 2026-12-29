@@ -531,7 +531,7 @@ export async function fuseEmbeddings<R extends object>(
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
       body: JSON.stringify({ model, input: texts }),
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(Number.parseInt(process.env.EMBEDDING_TIMEOUT_MS || '', 10) || 2500),
     })
     if (!res.ok) return docs
     const json = (await res.json()) as { data?: Array<{ embedding: number[] }> }
