@@ -328,7 +328,7 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
     }
   }
 
-  const scored = docs.map((d) => ({ ...d })) as Array<{
+  let scored = docs.map((d) => ({ ...d })) as Array<{
     abbr: string
     r: Record<string, unknown>
     score: number
@@ -340,7 +340,7 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
   // Dense semantic fusion is applied to the final candidate pool when an
   // embeddings endpoint is configured. The lexical pipeline remains the
   // deterministic fallback when no endpoint is available or it fails.
-  docs = await fuseEmbeddings(docs, query)
+  scored = await fuseEmbeddings(scored, query)
 
   const hits: CorpusHit[] = scored.slice(0, limit).map((d) => {
     const text = String(d.r.text || '')
