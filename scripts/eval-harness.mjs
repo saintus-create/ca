@@ -201,6 +201,10 @@ async function main() {
   const recall3 = results.filter((r) => r.rank3).length / total
   const recall5 = results.filter((r) => r.rank5).length / total
   const mrr = results.reduce((s, r) => s + r.rr, 0) / total
+  const latencies = results.map((r) => r.ms).sort((a, b) => a - b)
+  const percentile = (p) => latencies[Math.min(latencies.length - 1, Math.ceil(p * latencies.length) - 1)] || 0
+  const p50 = percentile(0.5)
+  const p95 = percentile(0.95)
   const evidenceResults = results.filter((r) => r.evidenceChecked)
   const evidenceRate = evidenceResults.length
     ? evidenceResults.filter((r) => r.evidencePass).length / evidenceResults.length
@@ -215,6 +219,7 @@ async function main() {
     recall_at_3: Number(recall3.toFixed(4)),
     recall_at_5: Number(recall5.toFixed(4)),
     mrr: Number(mrr.toFixed(4)),
+    latency_ms: { p50, p95, max: latencies[latencies.length - 1] || 0 },
     min_recall5: minRecall5,
     evidence_checked: evidenceResults.length,
     evidence_accuracy: Number(evidenceRate.toFixed(4)),
@@ -231,7 +236,7 @@ async function main() {
   const md = [
     `# Retrieval eval — ${stamp}`,
     '',
-    `**${passed}/${total} passed** · recall@3 ${recall3.toFixed(3)} · recall@5 ${recall5.toFixed(3)} · MRR ${mrr.toFixed(3)} · evidence accuracy ${evidenceRate.toFixed(3)} (${evidenceResults.length} checked) · thresholds recall@5 ≥ ${minRecall5}, evidence ≥ ${minEvidence} → **${pass ? 'PASS' : 'FAIL'}**`,
+    `**${passed}/${total} passed** · recall@3 ${recall3.toFixed(3)} · recall@5 ${recall5.toFixed(3)} · MRR ${mrr.toFixed(3)} · latency p50/p95 ${p50}/${p95}ms · evidence accuracy ${evidenceRate.toFixed(3)} (${evidenceResults.length} checked) · thresholds recall@5 ≥ ${minRecall5}, evidence ≥ ${minEvidence} → **${pass ? 'PASS' : 'FAIL'}**`,
     '',
     '| case | kind | result | detail |',
     '| --- | --- | --- | --- |',
@@ -240,7 +245,7 @@ async function main() {
   ].join('\n')
   writeFileSync(resolve(REPORTS, `eval-${stamp}.md`), md)
 
-  console.log(`\n${passed}/${total} passed · recall@5 ${recall5.toFixed(3)} (min ${minRecall5}) · evidence ${evidenceRate.toFixed(3)} (min ${minEvidence}) · MRR ${mrr.toFixed(3)} → ${pass ? 'PASS' : 'FAIL'}`)
+  console.log(`\n${passed}/${total} passed · recall@5 ${recall5.toFixed(3)} (min ${minRecall5}) · evidence ${evidenceRate.toFixed(3)} (min ${minEvidence}) · MRR ${mrr.toFixed(3)} · latency p50/p95 ${p50}/${p95}ms → ${pass ? 'PASS' : 'FAIL'}`)
   console.log(`report: reports/eval-${stamp}.md`)
   process.exit(pass ? 0 : 1)
 }
