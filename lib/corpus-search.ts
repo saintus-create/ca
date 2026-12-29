@@ -314,7 +314,7 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
   // topic search. Pull the exact instruction into the candidate set before
   // semantic/lexical ranking so a common word such as "negligence" cannot
   // displace the requested instruction.
-  const caciRef = query.match(/\\bcaci\\s*(?:no\\.?\\s*)?(\\d+[a-z]?)\\b/i)
+  const caciRef = query.match(/\bcaci\s*(?:no\.?\s*)?(\d+[a-z]?)\b/i)
   if (caciRef) {
     const wanted = caciRef[1].toLowerCase()
     const exact = pool.filter(({ r }) => {
