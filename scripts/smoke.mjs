@@ -151,7 +151,7 @@ function startSarvam() {
                     type: 'function',
                     function: {
                       name: 'search_california_law',
-                      arguments: JSON.stringify({ query: 'negligence', dataset: 'CIV', limit: 2 }),
+                      arguments: JSON.stringify({ query: 'CACI No. 400 negligence essential factual elements', dataset: 'CACI', limit: 2 }),
                     },
                   },
                 ],
@@ -558,9 +558,9 @@ async function main() {
       answer.slice(0, 220),
     )
     check(
-      'corpus evidence contains California ordinary-care rule',
-      /ordinary care|ordinary skill/i.test(String(corpusResult?.result || '')),
-      String(corpusResult?.result || '').slice(0, 180),
+      'corpus evidence includes the California negligence jury instruction',
+      /CACI\s+No\.?\s*400/i.test(String(corpusResult?.result || '')),
+      String(corpusResult?.result || '').slice(0, 260),
     )
 
     // Replay the same request with the response body chopped into 7-byte
