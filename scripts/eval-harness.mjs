@@ -45,6 +45,7 @@ const { calculateDeadline } = await import('../lib/deadlines.ts')
 const CASES = [
   // --- corpus retrieval (recall = expected citation within top-k) ---
   { id: 'burglary-elements', kind: 'corpus', question: 'elements of burglary', expect: ['PEN § 459'] },
+  { id: 'jury-negligence-corpus', kind: 'corpus', question: 'CACI No. 400 negligence essential factual elements', dataset: 'CACI', expect: ['CACI No. 400'], expectText: ['negligence'] },
   { id: 'robbery-vs-theft', kind: 'corpus', question: 'definition of robbery', dataset: 'PEN', expect: ['PEN § 211'], expectText: ['felonious taking', 'personal property'] },
   { id: 'security-deposit', kind: 'corpus', question: 'how much can a landlord charge for a security deposit', expect: ['CIV § 1950.5'] },
   { id: 'dVRO-temporary', kind: 'corpus', question: 'ex parte emergency protective order domestic violence law enforcement', expect: ['FAM § 6250'], dataset: 'FAM' },
