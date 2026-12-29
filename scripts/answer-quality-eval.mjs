@@ -63,13 +63,13 @@ for (const test of cases) {
   const started = Date.now()
   const hits = await searchCorpus(test.query, test.dataset, 8)
   const selected = hits.filter((hit) => test.expected.some((section) => {
-    const normalized = String(hit.citation || '').replace(/\\s/g, '')
+    const normalized = String(hit.citation || '').replace(/\s/g, '')
     return normalized.includes(section)
   })).slice(0, 6)
 
   if (selected.length !== test.expected.length) {
     const missing = test.expected.filter((section) => !selected.some((hit) =>
-      String(hit.citation || '').replace(/\\s/g, '').includes(section)))
+      String(hit.citation || '').replace(/\s/g, '').includes(section)))
     failures.push(`${test.id}: retrieval missing authority section(s) ${missing.join(', ')}`)
     report.cases.push({
       id: test.id, pass: false, missing, retrieved: hits.map((h) => h.citation),
@@ -86,8 +86,8 @@ for (const test of cases) {
     url: hit.url || null,
   }))
   const evidence = sources.map((source) =>
-    `[${source.ref}] ${source.citation} — ${source.title}\\n${source.text}`
-  ).join('\\n\\n')
+    `[${source.ref}] ${source.citation} — ${source.title}\n${source.text}`
+  ).join('\n\n')
 
   const answerResult = await createChat({
     system: [
@@ -100,7 +100,7 @@ for (const test of cases) {
     ].join(' '),
     messages: [{
       role: 'user',
-      content: `QUESTION:\\n${test.question}\\n\\nAUTHORITATIVE EXCERPTS:\\n${evidence}`,
+      content: `QUESTION:\n${test.question}\n\nAUTHORITATIVE EXCERPTS:\n${evidence}`,
     }],
     maxTokens: 1800,
   })
@@ -108,7 +108,7 @@ for (const test of cases) {
   const citationRefs = [...answer.matchAll(/\\[(\\d+)\\]/g)].map((match) => Number(match[1]))
   const invalidRefs = citationRefs.filter((ref) => ref < 1 || ref > sources.length)
   const missingCitations = test.expected.filter((section) => {
-    const escaped = section.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')
+    const escaped = section
     return !new RegExp(`(?:§|section)\\s*${escaped}\\b`, 'i').test(answer)
   })
 
@@ -122,7 +122,7 @@ for (const test of cases) {
     ].join(' '),
     messages: [{
       role: 'user',
-      content: `QUESTION:\\n${test.question}\\n\\nSOURCES:\\n${evidence}\\n\\nANSWER TO AUDIT:\\n${answer}\\n\\nReturn JSON with keys accuracy, citation_support, completeness, legal_distinctions, restraint, issues.`,
+      content: `QUESTION:\n${test.question}\n\nSOURCES:\n${evidence}\n\nANSWER TO AUDIT:\n${answer}\n\nReturn JSON with keys accuracy, citation_support, completeness, legal_distinctions, restraint, issues.`,
     }],
     maxTokens: 700,
   })
@@ -162,6 +162,6 @@ report.failures = failures
 report.pass = failures.length === 0
 const output = resolve('reports', `answer-quality-${new Date().toISOString().slice(0, 10)}.json`)
 mkdirSync(resolve('reports'), { recursive: true })
-writeFileSync(output, JSON.stringify(report, null, 2) + '\\n')
-console.log(`\\nAnswer quality: ${report.passed}/${report.total} · ${report.pass ? 'PASS' : 'FAIL'} · report ${output}`)
+writeFileSync(output, JSON.stringify(report, null, 2) + '\n')
+console.log(`\nAnswer quality: ${report.passed}/${report.total} · ${report.pass ? 'PASS' : 'FAIL'} · report ${output}`)
 if (!report.pass) process.exitCode = 1
