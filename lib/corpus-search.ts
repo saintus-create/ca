@@ -323,7 +323,16 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
     })
     if (exact.length) {
       const exactIds = new Set(exact.map(({ r }) => String(r.id || r.citation || '')))
-      docs = [...exact, ...docs.filter(({ r }) => !exactIds.has(String(r.id || r.citation || '')))]
+      const alreadyRanked = docs.filter(({ r }) => exactIds.has(String(r.id || r.citation || '')))
+      const direct = exact
+        .filter(({ r }) => !alreadyRanked.some((hit) => String(hit.r.id || hit.r.citation || '') === String(r.id || r.citation || '')))
+        .map((hit) => ({
+          ...hit,
+          score: 1000,
+          signals: { bm25: 0, expansion: 0, phrase: 0, definition: 0, metadata: 0, rerank: 0 },
+          matchedExpansion: [],
+        }))
+      docs = [...alreadyRanked, ...direct, ...docs.filter(({ r }) => !exactIds.has(String(r.id || r.citation || '')))]
     }
   }
 
