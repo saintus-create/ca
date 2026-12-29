@@ -14,7 +14,8 @@
     "test:sse": "node --experimental-strip-types scripts/test-sse.mjs",
     "test": "npm run test:units && npm run test:sse && npm run smoke",
     "test:units": "node --experimental-strip-types scripts/test-units.mjs",
-    "eval": "node --experimental-strip-types scripts/eval-harness.mjs"
+    "eval": "node --experimental-strip-types scripts/eval-harness.mjs",
+    "eval:answers": "node --experimental-strip-types scripts/answer-quality-eval.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.54.0",
