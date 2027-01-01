@@ -1,19 +1,6 @@
-// Court deadline calculator, grounded in corpus text.
-//
-// Every rule here was verified against the shipped corpora (CCP, ROC, PROB,
-// GOV) on 2026-12-04; the tool quotes the governing text at run time so the
-// answer can never drift from the corpus. Judicial holidays follow
-// Gov. Code § 6700 as filtered by Code Civ. Proc. § 135:
-//   - Lunar New Year and Diwali are state holidays but NOT judicial holidays
-//     (§ 135 excepts them), so they are omitted from court-day counts.
-//   - Good Friday is a holiday only from noon until 3 p.m. (§ 6700(a)(19)),
-//     not a "full day", so it is omitted too.
-//   - Days appointed by the President or Governor (§ 6700(a)(20)(A)) cannot
-//     be enumerated here; outputs carry that caveat.
-//
-// This is a research aid, not legal advice: local rules and the court's
-// calendar always control.
-
+// Conditional calendar calculations for selected California civil procedures.
+// The statewide closure tables were checked against the Judicial Branch's
+// published 2026/2027 schedules on 2027-01-01. Other years fail closed.
 import { loadDataset, type CorpusRecord } from './corpus-search.ts'
 
 // ---------------------------------------------------------------- date utils
@@ -24,7 +11,7 @@ function parseISO(iso: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim())
   if (!m) return null
   const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])))
-  return Number.isNaN(d.getTime()) ? null : d
+  return Number.isNaN(d.getTime()) || fmt(d) !== iso.trim() ? null : d
 }
 
 function fmt(d: Date): string {
@@ -47,53 +34,30 @@ function addMonths(d: Date, n: number): Date {
   return out
 }
 
-/** nth (1-based) weekday-of-month occurrence; weekday: 0=Sun..6=Sat */
-function nthWeekday(year: number, month: number, weekday: number, n: number): Date {
-  const first = new Date(Date.UTC(year, month, 1))
-  const offset = (weekday - first.getUTCDay() + 7) % 7
-  return addDays(first, offset + (n - 1) * 7)
+// Sources: https://courts.ca.gov/about/court-holidays and Rule 1.11.
+// 2027-12-31 is the observed 2028 New Year's holiday, confirmed by
+// https://sf.courts.ca.gov/general-information/holiday-schedule/2027-holiday-schedule.
+const HOLIDAY_DATES: Record<number, Record<string, string>> = {
+  2026: {
+    '01-01': "New Year's Day", '01-19': 'Martin Luther King Jr. Day', '02-12': "Lincoln's Birthday",
+    '02-16': "Presidents' Day", '03-31': 'Farmworkers Day', '05-25': 'Memorial Day',
+    '06-19': 'Juneteenth', '07-03': 'Independence Day (observed)', '09-07': 'Labor Day',
+    '09-25': 'Native American Day', '11-11': 'Veterans Day', '11-26': 'Thanksgiving',
+    '11-27': 'Day after Thanksgiving', '12-25': 'Christmas',
+  },
+  2027: {
+    '01-01': "New Year's Day", '01-18': 'Martin Luther King Jr. Day', '02-12': "Lincoln's Birthday",
+    '02-15': "Washington's Birthday", '04-09': 'Farmworkers Day', '05-31': 'Memorial Day',
+    '06-18': 'Juneteenth (observed)', '07-05': 'Independence Day (observed)', '09-06': 'Labor Day',
+    '09-24': 'Native American Day', '11-11': 'Veterans Day', '11-25': 'Thanksgiving',
+    '11-26': 'Day after Thanksgiving', '12-24': 'Christmas (observed)', '12-31': "2028 New Year's Day (observed)",
+  },
 }
 
-function lastWeekday(year: number, month: number, weekday: number): Date {
-  const last = new Date(Date.UTC(year, month + 1, 0))
-  const offset = (last.getUTCDay() - weekday + 7) % 7
-  return addDays(last, -offset)
-}
-
-// ------------------------------------------------------- judicial holidays
-
-const holidayCache = new Map<number, Map<string, string>>()
-
-/**
- * Judicial holidays for a year: Gov. Code § 6700 fixed and floating days,
- * minus the § 135 exceptions (Lunar New Year, Diwali, Good Friday).
- */
 export function judicialHolidays(year: number): Map<string, string> {
-  const cached = holidayCache.get(year)
-  if (cached) return cached
-
-  const table = new Map<string, string>()
-  const put = (d: Date, name: string) => table.set(fmt(d), name)
-
-  put(parseISO(`${year}-01-01`)!, "New Year's Day (§ 6700(a)(2))")
-  put(nthWeekday(year, 0, 1, 3), 'Dr. Martin Luther King Jr. Day (§ 6700(a)(3))')
-  put(parseISO(`${year}-02-12`)!, "Lincoln Day (§ 6700(a)(5))")
-  put(nthWeekday(year, 1, 1, 3), "Presidents' Day (§ 6700(a)(6))")
-  put(parseISO(`${year}-03-31`)!, 'Farmworkers Day (§ 6700(a)(7))')
-  put(parseISO(`${year}-04-24`)!, 'Genocide Remembrance Day (§ 6700(a)(8))')
-  put(lastWeekday(year, 4, 1), 'Memorial Day (§ 6700(a)(10))')
-  put(parseISO(`${year}-06-19`)!, 'Juneteenth (§ 6700(a)(11))')
-  put(parseISO(`${year}-07-04`)!, 'Independence Day (§ 6700(a)(12))')
-  put(nthWeekday(year, 8, 1, 1), 'Labor Day (§ 6700(a)(13))')
-  put(parseISO(`${year}-09-09`)!, 'Admission Day (§ 6700(a)(14))')
-  put(nthWeekday(year, 8, 5, 4), 'Native American Day (§ 6700(a)(15))')
-  put(nthWeekday(year, 9, 1, 2), 'Columbus Day (§ 6700(a)(16))')
-  put(parseISO(`${year}-11-11`)!, "Veterans Day (§ 6700(a)(17))")
-  put(nthWeekday(year, 10, 4, 4), 'Thanksgiving Day (§ 6700(a)(20)(A); CCP § 135)')
-  put(parseISO(`${year}-12-25`)!, 'Christmas Day (§ 6700(a)(18))')
-
-  holidayCache.set(year, table)
-  return table
+  const dates = HOLIDAY_DATES[year]
+  if (!dates) throw new Error('The published statewide court holiday calendar for this year has not been verified. Check courts.ca.gov/about/court-holidays.')
+  return new Map(Object.entries(dates).map(([date, name]) => [`${year}-${date}`, name]))
 }
 
 function isWeekend(d: Date): boolean {
@@ -175,7 +139,7 @@ async function ruleText(citation: string): Promise<string> {
       const recs = (await loadDataset(assetKey)) as CorpusRecord[]
       const hit = recs.find((r) => {
         const c = String((r as { citation?: unknown }).citation || '')
-        return c.trim().endsWith(num) || String((r as { id?: unknown }).id || '').endsWith(`:${num}`)
+        return c === (code === 'ROC' ? `Cal. Rules of Court, rule ${num}` : `${code} § ${num}`)
       })
       if (hit) return String(hit.text || '')
     } catch {
@@ -203,6 +167,13 @@ export interface DeadlineInput {
   date2?: string
   /** Optional flags: served_by_mail adds CCP § 1013's five calendar days. */
   served_by_mail?: boolean
+  /** Confirmed case category, service facts, and ordinary rule applicability. */
+  case_type?: 'unlimited_civil' | 'limited_civil'
+  entry_date?: string
+  clerk_service_date?: string | null
+  party_service_date?: string | null
+  no_special_extension?: boolean
+  service_method?: 'personal' | 'address_confidentiality' | 'mail_california' | 'mail_us' | 'mail_international' | 'overnight' | 'electronic'
 }
 
 interface DeadlineRule {
@@ -218,19 +189,20 @@ interface DeadlineRule {
     holidays?: string[]
     rolledFrom?: string | null
     extra?: string[]
+    citations?: string[]
   }
   caveats?: string[]
 }
 
 const CAVEAT =
-  'Verify against the court’s local rules and calendar; days appointed by the President or Governor (Gov. Code § 6700(a)(20)(A)) are not enumerated here. This is a research aid, not legal advice.'
+  'Conditional calculation under the stated rule and confirmed facts, not a case-specific filing guarantee. Confirm the current rule, court calendar, service completion, local rules, emergency closures and any order changing time. Official statewide calendar: https://courts.ca.gov/about/court-holidays.'
 
 export const DEADLINE_RULES: DeadlineRule[] = [
   {
     key: 'motion_notice',
     label: 'Last day to serve and file motion papers for a hearing (16 court days)',
-    citations: ['CCP § 1005', 'CCP § 1013'],
-    inputs: 'date = hearing date; served_by_mail = true if the opposing side is served by mail (their response period extends five calendar days)',
+    citations: ['CCP § 1005'],
+    inputs: 'date = hearing date; service_method = personal, mail_california, mail_us, address_confidentiality, mail_international, overnight or electronic; confirm no court order or special rule changes time',
     quoteNeedle: () => '16 court days',
     compute: (input) => {
       const hearing = parseISO(input.date)
@@ -253,8 +225,17 @@ export const DEADLINE_RULES: DeadlineRule[] = [
         counted++
       }
       const extra: string[] = []
-      if (input.served_by_mail) {
-        extra.push('Service by mail extends the period to act by five calendar days (CCP § 1013).')
+      const method = input.service_method
+      if (input.served_by_mail && !method) throw new Error('Specify the notice service method and mailing location; CCP 1005(b) has different extensions.')
+      if (method === 'electronic') throw new Error('Electronic service must be evaluated under current CCP 1010.6 and the applicable rules; this calculator does not determine that deadline.')
+      const days = method === 'mail_california' ? 5 : method === 'mail_us' ? 10 : method === 'mail_international' ? 20 : method === 'address_confidentiality' ? 12 : method === 'overnight' ? 2 : 0
+      const filing = cur
+      if (days) {
+        cur = addDays(cur, -days)
+        while (isWeekend(cur) || holidayName(cur)) cur = addDays(cur, -1)
+        extra.push(`Base filing date: ${fmt(filing)}. Notice service date: ${fmt(cur)} (${days} additional calendar days under CCP 1005(b), with non-court-day adjustment).`)
+      } else if (!method) {
+        extra.push('Base filing/ personal-service calculation only; verify service method before relying on it.')
       }
       return {
         deadline: cur,
@@ -273,48 +254,29 @@ export const DEADLINE_RULES: DeadlineRule[] = [
     inputs: 'same as motion_notice',
     quoteNeedle: () => '16 court days',
     compute: (input) => {
-      const hearing = parseISO(input.date)
-      if (!hearing) throw new Error('invalid date; use YYYY-MM-DD')
-      let cur = hearing
-      let counted = 0
-      const weekends: string[] = []
-      const holidays: string[] = []
-      while (counted < 16) {
-        cur = addDays(cur, -1)
-        if (isWeekend(cur)) {
-          weekends.push(fmt(cur))
-          continue
-        }
-        if (holidayName(cur)) {
-          holidays.push(fmt(cur))
-          continue
-        }
-        counted++
-      }
-      return {
-        deadline: cur,
-        explanation:
-          'Rule 3.1300(a) requires family law moving and supporting papers to be served and filed in accordance with CCP § 1005 — at least 16 court days before the hearing.',
-        weekends,
-        holidays,
-      }
+      const base = DEADLINE_RULES.find(r => r.key === 'motion_notice')!.compute(input)
+      return { ...base, explanation: 'Ordinary moving papers under Rule 3.1300 and CCP 1005(b); family-law-specific rules or orders may change time. ' + base.explanation }
     },
     caveats: [CAVEAT],
   },
   {
     key: 'ud_answer',
-    label: 'Unlawful detainer: deadline to file the answer (10 days after service)',
+    label: 'Unlawful detainer: response period after completed service',
     citations: ['CCP § 1167'],
-    inputs: 'date = date the complaint (and summons) was served on the defendant',
+    inputs: 'date = legally completed service date; service_method = personal (ordinary service completed) or address_confidentiality (CCP 1167(b)); do not infer service completion',
     quoteNeedle: () => 'within 10 days',
     compute: (input) => {
       const served = parseISO(input.date)
       if (!served) throw new Error('invalid date; use YYYY-MM-DD')
-      const { end, weekends, holidays } = daysAfterService(served, 10)
+      if (input.service_method !== 'personal' && input.service_method !== 'address_confidentiality') {
+        throw new Error('Confirm ordinary completed service or completed service through the Secretary of State address confidentiality program.')
+      }
+      const days = input.service_method === 'address_confidentiality' ? 15 : 10
+      const { end, weekends, holidays } = daysAfterService(served, days)
       return {
         deadline: end,
         explanation:
-          'The response must be filed within 10 days, excluding Saturdays, Sundays, and other judicial holidays, after the complaint is served (CCP § 1167(a)). Service by mail may extend the period under CCP § 1013.',
+          `CCP 1167(a) sets 10 court days after completed service; subdivision (b) adds five court days for qualifying address confidentiality program service. Calculation: ${days} court days.`,
         weekends,
         holidays,
       }
@@ -323,7 +285,7 @@ export const DEADLINE_RULES: DeadlineRule[] = [
   },
   {
     key: 'rent_demand_3day',
-    label: 'Three-day notice to pay rent or quit (earliest eviction filing date)',
+    label: 'Three-day notice to pay rent or quit (notice expiration, not filing date)',
     citations: ['CCP § 1161'],
     inputs: 'date = date the written notice was given',
     quoteNeedle: () => 'three days',
@@ -334,7 +296,7 @@ export const DEADLINE_RULES: DeadlineRule[] = [
       return {
         deadline: end,
         explanation:
-          'The three-day notice period excludes Saturdays, Sundays, and other judicial holidays (CCP § 1161). The earliest date the landlord may file an unlawful detainer after default is the day after this period expires; the notice must also state the amount due and where to pay.',
+          'The three-day notice period excludes Saturdays, Sundays, and other judicial holidays (CCP § 1161). This is the expiration of the notice period, not a determination of eligibility to file. Filing depends on valid notice, service, default and applicable local and state restrictions.',
         weekends,
         holidays,
       }
@@ -343,36 +305,39 @@ export const DEADLINE_RULES: DeadlineRule[] = [
   },
   {
     key: 'appeal_notice',
-    label: 'Notice of appeal deadline (earliest of 60/60/180 days)',
-    citations: ['ROC § 8.104'],
-    inputs: 'date = date a party served the "Notice of Entry" of judgment or filed-endorsed judgment; date2 = date judgment was entered (for the 180-day outside limit)',
-    quoteNeedle: () => '60 days',
+    label: 'Ordinary civil appeal: conditional notice deadline',
+    citations: ['ROC § 8.104', 'ROC § 8.822'],
+    inputs: 'case_type = unlimited_civil or limited_civil; entry_date = legally defined entry date; clerk_service_date and party_service_date = qualifying service dates or explicit null if confirmed absent; no_special_extension = true only if no exception, extension, or specialized appeal rule applies',
+    quoteNeedle: () => 'Normal time',
     compute: (input) => {
-      const served = parseISO(input.date)
-      if (!served) throw new Error('invalid date; use YYYY-MM-DD')
-      const a = addDays(served, 60)
-      const candidates = [a]
-      const extra: string[] = [`60 days after service of the Notice of Entry: ${fmt(a)}`]
-      if (input.date2) {
-        const entered = parseISO(input.date2)
-        if (entered) {
-          const b = addDays(entered, 60)
-          const c = addDays(entered, 180)
-          candidates.push(b, c)
-          extra.push(`60 days after entry of judgment: ${fmt(b)}`)
-          extra.push(`180 days after entry of judgment (outside limit): ${fmt(c)}`)
-        }
+      if (input.case_type !== 'unlimited_civil' && input.case_type !== 'limited_civil') {
+        throw new Error('Confirm whether this is an ordinary unlimited or limited civil appeal; other appeal types have different rules.')
       }
-      const raw = new Date(Math.min(...candidates.map((d) => d.getTime())))
+      if (input.no_special_extension !== true) throw new Error('Confirm whether an extension, special statute, postjudgment motion, or other appeal rule applies before calculating.')
+      const entered = parseISO(input.entry_date || '')
+      if (!entered) throw new Error('Provide the legally defined judgment/order entry date.')
+      if (input.clerk_service_date === undefined || input.party_service_date === undefined) {
+        throw new Error('Confirm both qualifying service triggers separately (use null only for confirmed absence). Unknown service is not the same as no service.')
+      }
+      const short = input.case_type === 'limited_civil' ? 30 : 60
+      const long = input.case_type === 'limited_civil' ? 90 : 180
+      const citation = input.case_type === 'limited_civil' ? 'ROC § 8.822' : 'ROC § 8.104'
+      const candidates = [addDays(entered, long)]
+      const extra = [`${long} calendar days from entry: ${fmt(candidates[0])}`]
+      for (const [who, date] of [['clerk', input.clerk_service_date], ['party', input.party_service_date]] as const) {
+        if (date === null) continue
+        const served = parseISO(date)
+        if (!served || served < entered) throw new Error('Qualifying service date is invalid or precedes entry; verify the documents.')
+        const due = addDays(served, short)
+        candidates.push(due)
+        extra.push(`${short} calendar days from qualifying ${who} service: ${fmt(due)}`)
+      }
+      const raw = new Date(Math.min(...candidates.map(d => d.getTime())))
       const { end: deadline, rolledFrom } = rollForward(raw)
-      return {
-        deadline,
-        explanation: `Rule 8.104(a)(1): the notice of appeal must be filed on or before the earliest of the listed events. ${extra.join('; ')}.`,
-        rolledFrom,
-        extra,
-      }
+      return { deadline, rolledFrom, extra, citations: [citation],
+        explanation: `${citation}: the earliest applicable trigger controls. Service extensions are not added to this ordinary appeal period.` }
     },
-    caveats: [CAVEAT, 'Rules 8.108, 8.702, and 8.712 can change the time for specific appeal types.'],
+    caveats: [CAVEAT, 'Review Rules 8.108 or 8.823 (as applicable) and other specialized appeal rules before relying on the calculation.'],
   },
   {
     key: 'set_aside_default',
@@ -441,15 +406,22 @@ export async function calculateDeadline(key: string, input: DeadlineInput): Prom
   if (!rule) {
     return `Unknown deadline rule "${key}". Available rules:\n${listDeadlineRules()}`
   }
-  const result = rule.compute(input)
+  let result: ReturnType<DeadlineRule['compute']>
+  try {
+    result = rule.compute(input)
+    judicialHolidays(result.deadline.getUTCFullYear())
+  } catch (error) {
+    return 'Deadline calculation withheld: ' + (error instanceof Error ? error.message : 'Required facts are missing.')
+  }
+  const citations = result.citations ?? rule.citations
   const deadline = result.deadline
 
   const lines: string[] = []
   lines.push(`Deadline — ${rule.label}`)
-  lines.push(`Rule: ${rule.citations.join(' and ')}`)
-  lines.push(`Trigger: ${input.date}${input.date2 ? ` / ${input.date2}` : ''}`)
+  lines.push(`Rule: ${citations.join(' and ')}`)
+  lines.push(`Trigger: ${input.entry_date || input.date}${input.date2 ? ` / ${input.date2}` : ''}`)
   lines.push('')
-  lines.push(`→ Due by ${fmt(deadline)} (${weekday(deadline)})`)
+  lines.push(`→ Conditional date: ${fmt(deadline)} (${weekday(deadline)})`)
   lines.push(result.explanation)
 
   if (result.weekends?.length) lines.push(`Weekends skipped: ${result.weekends.length}`)
@@ -460,12 +432,19 @@ export async function calculateDeadline(key: string, input: DeadlineInput): Prom
     )
   }
 
-  const quote = await ruleText(rule.citations[0])
+  const quote = await ruleText(citations[0])
   if (quote) {
     const sentence = firstSentenceContaining(quote, rule.quoteNeedle(input))
-    if (sentence) lines.push('', `Governing text (${rule.citations[0]}): "${sentence}"`)
+    if (sentence) lines.push('', `Bundled rule excerpt (${citations[0]}): "${sentence}"`)
   }
 
+  const official = citations.map(c => {
+    const m = c.match(/^ROC § (\d+)\.(\d+)$/)
+    if (m) return `https://courts.ca.gov/cms/rules/index/${m[1] === '8' ? 'eight' : 'three'}/rule${m[1]}_${m[2]}`
+    const sc = c.match(/^([A-Z]+) § ([\d.]+)$/)
+    return sc ? `https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=${sc[1]}&sectionNum=${sc[2]}.` : ''
+  }).filter(Boolean)
+  for (const url of official) lines.push(`Source: ${url}`)
   if (result.extra?.length) lines.push('', ...result.extra.map((e) => `• ${e}`))
   if (rule.caveats?.length) lines.push('', ...rule.caveats.map((c) => `Caveat: ${c}`))
   return lines.join('\n')

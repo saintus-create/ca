@@ -202,13 +202,19 @@ export interface ChatOptions {
   provider?: LlmProvider;
   /** Cloudflare account id, needed only by the Cloudflare provider. */
   accountId?: string;
+  /** Model override for a request-owned credential. */
+  model?: string;
   /** Optional AbortSignal to cancel the in-flight request. */
   signal?: AbortSignal;
 }
 
 export async function createChat(request: ChatRequest, options?: ChatOptions): Promise<ChatResult> {
-  const provider = options?.provider ?? resolveProvider();
-  const { model } = providerDefaults(provider);
+  const inferred = providerForKey(options?.apiKey);
+  if (inferred && options?.provider && options.provider !== inferred) {
+    throw new Error('Authentication error: API key does not match the provider.');
+  }
+  const provider = options?.provider ?? inferred ?? resolveProvider();
+  const model = options?.apiKey ? options.model ?? providerDefaults(provider).model : providerDefaults(provider).model;
   const signal = options?.signal;
   const blocks =
     provider === 'orchestrate'

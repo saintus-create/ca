@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { serverKeysAllowed } from '@/lib/public-api'
+import { requestCredentials } from '@/lib/request-credentials'
 import { LIMITS, readJsonObject, requiredString } from '@/lib/validate'
 import {
   createChat,
   isProviderConfigured,
-  providerDefaults,
-  providerForKey,
-  resolveProvider,
-  type LlmProvider,
 } from '@/lib/llm'
 
 export async function POST(req: NextRequest) {
@@ -18,28 +16,11 @@ export async function POST(req: NextRequest) {
     if (!queryResult.ok) return NextResponse.json({ error: queryResult.error }, { status: 400 })
     const query = queryResult.value
 
-    // The research provider (Sarvam by default, Anthropic as a fallback)
-    // answers follow-up generation too, so one key covers both routes. A key
-    // supplied by the browser is used for this request only.
-    const browserKey = req.headers.get('X-LLM-API-Key')?.trim() || undefined
-    const browserProviderHeader = req.headers.get('X-LLM-Provider')?.trim().toLowerCase()
-    const browserProvider: LlmProvider | undefined =
-      browserProviderHeader === 'sarvam' ||
-      browserProviderHeader === 'venice' ||
-      browserProviderHeader === 'anthropic' ||
-      browserProviderHeader === 'cloudflare' ||
-      browserProviderHeader === 'orchestrate' ||
-      browserProviderHeader === 'openrouter' ||
-      browserProviderHeader === 'mistral' ||
-      browserProviderHeader === 'vercel'
-        ? browserProviderHeader
-        : undefined
-    const provider = browserProvider ?? providerForKey(browserKey) ?? resolveProvider()
-    if (!isProviderConfigured(provider, browserKey)) {
-      return NextResponse.json(
-        { error: `${providerDefaults(provider).apiKeyEnv} is not configured` },
-        { status: 500 }
-      )
+    const credentials = requestCredentials(req.headers)
+    if (!credentials.ok) return NextResponse.json({ error: credentials.error }, { status: 400 })
+    const options = credentials.value
+    if ((!options.apiKey && options.provider !== 'pollinations' && !serverKeysAllowed()) || !isProviderConfigured(options.provider, options.apiKey)) {
+      return NextResponse.json({ questions: [] })
     }
 
     // Generate follow-up questions based on the initial query
@@ -59,13 +40,7 @@ Only return the JSON array, nothing else.`
       system: 'You write concise follow-up research questions and reply with JSON only.',
       messages: [{ role: 'user', content: prompt }],
       maxTokens: 400,
-    }, browserKey || browserProvider
-      ? {
-          apiKey: browserKey,
-          provider: browserProvider,
-          accountId: req.headers.get('X-Cloudflare-Account')?.trim() || undefined,
-        }
-      : undefined)
+    }, { ...options, signal: AbortSignal.any([req.signal, AbortSignal.timeout(30_000)]) })
 
     // Reasoning-capable models may return thinking blocks before the answer,
     // so use the concatenated text rather than the first block.
@@ -103,9 +78,6 @@ Only return the JSON array, nothing else.`
 
   } catch {
     // Error generating follow-up questions
-    return NextResponse.json(
-      { error: 'Failed to generate follow-up questions' },
-      { status: 500 }
-    )
+    return NextResponse.json({ questions: [] })
   }
 }

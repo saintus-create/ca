@@ -17,6 +17,7 @@ export const HEALTH_PROVIDERS: Array<{ id: LlmProvider; label: string }> = [
   { id: 'orchestrate', label: 'IBM watsonx Orchestrate' },
   { id: 'openrouter', label: 'OpenRouter' },
   { id: 'mistral', label: 'Mistral AI' },
+  { id: 'vercel', label: 'Vercel AI Gateway' },
   { id: 'pollinations', label: 'Pollinations (free, no key)' },
 ]
 

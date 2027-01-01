@@ -5,19 +5,49 @@ export type Evidence = { id: number; label: string; text: string; url?: string; 
 export type ResearchTurn = { role: 'user' | 'assistant'; content: string }
 
 const STATUTE_CODES = Object.keys(CODE_NAMES).filter((c) =>
-  !['ROC', 'FORMS', 'BILLS', 'FAM_CASES', 'DIRECTORY', 'WPDIGEST', 'CACI', 'CJP'].includes(c),
+  !['CONS', 'RPC', 'ROC', 'FORMS', 'BILLS', 'FAM_CASES', 'DIRECTORY', 'WPDIGEST', 'CACI', 'CJP'].includes(c),
 )
 
+const ALIASES: Record<string, string[]> = {
+  PEN: ['PC', 'Pen. Code'], CIV: ['Civ. Code'], FAM: ['Fam. Code'],
+  CCP: ['Code Civ. Proc.'], EVID: ['Evid. Code'], GOV: ['Gov. Code'],
+  HSC: ['Health & Safety Code'], WIC: ['Welf. & Inst. Code'],
+}
+const SECTION = '\\d+(?:\\.\\d+)*[a-z]?' // includes 2924f, 116.220, etc.
+function escapeRegex(value: string) { return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') }
+
 export function namedSections(query: string): Array<{ code: string; section: string }> {
-  const found: Array<{ code: string; section: string }> = []
-  for (const code of STATUTE_CODES) {
-    const names = [code, CODE_NAMES[code]].map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-    const re = new RegExp('\\b(?:' + names.join('|') + ')\\s*(?:§{1,2}|sections?|sec\\.?)?\\s*(\\d+(?:\\.\\d+)*)\\b', 'gi')
-    for (const match of query.matchAll(re)) {
-      if (!found.some((r) => r.code === code && r.section === match[1])) found.push({ code, section: match[1] })
+  const found: Array<{ code: string; section: string; index: number }> = []
+  const add = (code: string, section: string, index: number) => {
+    if (!found.some(r => r.code === code && r.section.toLowerCase() === section.toLowerCase())) {
+      found.push({ code, section, index })
     }
   }
-  return found.slice(0, 6)
+  for (const code of STATUTE_CODES) {
+    const names = [code, CODE_NAMES[code], ...(ALIASES[code] ?? [])].map(escapeRegex)
+    const re = new RegExp('\\b(?:' + names.join('|') + ')\\s*,?\\s*(?:§{1,2}|sections?|sec\\.?)?\\s*(' + SECTION + ')\\b', 'gi')
+    for (const match of query.matchAll(re)) {
+      add(code, match[1].toLowerCase(), match.index ?? 0)
+      // A list sharing a named code: "Family Code §§ 6203, 6211, and 6320."
+      // Do not infer that an unrelated bare number elsewhere has this code.
+      let rest = query.slice((match.index ?? 0) + match[0].length).replace(/^(?:\([a-z0-9]+\))+/i, '')
+      const listItem = new RegExp('^\\s*(?:,\\s*(?:and\\s+|or\\s+)?|and\\s+|or\\s+)(?:§{1,2}\\s*|sections?\\s+)?(' + SECTION + ')\\b', 'i')
+      for (let i = 0; i < 5; i++) {
+        const next = rest.match(listItem)
+        if (!next) break
+        add(code, next[1].toLowerCase(), match.index ?? 0)
+        rest = rest.slice(next[0].length).replace(/^(?:\([a-z0-9]+\))+/i, '')
+      }
+    }
+  }
+  for (const match of query.matchAll(/\b(?:Cal(?:ifornia)?\.?(?:\s+Const(?:itution)?\.?)|California Constitution)\s*,?\s*(?:art(?:icle)?\.?)\s+([IVXLCDM]+)\s*,?\s*(?:§|section|sec\.?)\s*(\d+(?:\.\d+)*)\b/gi)) {
+    add('CONS', `art. ${match[1].toUpperCase()}, § ${match[2]}`, match.index ?? 0)
+  }
+  return found.sort((a, b) => a.index - b.index).slice(0, 12).map(({ code, section }) => ({ code, section }))
+}
+
+export function statutoryCitation(code: string, section: string): string {
+  return code === 'CONS' ? `Cal. Const. ${section}` : `${code} § ${section}`
 }
 
 export function parseHistory(value: unknown): ResearchTurn[] | null {
@@ -58,14 +88,14 @@ export class EvidenceRegistry {
 
   add(label: string, text: string, kind: string, url?: string): Evidence | undefined {
     const cleanLabel = label.replace(/\s+/g, ' ').trim().slice(0, 180)
-    const cleanText = text.trim().slice(0, kind === 'lookup_section' ? 32000 : 6000)
+    const cleanText = text.trim().slice(0, (kind === 'lookup_section' || kind === 'official live statute') ? 32000 : 6000)
     if (!cleanLabel || cleanText.length < 20) return undefined
-    const existing = this.sources.find((s) => s.label.toLowerCase() === cleanLabel.toLowerCase() && s.kind === kind)
+    const existing = this.sources.find((s) => s.label.toLowerCase() === cleanLabel.toLowerCase() && s.kind === kind && s.text === cleanText)
     if (existing) {
-      if (cleanText.length > existing.text.length) existing.text = cleanText
       if (!existing.url) existing.url = safeSourceUrl(url)
       return existing
     }
+    if (this.sources.length >= 80) return undefined
     const source = { id: this.sources.length + 1, label: cleanLabel, text: cleanText, kind, url: safeSourceUrl(url) }
     this.sources.push(source)
     return source
@@ -96,12 +126,17 @@ export class EvidenceRegistry {
       const start = starts[j]
       const end = starts[j + 1] ?? lines.length
       const rawLabel = lines[start].replace(/^\[\d+\]\s+/, '').trim()
-      const statute = rawLabel.match(/^([A-Z]{2,6}) § (\d+(?:\.\d+)*)\b/)
-      const label = statute ? `${statute[0]}${rawLabel.includes('(REPEALED)') ? ' (REPEALED)' : ''}` : rawLabel
+      const statute = rawLabel.match(/^([A-Z]{2,6}) § (\d+(?:\.\d+)*[a-z]?)\b/i)
+      const constitution = rawLabel.match(/^Cal\. Const\. art\. [IVXLCDM]+, § \d+(?:\.\d+)*/i)
+      const label = statute || constitution ? `${(statute ?? constitution)![0]}${rawLabel.includes('(REPEALED)') ? ' (REPEALED)' : ''}` : rawLabel
       const body = lines.slice(start + 1, end).join('\n').trim()
       const url = body.match(/^(?:Source|URL):\s*(https?:\/\/\S+)/m)?.[1] ??
         (statute ? statuteUrl(statute[1], statute[2]) : undefined)
-      const kind = tool === 'web_search' ? 'search preview' : tool === 'search_cases' ? 'case summary or opinion excerpt' : tool
+      const kind = rawLabel.includes('OFFICIAL LIVE TEXT') ? 'official live statute' : tool === 'web_search' ? 'search preview'
+        : tool === 'search_cases' || /, FAM_CASES(?:[: ]|$)/.test(rawLabel) ? 'case summary or opinion excerpt'
+        : tool === 'search_bills' || /, BILLS(?:[: ]|$)/.test(rawLabel) ? 'bill catalog metadata'
+        : /, wp-digest(?:[: ]|$)/i.test(rawLabel) ? 'secondary digest'
+        : tool
       const source = this.add(label, body, kind, url)
       if (source) lines[start] = `[S${source.id}] ${label}`
     }
@@ -120,17 +155,31 @@ export class EvidenceRegistry {
   }
 }
 
-export function checkAnswer(answer: string, sources: Evidence[]): string | null {
+export function checkAnswer(answer: string, sources: Evidence[], query = ''): string | null {
   const ids = [...answer.matchAll(/\[S(\d+)\]/g)].map((m) => Number(m[1]))
   if (!ids.length) return 'The answer has no source references.'
   if (/\[[^\]]+\]\(https?:/i.test(answer)) return 'Use source references instead of model-generated links.'
   if (/\[\d+\]/.test(answer)) return 'Use server-assigned source references instead of search-result numbers.'
   if (ids.some((id) => !sources.some((s) => s.id === id))) return 'The answer cites a source that was not retrieved.'
-  if (ids.every((id) => sources.find((s) => s.id === id)?.kind === 'search preview')) return 'Search previews alone cannot establish a legal rule.'
+  if (ids.some((id) => sources.find((s) => s.id === id)?.kind === 'search preview')) return 'Search previews cannot establish a legal rule; retrieve the underlying page.'
+  // Reject raw URLs and markdown images from the model; only server-issued citations can be links.
+  if (/!\[[^\]]*\]\(|https?:\/\/|<\/?(?:img|a|iframe|script)\b/i.test(answer)) return 'Use only server-assigned citations, not raw URLs or embedded content.'
   const mentioned = namedSections(answer)
   for (const ref of mentioned) {
-    if (!sources.some((s) => s.label === `${ref.code} § ${ref.section}` || s.label === `${ref.code} § ${ref.section} (REPEALED)`)) {
-      return `The answer names ${ref.code} § ${ref.section} without a retrieved section record.`
+    if (!sources.some((s) => ids.includes(s.id) && s.label.replace(/ \(REPEALED\)$/, '').toLowerCase() === statutoryCitation(ref.code, ref.section).toLowerCase())) {
+      return `The answer names ${statutoryCitation(ref.code, ref.section)} without citing that section record.`
+    }
+  }
+  // If the question asks specifically for current law, require live exact
+  // sections when retrieved and refuse an expired or future version unless
+  // it is clearly being discussed as a historical/future version.
+  if (/\b(?:current|currently|as of today|in force|latest)\b/i.test(query)) {
+    for (const ref of mentioned) {
+      const label = statutoryCitation(ref.code, ref.section).toLowerCase()
+      const official = sources.filter(s => s.kind === 'official live statute' && s.label.toLowerCase() === label)
+      if (official.length && !official.some(s => ids.includes(s.id))) {
+        return 'Cite the retrieved official live version for a current-law question.'
+      }
     }
   }
   // Check substantial direct quotations against the retrieved text.
@@ -157,7 +206,8 @@ export function linkAnswer(answer: string, sources: Evidence[]): string {
   return answer.replace(/\[S(\d+)\]/g, (marker, id: string) => {
     const source = sources.find((s) => s.id === Number(id))
     if (!source) return marker
-    const label = source.label.replace(/[\[\]]/g, '').split(', ')[0].slice(0, 90)
+    const label = source.label.replace(/[\[\]]/g, '').slice(0, 90) +
+      (source.kind === 'official live statute' ? ' · official text' : '')
     return source.url ? `[${label}](${source.url})` : `(${label})`
   })
 }

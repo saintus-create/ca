@@ -1,3 +1,4 @@
+import { publicServerKey } from './public-api'
 // Cartesia voice layer: Sonic for text-to-speech, Ink for speech-to-text.
 //
 // Server-only. Every call is proxied through a route handler so the API key
@@ -44,7 +45,7 @@ export interface CartesiaVoice {
 }
 
 export function isCartesiaConfigured(): boolean {
-  return Boolean(process.env.CARTESIA_API_KEY)
+  return Boolean(publicServerKey('CARTESIA_API_KEY'))
 }
 
 /** True when the deployment can speak answers back. */
@@ -62,7 +63,7 @@ function baseUrl(): string {
 }
 
 function requireApiKey(): string {
-  const key = process.env.CARTESIA_API_KEY
+  const key = publicServerKey('CARTESIA_API_KEY')
   if (!key) {
     throw new CartesiaError(
       'CARTESIA_API_KEY is not configured. Add it to your environment variables (see .env.local.example).',
@@ -81,22 +82,7 @@ function authHeaders(): Record<string, string> {
 
 /** Turns an upstream failure into something we can show a user. */
 async function upstreamError(res: Response, action: string): Promise<CartesiaError> {
-  let detail = ''
-  try {
-    const body = await res.text()
-    try {
-      const parsed = JSON.parse(body) as { message?: string; error?: string; detail?: string }
-      detail = parsed.message || parsed.error || parsed.detail || body
-    } catch {
-      detail = body
-    }
-  } catch {
-    // Body already consumed or empty; fall through to the status text.
-  }
-
-  const message = detail
-    ? `Cartesia ${action} failed (${res.status}): ${detail.slice(0, 300)}`
-    : `Cartesia ${action} failed with status ${res.status}.`
+  const message = `Cartesia ${action} failed with status ${res.status}.`
 
   // 401/403 are the user's to fix (bad or missing key), so pass them through
   // rather than pretending the voice service is down.

@@ -14,6 +14,9 @@ import {
 } from "@assistant-ui/react";
 import {
   ArrowUpIcon,
+  ArrowUpRight,
+  Scale,
+  ShieldCheck,
   BookOpen,
   CheckIcon,
   ChevronDown,
@@ -32,6 +35,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { type FC, useRef, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAttachmentSrc } from "@/hooks/use-attachment-src";
 import { MarkdownText } from "@/components/assistant-ui/markdown-text";
@@ -52,26 +56,25 @@ export const Gemini: FC<{
   scope?: string;
   onScopeChange?: (scope: string) => void;
 }> = ({ onOpenKeys, datasets = [], scope = "", onScopeChange }) => {
-  const [composerFocused, setComposerFocused] = useState(false);
   return (
       <ThreadPrimitive.Root className="flex h-full flex-col overflow-hidden bg-background text-foreground">
         <AuiIf condition={(s) => s.thread.messages.length === 0}>
-          <div className="relative flex min-h-0 grow flex-col">
-            <div className="flex min-h-0 grow flex-col items-center justify-center overflow-y-auto px-5 py-8 pb-32">
-              <div className="w-full max-w-2xl">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Research workspace</p>
-                <h1 className="text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">Research California law</h1>
-                <p className="mt-3 max-w-xl text-base leading-7 text-muted-foreground">
-                  Ask about a statute, court rule, or legal procedure. Explore the supporting sources with each answer.
+          <div className="min-h-0 grow overflow-y-auto px-4 py-7 sm:px-8 sm:py-12">
+            <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center">
+              <div className="mb-6">
+                <Badge variant="outline" className="mb-4 border-border text-brand"><Scale aria-hidden="true" /> Independent California legal research</Badge>
+                <h2 className="max-w-2xl font-serif text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Start with the law.</h2>
+                <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
+                  Find the governing authority, read its text, compare related provisions and trace every answer back to its sources.
                 </p>
-                {!composerFocused && <Suggestions />}
               </div>
-            </div>
-            <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-              <div className="relative mx-auto w-full max-w-3xl">
-                <div className="relative z-10">
-                  <Composer onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} onFocusChange={setComposerFocused} />
-                </div>
+              <Composer onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} />
+              <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" /> Research results are cited; bundled texts are not a guarantee of current law. This is not legal advice.</p>
+              <Suggestions />
+              <div className="mt-6 flex flex-wrap gap-2 border-t border-border pt-4">
+                <Button variant="ghost" size="sm" asChild><a href="/corpus"><BookOpen aria-hidden="true" /> Source library <ArrowUpRight aria-hidden="true" /></a></Button>
+                <Button variant="ghost" size="sm" asChild><a href="/method"><FileSearch aria-hidden="true" /> Research method <ArrowUpRight aria-hidden="true" /></a></Button>
+                <Button variant="ghost" size="sm" onClick={onOpenKeys}><KeyRound aria-hidden="true" /> API keys</Button>
               </div>
             </div>
           </div>
@@ -100,24 +103,28 @@ export const Gemini: FC<{
 // Starter questions, so an empty thread offers a way in. These are the app's
 // own prompts, not Google's.
 const SUGGESTIONS = [
-  { Icon: PenLine, label: "What does Civil Code section 1950.5 cover?" },
-  { Icon: BookOpen, label: "Find the rules for filing a motion in California" },
-  { Icon: Lightbulb, label: "How do I find the correct California court form?" },
+  { Icon: BookOpen, title: "Statutory interpretation", label: "Compare Family Code sections 6203 and 6211." },
+  { Icon: PenLine, title: "Court procedure", label: "What does California Rule of Court 8.104 require?" },
+  { Icon: FileSearch, title: "Civil jury instructions", label: "Find CACI 400 and explain its elements." },
+  { Icon: Lightbulb, title: "Law in force", label: "Find the current version of Civil Code 1950.5." },
 ];
 
 const Suggestions: FC = () => {
   const aui = useAui();
   return (
-    <div className="mt-8 grid gap-2">
-      <p className="mb-1 text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">Example questions</p>
-      {SUGGESTIONS.map(({ Icon, label }) => (
-        <button key={label} type="button"
-          onClick={() => { aui.composer().setText(label); aui.composer().send(); }}
-          className="flex min-h-12 items-center gap-3 rounded-xl border border-border/65 bg-card px-4 py-3 text-left text-[15px] leading-5 transition-colors hover:border-[#557c89] hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-[#557c89]">
-          <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <span>{label}</span>
-        </button>
-      ))}
+    <div className="mt-8">
+      <h3 className="mb-3 text-sm font-semibold">Explore by research task</h3>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {SUGGESTIONS.map(({ Icon, title, label }) => (
+          <Button key={title} type="button" variant="outline"
+            onClick={() => { aui.composer().setText(label); aui.composer().send(); }}
+            className="h-auto min-h-24 justify-start gap-3 whitespace-normal rounded-xl p-4 text-left hover:border-ring">
+            <Icon className="size-5 shrink-0 self-start text-brand" aria-hidden="true" />
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{title}</span><span className="mt-1 block text-xs font-normal leading-relaxed text-muted-foreground">{label}</span></span>
+            <ArrowUpRight className="size-4 shrink-0 self-start text-muted-foreground" aria-hidden="true" />
+          </Button>
+        ))}
+      </div>
     </div>
   );
 };
@@ -130,7 +137,8 @@ const Composer: FC<{
   onFocusChange?: (focused: boolean) => void;
 }> = ({ onOpenKeys, datasets = [], scope = "", onScopeChange, onFocusChange }) => {
   return (
-    <ComposerPrimitive.Root className="mx-auto flex w-full max-w-3xl flex-col rounded-2xl border border-border bg-card p-2 shadow-[0_4px_18px_rgba(15,23,42,0.06)] transition-[border-color,box-shadow] focus-within:border-[#557c89] focus-within:shadow-[0_0_0_3px_rgba(85,124,137,0.15)]">
+    <div className="w-full max-w-3xl">
+    <ComposerPrimitive.Root className="mx-auto flex w-full max-w-3xl flex-col rounded-2xl border border-border bg-card p-2 shadow-[0_4px_18px_rgba(15,23,42,0.06)] transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/15">
       <AuiIf condition={(s) => s.composer.attachments.length > 0}>
         <div className="flex flex-row gap-2.5 overflow-x-auto px-1 pt-1 pb-2.5">
           <ComposerPrimitive.Attachments
@@ -143,7 +151,8 @@ const Composer: FC<{
         <GeminiPlusMenu onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} />
         <ComposerPrimitive.Input
             rows={1}
-            placeholder="Ask about California law"
+            placeholder="Ask about California law, a citation, or a legal issue…"
+            aria-label="Legal research question"
             onFocus={() => onFocusChange?.(true)}
             onBlur={() => onFocusChange?.(false)}
             className="composer-input max-h-40 min-h-10 flex-1 resize-none rounded-xl bg-transparent px-2.5 py-2 text-base leading-[1.45] text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none"
@@ -152,6 +161,11 @@ const Composer: FC<{
         <GeminiSendButton />
       </div>
     </ComposerPrimitive.Root>
+    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+      <span>Scope: <strong className="font-medium text-foreground">{datasets.find(d => d.code.toUpperCase() === scope)?.name ?? (scope || "All California sources")}</strong></span>
+      {scope && <Button variant="ghost" size="sm" onClick={() => onScopeChange?.("")}>Clear scope</Button>}
+    </div>
+    </div>
   );
 };
 
@@ -174,7 +188,7 @@ const GeminiPlusMenu: FC<{
           type="button"
           variant="ghost"
           size="icon"
-          aria-label="More"
+          aria-label="Research options and source scope"
           className="size-9 shrink-0 rounded-full text-muted-foreground transition-colors hover:bg-muted/65 hover:text-foreground"
         >
           <PlusIcon width={20} height={20} />
@@ -208,9 +222,9 @@ const GeminiPlusMenu: FC<{
             {datasets.map((dataset) => (
               <DropdownMenuItem
                 key={dataset.code}
-                onSelect={() => onScopeChange?.(dataset.code)}
+                onSelect={() => onScopeChange?.(dataset.code.toUpperCase())}
               >
-                <CheckIcon className={scope === dataset.code ? "size-4" : "size-4 opacity-0"} />
+                <CheckIcon className={scope === dataset.code.toUpperCase() ? "size-4" : "size-4 opacity-0"} />
                 {dataset.name}
               </DropdownMenuItem>
             ))}
@@ -227,7 +241,7 @@ const GeminiPlusMenu: FC<{
 };
 
 const sendBtnClass =
-  "flex size-9 shrink-0 items-center justify-center rounded-full bg-[#173b4b] text-white transition-[background-color,box-shadow,transform] hover:bg-[#28576b] active:scale-95";
+  "flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground transition-[background-color,box-shadow,transform] hover:bg-brand/90 active:scale-95";
 
 const GeminiSendButton: FC = () => {
   return (
@@ -338,10 +352,10 @@ const ChatMessage: FC = () => {
       <AuiIf condition={(s) => s.message.role === "user"}>
         <div className="flex items-center justify-end gap-1">
           <ActionBarPrimitive.Root className="flex items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 group-focus-within/message:opacity-100 group-hover/message:opacity-100">
-            <ActionBarPrimitive.Copy aria-label="Copy answer" className={actionBtnClass}>
+            <ActionBarPrimitive.Copy aria-label="Copy message" className={actionBtnClass}>
               <CopyIcon width={16} height={16} />
             </ActionBarPrimitive.Copy>
-            <ActionBarPrimitive.Edit className={actionBtnClass}>
+            <ActionBarPrimitive.Edit aria-label="Edit question" className={actionBtnClass}>
               <PencilIcon width={16} height={16} />
             </ActionBarPrimitive.Edit>
           </ActionBarPrimitive.Root>
@@ -353,6 +367,7 @@ const ChatMessage: FC = () => {
 
       <AuiIf condition={(s) => s.message.role === "assistant"}>
         <div className="flex flex-col">
+          <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><span className="grid size-7 place-items-center rounded-md bg-brand text-brand-foreground"><Scale className="size-4" aria-hidden="true" /></span>California Law research</div>
           <div className="wrap-break-word text-foreground">
                         <MessagePrimitive.Parts>
               {({ part }) => {
@@ -391,7 +406,7 @@ const ChatMessage: FC = () => {
               <ErrorPrimitive.Message className="line-clamp-3" />
             </ErrorPrimitive.Root>
           </MessagePrimitive.Error>
-          <ActionBarPrimitive.Root className="mt-1.5 -ml-2 flex items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 group-focus-within/message:opacity-100 group-hover/message:opacity-100">
+          <ActionBarPrimitive.Root className="mt-1.5 -ml-2 flex items-center gap-0.5 opacity-100 transition-opacity">
             <ActionBarPrimitive.Copy aria-label="Copy answer" className={actionBtnClass}>
               <AuiIf condition={(s) => s.message.isCopied}>
                 <CheckIcon width={16} height={16} />

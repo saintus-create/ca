@@ -56,7 +56,7 @@ const CASES = [
   { id: 'evidence-hearsay', kind: 'corpus', question: 'hearsay exception excited utterance', expect: ['EVID § 1240'] },
   { id: 'small-claims-limit', kind: 'corpus', question: 'small claims dollar limit individual', expect: ['CCP § 116.220'] },
   { id: 'probate-intestate', kind: 'corpus', question: 'who inherits when someone dies without a will', expect: ['PROB § 6401', 'PROB § 6402', 'PROB § 6406'], dataset: 'PROB' },
-  { id: 'employment-at-will', kind: 'corpus', question: 'employment at will termination notice', expect: ['LAB § 2922', 'CIV § 1946.2'] },
+  { id: 'employment-at-will', kind: 'corpus', question: 'employment at will termination notice', expect: ['LAB § 2922'] },
   { id: 'rpc-conflict', kind: 'corpus', question: 'conflict of interest current clients lawyer must not represent', expect: ['Cal. R. Prof. Conduct 1.7'] },
   { id: 'rpc-candor', kind: 'corpus', question: 'candor toward the tribunal lawyer false evidence', expect: ['Cal. R. Prof. Conduct 3.3'] },
   { id: 'marijuana-hs', kind: 'corpus', question: 'marijuana possession adult legal age', expect: ['HSC § 11357', 'HSC § 11362.7'] },
@@ -84,9 +84,9 @@ const CASES = [
   { id: 'related-fam6250', kind: 'related', args: { ref: 'FAM 6250' }, expectNonEmpty: ['incoming'] },
 
   // --- deadline calculator (deterministic; verified by hand) ---
-  { id: 'deadline-ud', kind: 'deadline', args: { rule: 'ud_answer', date: '2026-12-01' }, expect: '2026-12-15' },
+  { id: 'deadline-ud', kind: 'deadline', args: { rule: 'ud_answer', date: '2026-12-01', service_method: 'personal' }, expect: '2026-12-15' },
   { id: 'deadline-motion', kind: 'deadline', args: { rule: 'motion_notice', date: '2027-01-15' }, expect: '2026-12-22' },
-  { id: 'deadline-appeal-rollover', kind: 'deadline', args: { rule: 'appeal_notice', date: '2026-10-20' }, expect: '2026-12-21' },
+  { id: 'deadline-appeal-rollover', kind: 'deadline', args: { rule: 'appeal_notice', case_type: 'unlimited_civil', entry_date: '2026-10-01', clerk_service_date: '2026-10-20', party_service_date: null, no_special_extension: true }, expect: '2026-12-21' },
   { id: 'deadline-creditor', kind: 'deadline', args: { rule: 'creditor_claim', date: '2026-06-27', date2: '2026-07-01' }, expect: '2026-10-27' },
   { id: 'deadline-3day', kind: 'deadline', args: { rule: 'rent_demand_3day', date: '2026-12-03' }, expect: '2026-12-08' },
 
@@ -106,7 +106,7 @@ function hitCitations(hits) {
 
 function rankOf(citation, citations) {
   const norm = (s) => s.toLowerCase().replace(/\s+/g, ' ').trim()
-  const idx = citations.findIndex((c) => norm(c) === norm(citation) || norm(c).includes(norm(citation)))
+  const idx = citations.findIndex((c) => norm(c) === norm(citation))
   return idx < 0 ? null : idx + 1
 }
 

@@ -30,9 +30,9 @@ export async function GET(req: NextRequest) {
   try {
     const hits = await searchCorpus(q, dataset, limit);
     return NextResponse.json({ query: q, dataset: dataset || null, count: hits.length, hits });
-  } catch (e) {
+  } catch {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : 'corpus search failed' },
+      { error: 'Corpus search failed. Please try again.' },
       { status: 500 }
     );
   }

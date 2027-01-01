@@ -142,3 +142,31 @@ Retrieval and corpus work beyond the original merge:
 - **Sandbox note**: the corpus `.b64` assets and the git history were lost once and rebuilt from `/home/user/ca` plus the three fetcher scripts. The fetchers are the source of truth for RPC/CROSSREF/CACI; re-run them after any manifest change.
 
 - **Judicial-discipline records**: `discipline/CJP.jsonl.gz` \u2014 76 published Commission on Judicial Performance documents (decisions, suspension/removal/censure orders, public admonishments) enumerated from cjp.ca.gov and packed by `scripts/fetch_cjp.py`. Wired as the `search_discipline` agent tool (16 tools, 13 keyless) with corpus routing and two golden eval cases.
+
+## Production hardening (2027-01-01)
+
+- Public production defaults to the local corpus and visitor-owned provider keys. Set
+  `CA_ENABLE_SHARED_KEYS=true` only on an access-controlled deployment or where
+  operator-owned provider budgets and rate limits are enforced. Voice and optional
+  server-funded web and embedding calls are covered by this switch. The public
+  status page reports configuration, not paid live probes.
+- Named statute queries independently retrieve the official LegInfo section when
+  enabled (`CA_LIVE_STATUTES=true`, default in production). The fixed-host
+  lookup receives only code and section, validates the returned headings and
+  parser structure, and fails closed on incomplete/table-containing records.
+  A failed live retrieval leaves bundled records clearly labeled. Neither live
+  retrieval nor a model audit establishes that a law applies to a particular case.
+- Corpus loads check all compressed asset SHA-256 hashes and row counts against
+  the manifest; distinct version records retain their legislative history. The
+  operative/expiry label is a reading of that record, not a guarantee of currency.
+- Conditional civil calendar calculations support published 2026 and 2027 court
+  holidays only. They distinguish limited/unlimited appeals, explicit absence
+  of qualifying service vs unknown facts, notice expiration vs filing eligibility,
+  and the address-confidentiality service extension. Do not invent missing facts.
+  Sources: https://courts.ca.gov/about/court-holidays, Rules 8.104/8.822/1.11,
+  and Code of Civil Procedure sections 1005 and 1167.
+- `npm run test:production` checks every corpus asset plus deterministic legal,
+  source-verification, credential isolation and request-validation regressions.
+  `npm run build && npm run test && npm run eval -- --min-recall5` is the offline
+  release gate. Live-model quality must be tested with an actual configured
+  provider separately; mock smoke tests are not proof of legal answer accuracy.

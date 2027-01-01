@@ -7,7 +7,7 @@ import { Metadata } from 'next'
 import OpenResearcherContent from './open-researcher/open-researcher-content'
 
 export const metadata: Metadata = {
-  title: 'California Legislative Information',
+  title: 'California Law',
   description: 'The California codes, the Rules of Court and the Judicial Council forms, with answers cited to the section.',
 }
 
@@ -16,7 +16,7 @@ export default function Home() {
     <main className="flex h-dvh flex-col bg-background font-sans text-foreground">
       {/* The visible chrome is a toolbar and a composer, so the page would
           otherwise have no heading for a screen reader to announce. */}
-      <h1 className="sr-only">California Legislative Information</h1>
+      <h1 className="sr-only">California Law</h1>
       <OpenResearcherContent />
     </main>
   )

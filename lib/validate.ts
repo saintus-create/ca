@@ -15,17 +15,36 @@ export function fail(error: string): { ok: false; error: string } {
 }
 
 /** Reads a JSON body, rejecting anything that is not an object. */
-export async function readJsonObject(req: Request): Promise<Parsed<Record<string, unknown>>> {
-  let raw: unknown
+export async function readJsonObject(req: Request, options: { allowEmpty?: boolean; maxBytes?: number } = {}): Promise<Parsed<Record<string, unknown>>> {
+  const maxBytes = options.maxBytes ?? 256 * 1024
+  if (Number(req.headers.get('content-length')) > maxBytes) return fail('The request body is too large.')
+  const reader = req.body?.getReader()
+  let text = ''
   try {
-    raw = await req.json()
+    if (reader) {
+      const decoder = new TextDecoder('utf-8', { fatal: true })
+      let size = 0
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        size += value.byteLength
+        if (size > maxBytes) {
+          await reader.cancel().catch(() => {})
+          return fail('The request body is too large.')
+        }
+        text += decoder.decode(value, { stream: true })
+      }
+      text += decoder.decode()
+    }
+    if (!text.trim() && options.allowEmpty) return { ok: true, value: {} }
+    const raw: unknown = JSON.parse(text)
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fail('The request body must be a JSON object.')
+    return { ok: true, value: raw as Record<string, unknown> }
   } catch {
     return fail('A JSON request body is required.')
+  } finally {
+    reader?.releaseLock()
   }
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    return fail('The request body must be a JSON object.')
-  }
-  return { ok: true, value: raw as Record<string, unknown> }
 }
 
 /** A required, trimmed, non-empty string within a length budget. */
@@ -83,13 +102,13 @@ export function integer(
 }
 
 /** The corpus dataset codes: a short uppercase identifier such as CIV or PEN. */
-export const DATASET_PATTERN = /^[A-Z]{2,6}$/
+export const DATASET_PATTERN = /^[A-Z][A-Z0-9_-]{1,15}$/
 
 export const LIMITS = {
   query: 8_000,
   followUpQuery: 2_000,
   corpusQuery: 400,
-  apiKey: 400,
+  apiKey: 4096,
   accountId: 64,
   model: 200,
   speechText: 12_000,

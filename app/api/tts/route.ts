@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+import { publicServerKey } from '@/lib/public-api'
+import { readJsonObject } from '@/lib/validate'
+
 const CARTESIA_TTS_URL = 'https://api.cartesia.ai/tts/bytes'
 const DEFAULT_MODEL = 'sonic-3.6'
 const DEFAULT_VOICE_ID = 'db6b0ed5-d5d3-463d-ae85-518a07d3c2b4' // Skylar, the Friendly Guide voice
@@ -8,7 +11,7 @@ const MAX_TEXT_LENGTH = 5000
 
 export async function POST(req: NextRequest) {
   // Read the key by destructuring so the value stays out of this source file.
-  const { CARTESIA_API_KEY } = process.env
+  const CARTESIA_API_KEY = publicServerKey('CARTESIA_API_KEY')
 
   if (!CARTESIA_API_KEY) {
     return NextResponse.json(
@@ -20,12 +23,9 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  let body: unknown
-  try {
-    body = await req.json()
-  } catch {
-    return NextResponse.json({ error: 'A JSON request body is required.' }, { status: 400 })
-  }
+  const parsed = await readJsonObject(req)
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
+  const body = parsed.value
 
   const transcript =
     body && typeof body === 'object' && 'text' in body && typeof body.text === 'string'
@@ -72,19 +72,10 @@ export async function POST(req: NextRequest) {
     })
 
     if (!response.ok) {
-      const raw = await response.text()
-      let detail = raw.slice(0, 300)
-      try {
-        const parsed = JSON.parse(raw) as { error?: string; message?: string }
-        detail = parsed.error || parsed.message || detail
-      } catch {
-        // Keep the short raw response detail.
-      }
-
       const message =
         response.status === 401 || response.status === 403
           ? 'Cartesia rejected CARTESIA_API_KEY. Check the key and try again.'
-          : `Cartesia speech generation failed (${response.status}). ${detail}`
+          : `Cartesia speech generation failed (${response.status}).`
 
       return NextResponse.json({ error: message }, { status: 502 })
     }

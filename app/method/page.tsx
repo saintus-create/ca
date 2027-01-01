@@ -30,6 +30,8 @@ const GROUP_LABELS: Array<{ prefix: string; label: string }> = [
   { prefix: 'forms/', label: 'Judicial Council forms' },
   { prefix: 'legislation/', label: 'Legislation, 2025-2026 session' },
   { prefix: 'cases/', label: 'Case annotations' },
+  { prefix: 'instructions/', label: 'Civil jury instructions' },
+  { prefix: 'discipline/', label: 'Judicial discipline records' },
   { prefix: 'directory/', label: 'Agency directory' },
   { prefix: 'library/', label: 'Reference library: West’s Digest, Rules of Professional Conduct, cross-references' },
 ]
@@ -55,14 +57,14 @@ const PIPELINE_STAGES: Array<[string, string]> = [
 
 const TOOLS: Array<[string, string]> = [
   ['Statute search', 'The multi-stage pipeline above, over the codes and every dataset, optionally scoped to one code.'],
-  ['Section lookup', 'One section in full, by code and number, with legislative history and repealed status, for exact quotation.'],
-  ['Bill search', 'The 2025-2026 session catalog by subject, number or author, with each measure’s status. Only chaptered bills are law, and every result says which.'],
+  ['Section lookup', 'Exact section by code and number, distinct versions and legislative history; official live text when available, with explicit fallback.'],
+  ['Bill search', 'The 2025-2026 session catalog by subject, number or author, with each measure’s status. Enacted bills still require effective and operative date checks. The catalog is a snapshot.'],
   ['Form search', 'All 1,670 statewide Judicial Council forms: number, title, mandatory-or-optional, effective date, plain-language description, official PDF.'],
   ['Rule search', 'The Rules of Court in full, with a named rule number matched exactly.'],
   ['Case search', 'Family case annotations locally, plus published Supreme Court and Court of Appeal opinions live via CourtListener.'],
   ['Authority network', 'For any section: the official cross-references in and out of it, the case annotations linked to it, and the Digest topics that cite the connected case law. Built from the corpus, so it is instant and auditable.'],
   ['Citation lookup', 'The exact record behind a citation the question names: a code section, a rule of court, a rule of professional conduct, a bill, a form number, a jury instruction, or a case annotation.'],
-  ['Deadline calculator', 'Court deadlines computed from trigger dates — motion notice periods, unlawful detainer answer time, three-day pay-or-quit notices, appeal time, the six-month limit to set aside a default, probate creditor claims — with court days and judicial holidays (Gov. Code § 6700, CCP § 135) applied, the CCP § 12a roll-forward rule, and the governing rule text quoted from the corpus. Local rules and the court calendar always control.'],
+  ['Deadline calculator', 'Conditional calendar calculations for selected civil procedures, using verified statewide 2026–2027 closure schedules and required trigger facts. Unsupported dates and appeal scenarios are withheld. Check current rules, service, exceptions and the local calendar.'],
   ['Open data', 'data.ca.gov, California’s open data portal: datasets from state agencies and many cities and counties, searched live and keyless.'],
   ['Jury instructions', 'The 2026 edition of the Civil Jury Instructions (CACI) — 667 instructions in full: the elements, definitions, and standards juries are given in civil cases, by instruction number or topic.'],
   ['Judicial discipline', 'Published Commission on Judicial Performance records — decisions, suspension, removal, censure, and public admonishment orders against California judges, with judge names, dates, and dispositions. Published disciplinary documents; the disposition and date are relayed exactly.'],
@@ -79,7 +81,7 @@ export default function MethodPage() {
             Research method
           </h1>
           <p className="mt-3 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400">
-            Every answer this site gives is grounded in a corpus that ships with it and a retrieval
+            Research uses a bundled corpus, official statutory retrieval when available, and a retrieval
             pipeline that is deterministic and inspectable. This page describes both, and the rules
             the assistant is held to.
           </p>
