@@ -19,15 +19,16 @@ const nextConfig: NextConfig = {
   // Lint runs during the build. The previous setting silenced it to hide
   // findings in vendored components; those are excluded in eslint.config.mjs
   // instead, so a real problem in application code fails the build again.
-  // Keep the ~73MB corpus out of the serverless functions. The corpus
-  // ships as static assets (public/corpus) and the corpus tool loads
-  // it as data at runtime (fs locally, the site's own static URLs on
-  // serverless hosts) — it must not be bundled into a function.
-  outputFileTracingExcludes: {
-    '/api/corpus-export': ['./public/corpus/**'],
-    '/api/corpus-search': ['./public/corpus/**'],
-    '/api/open-researcher': ['./public/corpus/**'],
-    '/api/open-researcher/follow-up': ['./public/corpus/**'],
+  // The corpus is a release asset, not a remote dependency. Vercel serves
+  // public files from a CDN, so dynamic filesystem reads do not automatically
+  // include these assets in the functions. Explicitly trace the complete
+  // compressed corpus into only the three handlers that load it. This keeps
+  // the deployed manifest and data on the same revision and avoids requests
+  // back to a protected preview host or reliance on VERCEL_URL.
+  outputFileTracingIncludes: {
+    '/api/corpus-export': ['./public/corpus/**/*'],
+    '/api/corpus-search': ['./public/corpus/**/*'],
+    '/api/open-researcher': ['./public/corpus/**/*'],
   },
 };
 

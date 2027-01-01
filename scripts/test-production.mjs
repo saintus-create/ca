@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve, dirname } from 'node:path'
 import { loadDataset, loadManifest, searchCorpus } from '../lib/corpus-search.ts'
 import { lookupSectionContent } from '../lib/dataset-search.ts'
 import { namedSections, checkAnswer, EvidenceRegistry } from '../lib/research-evidence.ts'
@@ -18,6 +20,16 @@ for (const dataset of manifest.datasets) {
   total += records.length
 }
 assert.equal(total, manifest.datasets.reduce((n,d)=>n+d.rows,0))
+// Vercel packages server functions from these traces; local tests alone do
+// not exercise the case where public CDN assets are absent from the function.
+const expectedAssets = ['manifest.json', ...Object.values(manifest.assets).flat()].map(p => resolve('public/corpus', p))
+for (const route of ['corpus-search', 'corpus-export', 'open-researcher']) {
+  const trace = resolve('.next/server/app/api', route, 'route.js.nft.json')
+  if (!existsSync(trace)) continue // unit-only invocations before build
+  const files = new Set(JSON.parse(readFileSync(trace,'utf8')).files.map(p => resolve(dirname(trace),p)))
+  const missing = expectedAssets.filter(p => !files.has(p))
+  assert.equal(missing.length, 0, route + ' missing corpus assets: ' + missing.slice(0,3).join(', '))
+}
 console.log('Verified all ' + manifest.datasets.length + ' collections and ' + total.toLocaleString() + ' records against manifest hashes and row counts.')
 
 assert.deepEqual(namedSections('Family Code §§ 6203, 6211, and 6320; Civ. Code § 2924f.'), [

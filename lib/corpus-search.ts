@@ -97,11 +97,9 @@ const datasetCache = new Map<string, CorpusRecord[]>()
 const inFlightDatasets = new Map<string, Promise<CorpusRecord[]>>()
 
 export async function readCorpusFile(rel: string): Promise<string> {
-  // Preferred: the filesystem (local runs and any host with the repo on
-  // disk). On serverless hosts public/ files are served as static
-  // assets but are NOT present inside the function, so fall back to
-  // fetching the file over HTTP from, in order: an explicit override,
-  // this deployment URL, then the production URL.
+  // The production build traces the corpus into the handlers that use it.
+  // Read those release-local assets first; HTTP is a fallback for other hosts
+  // that deliberately configure a separate corpus origin.
   //
   // Deliberately no third-party fallback: the corpus must come from this
   // deployment, never from an external repository, or the app would keep
