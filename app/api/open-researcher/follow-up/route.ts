@@ -28,7 +28,10 @@ export async function POST(req: NextRequest) {
       browserProviderHeader === 'venice' ||
       browserProviderHeader === 'anthropic' ||
       browserProviderHeader === 'cloudflare' ||
-      browserProviderHeader === 'orchestrate'
+      browserProviderHeader === 'orchestrate' ||
+      browserProviderHeader === 'openrouter' ||
+      browserProviderHeader === 'mistral' ||
+      browserProviderHeader === 'vercel'
         ? browserProviderHeader
         : undefined
     const provider = browserProvider ?? providerForKey(browserKey) ?? resolveProvider()
@@ -81,7 +84,18 @@ Only return the JSON array, nothing else.`
         throw new Error('Response is not an array')
       }
 
-      return NextResponse.json({ questions })
+      const seen = new Set([query.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()])
+      const unique: string[] = []
+      for (const question of questions) {
+        if (typeof question !== 'string') continue
+        const text = question.trim()
+        const key = text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+        if (!key || text.length > 200 || seen.has(key)) continue
+        seen.add(key)
+        unique.push(text)
+        if (unique.length === 5) break
+      }
+      return NextResponse.json({ questions: unique })
     } catch {
       // Failed to parse follow-up questions
       return NextResponse.json({ questions: [] })

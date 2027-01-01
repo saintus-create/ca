@@ -25,6 +25,7 @@ import {
   type Signals,
 } from './retrieval.ts'
 import { formNumsIn, isRepealedRecord, parseExtra } from './query-language.ts'
+import { namedSections } from './research-evidence.ts'
 
 export interface CorpusRecord {
   citation: string
@@ -199,7 +200,7 @@ function snippetAround(text: string, terms: string[], width = 700): string {
 const DEFAULT_CODE_POOL = ['FAM', 'CCP', 'PEN', 'CIV', 'GOV', 'WIC', 'EVID', 'HSC', 'EDC', 'BPC', 'VEH', 'RPC']
 
 async function resolveTargets(
-  query: { raw: string; codeHints: string[]; measures: string[]; ruleNums: string[] },
+  query: ReturnType<typeof interpretQuery>,
   datasetCode: string | undefined,
 ): Promise<{ keys: string[]; exhaustive: boolean }> {
   const manifest = await loadManifest()
@@ -210,8 +211,8 @@ async function resolveTargets(
       (k) => codeOf(k).toLowerCase() === want || k.toLowerCase() === want || k.toLowerCase() === `${want}.jsonl.gz`
     )
     if (hit.length > 0) return { keys: hit, exhaustive: false }
-    // An unknown dataset code searches everything, as before.
-    return { keys, exhaustive: true }
+    // An unknown scope must never silently broaden the search.
+    return { keys: [], exhaustive: true }
   }
 
   const byCode = new Map(keys.map((k) => [codeOf(k), k]))
@@ -232,9 +233,14 @@ async function resolveTargets(
     if (forms) picked.add(forms)
   }
   // "CACI 4100" / "jury instruction 100" routes to the CACI dataset.
-  if (/\bcaci\b|\bcacis\b|jury instruction/i.test(query.raw)) {
+  if (/\bcaci\b|\bcacis\b|jury instruction/i.test(query.raw) ||
+      (query.intent === 'elements' && /\b(negligence|tort|damages|liability)\b/i.test(query.raw))) {
     const caci = byCode.get('CACI')
     if (caci) picked.add(caci)
+    if (!query.codeHints.length && /\bnegligence\b/i.test(query.raw)) {
+      const civil = byCode.get('CIV')
+      if (civil) picked.add(civil)
+    }
   }
   // Judicial-discipline questions route to the CJP published-records dataset.
   if (/\bcjp\b|judicial discipline|judicial misconduct|judge discipline/i.test(query.raw)) {
@@ -294,7 +300,7 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
     plan.terms.length > 0 || plan.measures.length > 0 || plan.ruleNums.length > 0 || formNumsIn(query).length > 0
   if (!hasSignal) return []
 
-  const { keys, exhaustive } = await resolveTargets(plan, datasetCode)
+  const { keys } = await resolveTargets(plan, datasetCode)
 
   const pool: Array<{ abbr: string; r: Record<string, unknown> }> = []
   const collect = async (assetKeys: string[]) => {
@@ -305,10 +311,12 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
   }
   await collect(keys)
 
-  let { docs, expandedTerms } = hybridRetrieve(pool, plan, {
+  const retrieval = hybridRetrieve(pool, plan, {
     limit: Math.max(limit * 4, 16),
     expand: true,
   })
+  let docs = retrieval.docs
+  const expandedTerms = retrieval.expandedTerms
 
   // An explicit CACI number is a direct authority lookup, not a fuzzy
   // topic search. Pull the exact instruction into the candidate set before
@@ -336,24 +344,6 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
     }
   }
 
-  // Thin recall on a scoped query: widen once to the whole corpus.
-  if (!datasetCode && !exhaustive && docs.length < limit) {
-    const manifest = await loadManifest()
-    const allKeys = Object.keys(manifest.assets).filter((k) => !keys.includes(k))
-    if (allKeys.length) {
-      const widened: Array<{ abbr: string; r: Record<string, unknown> }> = [...pool]
-      for (const key of allKeys) {
-        const records = await loadDataset(key)
-        for (const r of records) widened.push({ abbr: codeOf(key), r: r as unknown as Record<string, unknown> })
-      }
-      const wide = hybridRetrieve(widened, plan, { limit: Math.max(limit * 4, 16), expand: true })
-      if (wide.docs.length > docs.length) {
-        docs = wide.docs
-        expandedTerms = wide.expandedTerms
-      }
-    }
-  }
-
   let scored = docs.map((d) => ({ ...d })) as Array<{
     abbr: string
     r: Record<string, unknown>
@@ -367,6 +357,37 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
   // embeddings endpoint is configured. The lexical pipeline remains the
   // deterministic fallback when no endpoint is available or it fails.
   scored = await fuseEmbeddings(scored, query)
+
+  // An explicitly named code section is an exact lookup. References to that
+  // number inside other sections must never displace the requested record.
+  const named = namedSections(query).filter((ref) => !datasetCode || datasetCode.toUpperCase() === ref.code)
+  if (named.length) {
+    const exact = pool.filter(({ abbr, r }) => named.some((ref) =>
+      abbr === ref.code && String(r.citation).toUpperCase() === `${ref.code} § ${ref.section}`.toUpperCase()
+    ))
+    const exactKeys = new Set(exact.map(({ abbr, r }) => `${abbr}:${r.citation}`))
+    const direct = exact.map((d) => ({
+      ...d, score: 1000, signals: { bm25: 0, expansion: 0, phrase: 0, definition: 0, metadata: 0, rerank: 0 },
+      matchedExpansion: [] as string[],
+    }))
+    scored = [...direct, ...scored.filter((d) => !exactKeys.has(`${d.abbr}:${String(d.r.citation)}`))]
+  }
+
+  // Broad research benefits from more than one source family. Preserve exact
+  // matches first, then cap each dataset before filling remaining slots.
+  if (!datasetCode && !named.length && scored.length > limit) {
+    const counts = new Map<string, number>()
+    const primary: typeof scored = []
+    const overflow: typeof scored = []
+    for (const doc of scored) {
+      const count = counts.get(doc.abbr) ?? 0
+      if (count < 3) {
+        primary.push(doc)
+        counts.set(doc.abbr, count + 1)
+      } else overflow.push(doc)
+    }
+    scored = [...primary, ...overflow]
+  }
 
   const hits: CorpusHit[] = scored.slice(0, limit).map((d) => {
     const text = String(d.r.text || '')

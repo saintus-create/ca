@@ -770,7 +770,7 @@ export async function lookupSectionContent(code: string, section: string): Promi
       const repealed = isRepealedRecord(r) ? ' (REPEALED)' : ''
       const parts = [
         `[${i + 1}] ${r.citation || `${abbr} § ${want}`}${repealed}${r.title ? ` — ${r.title}` : ''}`,
-        String(r.text || '').slice(0, 4000),
+        String(r.text || '').slice(0, 32000),
         r.history ? `History: ${String(r.history).slice(0, 300)}` : '',
         r.url ? `Source: ${r.url}` : '',
       ]

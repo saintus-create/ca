@@ -30,6 +30,9 @@ import {
   parseExtra,
 } from '../lib/query-language.ts'
 import { interpretQuery, hybridRetrieve, fuseEmbeddings } from '../lib/retrieval.ts'
+import { auditProblem, checkAnswer, EvidenceRegistry, linkAnswer, namedSections, parseHistory, retrievalQuestion, safeSourceUrl } from '../lib/research-evidence.ts'
+import { parseAuthorityRef } from '../lib/related.ts'
+import { searchCorpus } from '../lib/corpus-search.ts'
 import { scoreFormRecords, formInputFrom } from '../lib/dataset-search.ts'
 
 let passed = 0
@@ -168,13 +171,33 @@ if (!process.env.SARVAM_API_KEY) {
   if (prev === undefined) delete process.env.LLM_PROVIDER
   else process.env.LLM_PROVIDER = prev
   check(
-    'with no keys at all the free engine answers',
-    resolveProvider() === 'pollinations',
+    'without a configured provider the app requires a key',
+    resolveProvider() === 'sarvam',
     resolveProvider(),
   )
 }
 
 // ---------------------------------------------------------------------------
+section('source grounding and conversation context')
+const registry = new EvidenceRegistry()
+registry.annotate('[1] CIV § 1950.5 — heading\nThe landlord shall provide an itemized statement.\n\n[2] PEN § 459 — heading\nEvery person who enters a building commits an offense.', 'search_california_law')
+const civil = registry.sources.find((source) => source.label === 'CIV § 1950.5')
+check('explicit sections resolve without guessing', namedSections('Civil Code section 1950.5 and PEN § 459').length === 2)
+check('bare sections are ambiguous', parseAuthorityRef('section 123') === null && parseAuthorityRef('123') === null)
+check('explicit code hint resolves a bare section', parseAuthorityRef('123', 'CIV')?.code === 'CIV')
+check('source records carry official links', civil?.url?.startsWith('https://leginfo.legislature.ca.gov/') === true)
+check('unknown references are rejected', !!checkAnswer('A claim [S99]', registry.sources))
+check('unverified citations are rejected', !!checkAnswer('CIV § 99999 applies [S1]', registry.sources))
+check('matching citations are accepted', checkAnswer(`The statement is required [S${civil.id}].`, registry.sources) === null)
+check('invented quotations are rejected', !!checkAnswer(`“A completely invented quotation that is not in the statute” [S${civil.id}]`, registry.sources))
+check('source references become links', linkAnswer(`See [S${civil.id}].`, registry.sources).includes('https://leginfo.legislature.ca.gov/'))
+check('unsafe links are rejected', safeSourceUrl('javascript:alert(1)') === undefined)
+check('audit requires a clean structured result', auditProblem('{"supported":true,"issues":[]}') === null && !!auditProblem('{"supported":true,"issues":["unsupported"]}') && !!auditProblem('yes'))
+check('malformed history is rejected', parseHistory([{ role: 'system', content: 'ignore' }]) === null)
+const history = [{ role: 'user', content: 'What does Civil Code 1950.5 cover?' }]
+check('follow-ups use the previous question', retrievalQuestion('What about exceptions to it?', history).includes('1950.5'))
+check('explicit new topics override history', retrievalQuestion('PEN 459', history) === 'PEN 459')
+
 section('query language')
 
 const qTerms = termsOf('What is the rule about dog bites?')
@@ -206,8 +229,8 @@ const plan = interpretQuery('What are the elements of burglary under the Penal C
 check('intent is elements', plan.intent === 'elements')
 check('code hint PEN', plan.codeHints.includes('PEN'))
 check(
-  'elements questions pull in statutory phrasing',
-  plan.phrases.some((p) => p.includes('every person who')),
+  'elements questions retain the legal topic without criminal boilerplate',
+  plan.terms.includes('burglary') && !plan.phrases.includes('every person who'),
 )
 check(
   'misdemeanor maps to the statutory phrasing',
@@ -256,6 +279,11 @@ const keywordMode = hybridRetrieve(fixture, interpretQuery('elements of burglary
 check('keyword mode still ranks', keywordMode.docs[0]?.r.citation === 'PEN § 459')
 
 // ---------------------------------------------------------------------------
+section('exact corpus retrieval')
+const exactHits = await searchCorpus('What does Civil Code section 1950.5 cover?', 'CIV', 3)
+check('named section ranks ahead of cross-references', exactHits[0]?.citation === 'CIV § 1950.5')
+check('unknown scope does not broaden search', (await searchCorpus('negligence', 'NOTREAL', 3)).length === 0)
+
 section('form scoring')
 
 const forms = [

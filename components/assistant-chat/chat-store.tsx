@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Landmark, Plus } from 'lucide-react'
 import { Sidebar, SidebarInset, SidebarProvider, useSidebar } from '@/components/ui/sidebar'
 import { ConversationList, type ConversationEntry } from '@/components/spectrum/ai-assistants/conversation-list'
 import { ResearchRuntimeProvider } from '@/components/assistant-ui/research-runtime'
@@ -10,6 +10,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar'
 import type { ChatMessage, ChatMessagePart, ChatSource, ChatThread } from './types'
 import { fetchDatasets, type DatasetInfo } from '@/components/corpus/datasets'
 import { readSse, parseSseFrame } from '@/lib/sse'
+import type { ResearchTurn } from '@/lib/research-evidence'
 import { keyHeaders } from '@/lib/browser-keys'
 import { ApiKeyDialog } from '@/components/api-key-dialog'
 
@@ -22,6 +23,17 @@ const TOOL_LABELS: Record<string, string> = {
   firecrawl_scrape: 'Deep Scrape',
   deep_scrape: 'Deep Scrape',
   analyze_content: 'Content Analysis',
+  lookup_section: 'Statute lookup',
+  resolve_citation: 'Citation lookup',
+  search_bills: 'Legislation',
+  search_forms: 'Court forms',
+  search_rules: 'Court rules',
+  search_cases: 'Case law',
+  search_jury_instructions: 'Jury instructions',
+  find_related_authorities: 'Related authorities',
+  calculate_deadline: 'Deadline calculation',
+  search_discipline: 'Judicial discipline',
+  search_open_data: 'Public data',
 }
 
 function toolLabel(tool?: string): string {
@@ -45,6 +57,14 @@ function freshThread(): ChatThread {
     createdAt: Date.now(),
     updatedAt: Date.now(),
   }
+}
+
+function conversationContext(messages: ChatMessage[]): ResearchTurn[] {
+  return messages.flatMap((message) => {
+    const content = message.content.filter((part) => part.type === 'text')
+      .map((part) => part.text).join('\n').trim()
+    return content ? [{ role: message.role, content: content.slice(0, 6000) }] : []
+  }).slice(-6)
 }
 
 function threadTitle(text: string): string {
@@ -150,8 +170,8 @@ function ThreadList({
     group: 'Threads',
   }))
   return (
-    <div className="flex h-full min-h-0 flex-col px-6 pb-6 pt-[calc(env(safe-area-inset-top)+2rem)]">
-      <div className="mb-8 px-2 text-[16px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">
+    <div className="flex h-full min-h-0 flex-col px-4 pb-5 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
+      <div className="mb-8 px-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground/80">
         Threads
       </div>
       {conversations.length > 0 && (
@@ -172,7 +192,7 @@ function ThreadList({
           onNew()
           closeDrawer()
         }}
-        className="mt-auto flex min-h-[4.75rem] w-full items-center gap-3 border-t border-border/50 px-2 pt-6 text-left text-[21px] font-semibold tracking-[-0.015em] text-[#4269e1] transition-opacity hover:opacity-75 active:opacity-60 dark:text-[#8eabff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4269e1] focus-visible:ring-offset-4"
+        className="mt-auto flex min-h-[4.75rem] w-full items-center gap-3 border-t border-border/50 px-2 pt-6 text-left text-base font-semibold tracking-[-0.015em] text-[#4269e1] transition-opacity hover:opacity-75 active:opacity-60 dark:text-[#8eabff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4269e1] focus-visible:ring-offset-4"
       >
         <Plus aria-hidden="true" className="size-6 shrink-0 text-[#4269e1] dark:text-[#8eabff]" />
         <span>New chat</span>
@@ -254,7 +274,7 @@ export function AssistantChat() {
   }, [])
 
   const runSearch = useCallback(
-    async (threadId: string, query: string, dataset: string | undefined) => {
+    async (threadId: string, query: string, dataset: string | undefined, history: ResearchTurn[]) => {
       const assistantId = newId()
       const controller = new AbortController()
       abortRefs.current.set(threadId, controller)
@@ -287,7 +307,7 @@ export function AssistantChat() {
         const response = await fetch('/api/open-researcher', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...keyHeaders() },
-          body: JSON.stringify({ query, dataset }),
+          body: JSON.stringify({ query, dataset, history }),
           signal: controller.signal,
         })
         if (!response.ok) {
@@ -414,7 +434,7 @@ export function AssistantChat() {
         messages: [...t.messages, userMessage],
         updatedAt: Date.now(),
       }))
-      runSearch(threadId, trimmed, thread.scope || undefined)
+      runSearch(threadId, trimmed, thread.scope || undefined, conversationContext(thread.messages))
     },
     [runSearch, updateThread],
   )
@@ -455,7 +475,7 @@ export function AssistantChat() {
           updatedAt: Date.now(),
         }
       })
-      runSearch(threadId, userText, thread.scope || undefined)
+      runSearch(threadId, userText, thread.scope || undefined, conversationContext(thread.messages.slice(0, thread.messages.length - 1 - lastUserIdx)))
     },
     [runSearch, updateThread],
   )
@@ -497,21 +517,27 @@ export function AssistantChat() {
           <ThreadList {...sidebarProps} />
         </Sidebar>
         <SidebarInset className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          <div className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-border/25 bg-background/75 px-4 backdrop-blur-2xl sm:px-5">
-            <SidebarTrigger
-              aria-label="Threads"
-              className="grid size-11 place-items-center rounded-full border border-white/10 bg-white/[0.07] text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.10),0_4px_14px_rgba(0,0,0,0.16)] backdrop-blur-xl transition-all hover:bg-white/[0.12] hover:text-foreground active:scale-95"
-            />
-            <span
-              aria-live="polite"
-              className={current.messages.length === 0
-                ? "sr-only"
-                : "absolute left-1/2 min-w-0 max-w-[65%] -translate-x-1/2 truncate px-2 text-[15px] font-medium tracking-[-0.01em] text-foreground"}
-            >
-              {current.title}
+          <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border/60 bg-background/95 px-4 sm:px-6">
+            <SidebarTrigger aria-label="Open conversation history"
+              className="grid size-10 shrink-0 place-items-center rounded-lg border border-border/70 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" />
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#173b4b] text-white">
+                <Landmark className="size-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <div className="truncate text-[16px] font-semibold leading-5 tracking-tight">California Law</div>
+                <div className="hidden text-xs leading-4 text-muted-foreground sm:block">Research workspace</div>
+              </div>
+            </div>
+            <span aria-live="polite" className="ml-auto hidden min-w-0 max-w-[30%] truncate text-sm text-muted-foreground lg:block">
+              {current.messages.length ? current.title : ''}
             </span>
-
-          </div>
+            <button type="button" onClick={newThread}
+              className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-lg border border-border/70 px-3 py-2 text-sm font-medium transition-colors hover:bg-muted"
+              aria-label="Start a new chat">
+              <Plus className="size-4" aria-hidden="true" /> <span className="hidden sm:inline">New chat</span>
+            </button>
+          </header>
           <ResearchRuntimeProvider
             key={current.id}
             messages={current.messages}

@@ -85,12 +85,13 @@ export function parseAuthorityRef(input: string, codeHint?: string): ResolvedAut
       const code = codeHint.toUpperCase()
       return { code, section: bare[1], citation: `${code} § ${bare[1]}` }
     }
-    return { code: 'FAM', section: bare[1], citation: `FAM § ${bare[1]}` }
+    return null
   }
 
   const loose = /(?:§|section)\s*(\d+(?:\.\d+)*)/i.exec(text)
   if (loose) {
-    const code = codeHint && KNOWN_CODES.has(codeHint.toUpperCase()) ? codeHint.toUpperCase() : 'FAM'
+    if (!codeHint || !KNOWN_CODES.has(codeHint.toUpperCase())) return null
+    const code = codeHint.toUpperCase()
     return { code, section: loose[1], citation: `${code} § ${loose[1]}` }
   }
   return null
