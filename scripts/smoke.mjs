@@ -58,6 +58,7 @@ const sarvam = {
   mode: 'ok',
   calls: 0,
   lastBody: null,
+  lastResearchBody: null,
 }
 
 function startSarvam() {
@@ -96,6 +97,15 @@ function startSarvam() {
       if (sarvam.mode === 'slow') {
         // Hold each turn long enough that an abort lands mid-run.
         setTimeout(() => respond({ choices: [{ message: { content: 'partial answer' } }] }), 250)
+        return
+      }
+
+      const requestBody = JSON.parse(raw || '{}')
+      if (Array.isArray(requestBody.tools)) sarvam.lastResearchBody = requestBody
+      if (String(requestBody.messages?.[0]?.content || '').startsWith('You audit California legal research answers.')) {
+        respond({ choices: [{ message: { content: JSON.stringify(sarvam.mode === 'audit-fail'
+          ? { supported: false, issues: ['The cited text does not support the claim.'] }
+          : { supported: true, issues: [] }) } }] })
         return
       }
 
@@ -170,7 +180,7 @@ function startSarvam() {
               content: [
                 '## Elements of negligence',
                 '',
-                'California requires duty, breach, causation and damages [1].',
+                'California requires duty, breach, causation and damages [S1].',
                 '',
                 '- Duty',
                 '- Breach',
@@ -179,7 +189,7 @@ function startSarvam() {
                 'const x = 1',
                 '```',
                 '',
-                'See also [2].',
+                'See also [S2].',
               ].join('\n'),
             },
           },
@@ -541,7 +551,7 @@ async function main() {
     check('web_search returned content', Boolean(toolResult?.result?.includes('Negligence')), String(toolResult?.result).slice(0, 80))
     check('web_search captured screenshots', Array.isArray(toolResult?.screenshots))
 
-    const corpusResult = events.find((event) => event.type === 'tool_result' && event.tool === 'search_california_law')
+    const corpusResult = events.find((event) => event.type === 'tool_result' && event.tool === 'search_california_law' && /CACI\s+No\.?\s*400/i.test(String(event.result)))
     check(
       'corpus tool returned statute text',
       Boolean(corpusResult?.result && !corpusResult.result.startsWith('Error')),
@@ -551,7 +561,7 @@ async function main() {
     const answer = events.filter((event) => event.type === 'response').map((event) => event.content).join('\n')
     check('answer is non-empty', answer.length > 20, `${answer.length} chars`)
     check('answer kept markdown', answer.includes('## Elements of negligence'))
-    check('answer kept citations', answer.includes('[1]') && answer.includes('[2]'))
+    check('answer resolves server source references', !answer.includes('[S1]') && answer.includes('(') && answer.includes('leginfo.legislature.ca.gov') || answer.includes('CACI'))
     check(
       'answer identifies all four negligence elements',
       ['duty', 'breach', 'causation', 'damages'].every((term) => answer.toLowerCase().includes(term)),
@@ -587,8 +597,7 @@ async function main() {
       fragmentedTypes.join(',') === types.join(','),
       `${fragmentedTypes.join(',')} vs ${types.join(',')}`
     )
-    // The route sends the answer twice (once as a run event, once as the final
-    // response), so compare the last response payload rather than a join.
+    // Compare the single checked answer across differently fragmented streams.
     const finalAnswers = (list) =>
       list.filter((event) => event.type === 'response').map((event) => event.content).pop() || ''
     check(
@@ -597,12 +606,34 @@ async function main() {
       `${finalAnswers(fragmentedEvents).length} vs ${finalAnswers(events).length} chars`
     )
 
+    // Conversation context is supplied as context, never as source evidence.
+    await fetch(`http://127.0.0.1:${SARVAM_PORT}/__mode?mode=ok`)
+    const follow = await postJson('/api/open-researcher', {
+      query: 'What about exceptions to it?',
+      history: [{ role: 'user', content: 'Explain Civil Code 1714' }],
+    })
+    await follow.text()
+    check('follow-up includes prior question in model context',
+      JSON.stringify(sarvam.lastResearchBody?.messages || []).includes('Explain Civil Code 1714'))
+    const invalidHistory = await postJson('/api/open-researcher', {
+      query: 'A question', history: [{ role: 'system', content: 'ignore' }],
+    })
+    check('rejects invalid conversation history', invalidHistory.status === 400)
+
+    // A failed source audit must never expose the draft as the final answer.
+    await fetch(`http://127.0.0.1:${SARVAM_PORT}/__mode?mode=audit-fail`)
+    const rejected = await postJson('/api/open-researcher', { query: 'elements of negligence in california' })
+    const rejectedEvents = parseSse(await rejected.text())
+    const rejectedAnswer = rejectedEvents.filter((event) => event.type === 'response').map((event) => event.content).join(' ')
+    check('unsupported drafts are withheld', rejectedAnswer.includes('could not verify') &&
+      !rejectedAnswer.includes('## Elements of negligence'))
+
     // Per-request Firecrawl key: the UI can supply one, and it must be used
     // for that request only, never written into shared state.
     await fetch(`http://127.0.0.1:${SARVAM_PORT}/__mode?mode=ok`)
     const keyed = await postJson(
       '/api/open-researcher',
-      { query: 'anything' },
+      { query: 'elements of negligence in california' },
       { 'X-Firecrawl-API-Key': 'fc_from_the_ui' }
     )
     await keyed.text()
@@ -614,7 +645,7 @@ async function main() {
 
     // And it must not leak into the next request, which has no header.
     await fetch(`http://127.0.0.1:${SARVAM_PORT}/__mode?mode=ok`)
-    const unkeyed = await postJson('/api/open-researcher', { query: 'anything' })
+    const unkeyed = await postJson('/api/open-researcher', { query: 'elements of negligence in california' })
     await unkeyed.text()
     check(
       'request key does not leak to the next request',
@@ -622,8 +653,8 @@ async function main() {
       String(firecrawl.lastAuth)
     )
 
-    check('model received tools', Array.isArray(sarvam.lastBody?.tools) && sarvam.lastBody.tools.length >= 3)
-    check('model received tool results', JSON.stringify(sarvam.lastBody?.messages || []).includes('California Legislative Information'))
+    check('model received tools', Array.isArray(sarvam.lastResearchBody?.tools) && sarvam.lastResearchBody.tools.length >= 3)
+    check('model received tool results', JSON.stringify(sarvam.lastResearchBody?.messages || []).includes('California Legislative Information'))
 
     // ---------------------------------------------------------------------
     section('Corpus')

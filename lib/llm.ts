@@ -134,10 +134,9 @@ export function resolveProvider(): LlmProvider {
   if (envValue('VENICE_API_KEY')) return 'venice';
   if (envValue('OPENROUTER_API_KEY')) return 'openrouter';
   if (envValue('MISTRAL_API_KEY')) return 'mistral';
-  // No key anywhere: the free, keyless engine keeps the chat working instead
-  // of dead-ending. A deployment that prefers a named-error dead end over a
-  // free fallback can set LLM_PROVIDER=sarvam.
-  return 'pollinations';
+  // Without an explicit provider, require a configured key. This avoids sending
+  // legal questions to an unconfigured third-party service.
+  return 'sarvam';
 }
 
 /**
@@ -905,7 +904,7 @@ function getAnthropicClient(apiKeyOverride?: string): Anthropic {
 
 type AnthropicCreateParams = Parameters<Anthropic['messages']['create']>[0];
 
-async function anthropicChat(model: string, request: ChatRequest, apiKeyOverride?: string, _abortSignal?: AbortSignal): Promise<LlmBlock[]> {
+async function anthropicChat(model: string, request: ChatRequest, apiKeyOverride?: string, abortSignal?: AbortSignal): Promise<LlmBlock[]> {
   const messages = request.messages.map((message) => ({
     role: message.role,
     content:
@@ -942,7 +941,7 @@ async function anthropicChat(model: string, request: ChatRequest, apiKeyOverride
     // connection gets cut by proxies and some serverless edges. Streaming keeps
     // data flowing.
     response = (await getAnthropicClient(apiKeyOverride)
-      .messages.stream(params as unknown as AnthropicCreateParams)
+      .messages.stream(params as unknown as AnthropicCreateParams, { signal: abortSignal })
       .finalMessage()) as unknown as Anthropic.Message;
   } catch (error) {
     const raw = error instanceof Error ? error.message : 'Unknown error';

@@ -76,7 +76,6 @@ const LEGAL_EQUIVALENTS: Array<[RegExp, string[]]> = [
   ],
   [/\bfelon(?:y|ies)\b/i, ['punishable by imprisonment in the state prison']],
   [/\bstatute of limitations\b/i, ['shall be commenced within', 'commenced within']],
-  [/\b(?:elements?|requirements?|prima facie)\b/i, ['every person who', 'is guilty of']],
   [/\bdeadline\b/i, ['shall be filed within', 'no later than']],
   [/\bnotice\b/i, ['written notice', 'reasonable notice']],
   // The Health & Safety Code says "cannabis" (as in "possession of cannabis"
@@ -121,7 +120,11 @@ export function interpretQuery(
     if (eqWords.some((w) => synonymWords.has(w))) synonymPhrases.push(eq)
   }
 
-  const terms = termsOf(raw).filter((t) => !BOILERPLATE.has(t) && !STOP.has(t))
+  const rawTerms = termsOf(raw).filter((t) => !BOILERPLATE.has(t) && !STOP.has(t))
+  // Research instructions describe the task, not the legal topic.
+  const taskWords = new Set(['element', 'elements', 'requirements', 'requirement', 'prove', 'proof', 'explain', 'anything', 'something'])
+  const topical = rawTerms.filter((t) => !taskWords.has(t))
+  const terms = topical.length ? topical : rawTerms
 
   const words = norm(raw).split(' ').filter(Boolean)
   const phrases: string[] = []
@@ -369,6 +372,15 @@ export function hybridRetrieve<R extends object>(
         : 0)
     let metadata = 0
     if (plan.codeHints.includes(c.abbr)) metadata += 8
+    // A topic named in the record's heading is stronger evidence of relevance
+    // than an incidental mention in a long provision.
+    const heading = norm(String(c.r.title || ''))
+    const headingHits = qterms.filter((term) => termHits(heading, term, 1) > 0).length
+    if (headingHits) metadata += 6 * headingHits / Math.max(1, qterms.length)
+    if (plan.intent === 'elements' && c.abbr === 'CACI' && headingHits &&
+        /essential factual elements/i.test(heading)) {
+      metadata += Math.max(0, 18 - String(c.r.title || '').split(/[—–]/).length * 3)
+    }
     const yr = historyYear(c.r)
     if (yr) metadata += Math.max(0, (yr - 1950) / 15)
     if (isRepealedRecord(c.r)) metadata -= 5

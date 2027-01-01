@@ -21,18 +21,14 @@ import {
   Globe2,
   Search,
   CopyIcon,
-  EllipsisVertical,
   Lightbulb,
   KeyRound,
   Mic,
   PencilIcon,
   PenLine,
-  Sparkles,
   PlusIcon,
   RefreshCwIcon,
   Telescope,
-  ThumbsDown,
-  ThumbsUp,
   XIcon,
 } from "lucide-react";
 import { type FC, useRef, useState } from "react";
@@ -61,18 +57,18 @@ export const Gemini: FC<{
       <ThreadPrimitive.Root className="flex h-full flex-col overflow-hidden bg-background text-foreground">
         <AuiIf condition={(s) => s.thread.messages.length === 0}>
           <div className="relative flex min-h-0 grow flex-col">
-            <div className="flex min-h-0 grow flex-col items-center justify-start px-4 pt-8 pb-28 sm:justify-center sm:pt-0">
-              <div className="flex w-full max-w-3xl flex-col">
-                <h2 className="sr-only">Start a California law research question</h2>
+            <div className="flex min-h-0 grow flex-col items-center justify-center overflow-y-auto px-5 py-8 pb-32">
+              <div className="w-full max-w-2xl">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Research workspace</p>
+                <h1 className="text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">Research California law</h1>
+                <p className="mt-3 max-w-xl text-base leading-7 text-muted-foreground">
+                  Ask about a statute, court rule, or legal procedure. Explore the supporting sources with each answer.
+                </p>
                 {!composerFocused && <Suggestions />}
               </div>
             </div>
-            <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <div className="absolute inset-x-0 bottom-0 z-20 px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
               <div className="relative mx-auto w-full max-w-3xl">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-8 bottom-0 h-20 rounded-full bg-brand/10 blur-3xl dark:bg-brand/20"
-                />
                 <div className="relative z-10">
                   <Composer onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} onFocusChange={setComposerFocused} />
                 </div>
@@ -83,7 +79,7 @@ export const Gemini: FC<{
 
         <AuiIf condition={(s) => s.thread.messages.length > 0}>
           <div className="relative flex min-h-0 grow flex-col">
-            <ThreadPrimitive.Viewport className="relative flex min-h-0 grow flex-col overflow-y-auto overscroll-contain scroll-smooth px-0 pt-12 pb-4">
+            <ThreadPrimitive.Viewport className="relative flex min-h-0 grow flex-col overflow-y-auto overscroll-contain scroll-smooth px-0 pt-8 pb-4">
               <ThreadPrimitive.Messages components={{ Message: ChatMessage }} />
             </ThreadPrimitive.Viewport>
             <ThreadPrimitive.ScrollToBottom className="absolute bottom-4 left-1/2 z-30 grid size-10 -translate-x-1/2 place-items-center rounded-full border border-border/70 bg-background/90 text-brand shadow-lg backdrop-blur-xl transition hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" aria-label="Scroll to latest message">
@@ -104,34 +100,27 @@ export const Gemini: FC<{
 // Starter questions, so an empty thread offers a way in. These are the app's
 // own prompts, not Google's.
 const SUGGESTIONS = [
-  { Icon: Sparkles, label: "What is the most controversial law in California?" },
-  { Icon: PenLine, label: "How much notice must a landlord give before entering?" },
-  { Icon: Lightbulb, label: "Summarise Penal Code section 148" },
+  { Icon: PenLine, label: "What does Civil Code section 1950.5 cover?" },
+  { Icon: BookOpen, label: "Find the rules for filing a motion in California" },
+  { Icon: Lightbulb, label: "How do I find the correct California court form?" },
 ];
 
 const Suggestions: FC = () => {
   const aui = useAui();
-
   return (
-    <div className="mx-auto mb-3 flex w-full max-w-2xl flex-col gap-1">
+    <div className="mt-8 grid gap-2">
+      <p className="mb-1 text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">Example questions</p>
       {SUGGESTIONS.map(({ Icon, label }) => (
-        <button
-          key={label}
-          type="button"
-          onClick={() => {
-            aui.composer().setText(label);
-            aui.composer().send();
-          }}
-          className="suggestion-row flex min-h-14 items-center gap-3 rounded-xl border border-transparent bg-transparent px-3 py-2.5 text-left text-[17px] font-medium leading-[1.35] tracking-[-0.015em] text-foreground transition-colors hover:bg-muted/45 focus-visible:bg-muted/45 active:bg-muted/55"
-        >
-          <Icon className="size-5 shrink-0 text-brand" />
+        <button key={label} type="button"
+          onClick={() => { aui.composer().setText(label); aui.composer().send(); }}
+          className="flex min-h-12 items-center gap-3 rounded-xl border border-border/65 bg-card px-4 py-3 text-left text-[15px] leading-5 transition-colors hover:border-[#557c89] hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-[#557c89]">
+          <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <span>{label}</span>
         </button>
       ))}
     </div>
   );
 };
-
 
 const Composer: FC<{
   onOpenKeys?: () => void;
@@ -141,7 +130,7 @@ const Composer: FC<{
   onFocusChange?: (focused: boolean) => void;
 }> = ({ onOpenKeys, datasets = [], scope = "", onScopeChange, onFocusChange }) => {
   return (
-    <ComposerPrimitive.Root className="mx-auto flex w-full max-w-3xl flex-col rounded-[1.55rem] border border-[#4269e1]/45 bg-[rgba(66,105,225,0.11)] p-1.5 shadow-[0_10px_34px_rgba(15,23,42,0.12),0_0_0_1px_rgba(66,105,225,0.12),0_0_24px_rgba(66,105,225,0.13),inset_0_1px_0_rgba(255,255,255,0.78)] backdrop-blur-2xl transition-[border-color,box-shadow,background-color] duration-200 focus-within:border-[#4269e1]/65 focus-within:shadow-[0_12px_38px_rgba(15,23,42,0.14),0_0_0_3px_rgba(66,105,225,0.14),0_0_28px_rgba(66,105,225,0.18)] dark:bg-[rgba(66,105,225,0.16)] dark:shadow-[0_10px_34px_rgba(0,0,0,0.30),0_0_24px_rgba(66,105,225,0.18),inset_0_1px_0_rgba(255,255,255,0.10)]">
+    <ComposerPrimitive.Root className="mx-auto flex w-full max-w-3xl flex-col rounded-2xl border border-border bg-card p-2 shadow-[0_4px_18px_rgba(15,23,42,0.06)] transition-[border-color,box-shadow] focus-within:border-[#557c89] focus-within:shadow-[0_0_0_3px_rgba(85,124,137,0.15)]">
       <AuiIf condition={(s) => s.composer.attachments.length > 0}>
         <div className="flex flex-row gap-2.5 overflow-x-auto px-1 pt-1 pb-2.5">
           <ComposerPrimitive.Attachments
@@ -157,7 +146,7 @@ const Composer: FC<{
             placeholder="Ask about California law"
             onFocus={() => onFocusChange?.(true)}
             onBlur={() => onFocusChange?.(false)}
-            className="composer-input max-h-32 min-h-10 flex-1 resize-none rounded-xl bg-transparent px-2.5 py-2 text-[17px] leading-[1.45] text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none"
+            className="composer-input max-h-40 min-h-10 flex-1 resize-none rounded-xl bg-transparent px-2.5 py-2 text-base leading-[1.45] text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none"
           />
         <VoiceButton />
         <GeminiSendButton />
@@ -238,7 +227,7 @@ const GeminiPlusMenu: FC<{
 };
 
 const sendBtnClass =
-  "flex size-9 shrink-0 items-center justify-center rounded-full bg-[#4269e1] text-white shadow-[0_3px_12px_rgba(66,105,225,0.28)] transition-[background-color,box-shadow,transform] hover:bg-[#3458c8] hover:shadow-[0_4px_16px_rgba(66,105,225,0.36)] active:scale-95";
+  "flex size-9 shrink-0 items-center justify-center rounded-full bg-[#173b4b] text-white transition-[background-color,box-shadow,transform] hover:bg-[#28576b] active:scale-95";
 
 const GeminiSendButton: FC = () => {
   return (
@@ -349,14 +338,14 @@ const ChatMessage: FC = () => {
       <AuiIf condition={(s) => s.message.role === "user"}>
         <div className="flex items-center justify-end gap-1">
           <ActionBarPrimitive.Root className="flex items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 group-focus-within/message:opacity-100 group-hover/message:opacity-100">
-            <ActionBarPrimitive.Copy className={actionBtnClass}>
+            <ActionBarPrimitive.Copy aria-label="Copy answer" className={actionBtnClass}>
               <CopyIcon width={16} height={16} />
             </ActionBarPrimitive.Copy>
             <ActionBarPrimitive.Edit className={actionBtnClass}>
               <PencilIcon width={16} height={16} />
             </ActionBarPrimitive.Edit>
           </ActionBarPrimitive.Root>
-          <div className="max-w-[82%] rounded-3xl border border-[#4269e1]/20 bg-[#4269e1]/10 px-5 py-3 wrap-break-word text-foreground shadow-[0_2px_12px_rgba(66,105,225,0.06)]">
+          <div className="max-w-[82%] rounded-3xl border border-border/65 bg-muted/65 px-5 py-3 wrap-break-word text-foreground">
             <MessagePrimitive.Parts components={{ Text: MarkdownText }} />
           </div>
         </div>
@@ -368,18 +357,7 @@ const ChatMessage: FC = () => {
                         <MessagePrimitive.Parts>
               {({ part }) => {
                 if (part.type === "text") return <MarkdownText text={part.text} />;
-                if (part.type === "reasoning") {
-                  // Show that analysis occurred without exposing provider
-                  // reasoning text in the user-facing transcript.
-                  return (
-                    <div className="research-step research-analysis-indicator" aria-label="Model analysis">
-                      <span className="research-step-summary cursor-default">
-                        <Sparkles className="size-3.5 shrink-0 text-brand/75" />
-                        <span>Analysis</span>
-                      </span>
-                    </div>
-                  );
-                }
+                if (part.type === "reasoning") return null;
                 if (part.type === "tool-call") {
                   const label = part.toolName || "Research step";
                   const Icon = /web|scrape/i.test(label)
@@ -414,13 +392,7 @@ const ChatMessage: FC = () => {
             </ErrorPrimitive.Root>
           </MessagePrimitive.Error>
           <ActionBarPrimitive.Root className="mt-1.5 -ml-2 flex items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 group-focus-within/message:opacity-100 group-hover/message:opacity-100">
-            <ActionBarPrimitive.FeedbackPositive className={actionBtnClass}>
-              <ThumbsUp width={16} height={16} />
-            </ActionBarPrimitive.FeedbackPositive>
-            <ActionBarPrimitive.FeedbackNegative className={actionBtnClass}>
-              <ThumbsDown width={16} height={16} />
-            </ActionBarPrimitive.FeedbackNegative>
-            <ActionBarPrimitive.Copy className={actionBtnClass}>
+            <ActionBarPrimitive.Copy aria-label="Copy answer" className={actionBtnClass}>
               <AuiIf condition={(s) => s.message.isCopied}>
                 <CheckIcon width={16} height={16} />
               </AuiIf>
@@ -428,12 +400,9 @@ const ChatMessage: FC = () => {
                 <CopyIcon width={16} height={16} />
               </AuiIf>
             </ActionBarPrimitive.Copy>
-            <ActionBarPrimitive.Reload className={actionBtnClass}>
+            <ActionBarPrimitive.Reload aria-label="Regenerate answer" className={actionBtnClass}>
               <RefreshCwIcon width={16} height={16} />
             </ActionBarPrimitive.Reload>
-            <button type="button" aria-label="More" className={actionBtnClass}>
-              <EllipsisVertical width={16} height={16} />
-            </button>
           </ActionBarPrimitive.Root>
         </div>
       </AuiIf>

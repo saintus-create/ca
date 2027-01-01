@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { parseHistory } from '@/lib/research-evidence'
 import { performResearchWithStreaming } from '@/lib/open-researcher-agent'
 import { searchCorpus, type CorpusHit } from '@/lib/corpus-search'
 import {
@@ -73,6 +74,8 @@ export async function POST(req: NextRequest) {
     const queryResult = requiredString(body.query, 'query', { max: LIMITS.query })
     if (!queryResult.ok) return NextResponse.json({ error: queryResult.error }, { status: 400 })
     const query = queryResult.value
+    const history = parseHistory(body.history)
+    if (!history) return NextResponse.json({ error: 'Invalid conversation history.' }, { status: 400 })
 
     const datasetResult = optionalString(body.dataset, 'dataset', {
       max: 6,
@@ -154,9 +157,9 @@ export async function POST(req: NextRequest) {
             // Add timestamp to events
             const eventWithTimestamp = { ...event, timestamp: Date.now() }
             send({ type: 'event', event: eventWithTimestamp })
-          }, scopeDataset, firecrawlApiKey, chatOptions, abort.signal)
+          }, scopeDataset, firecrawlApiKey, chatOptions, abort.signal, history)
 
-          // Send final response
+          // Send only the checked final response
           if (finalResponse) {
             send({ type: 'response', content: finalResponse })
           }

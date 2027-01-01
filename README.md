@@ -67,6 +67,14 @@ This build merges the `ca` research assistant with the search and legislative-da
 5. **Open your browser**
    Navigate to [http://localhost:3000](http://localhost:3000)
 
+## Answer verification
+
+Research first retrieves source records and resolves explicitly named sections. The answer pass uses server-assigned source references. A separate model review checks the draft against the cited excerpts before it is displayed. Invalid references, unsupported quotations, and failed reviews trigger one revision, followed by a clear inability message if support remains unconfirmed.
+
+The review is fallible. The bundled corpus may lag changes in law, and a model can miss an error or an omitted authority. Check the linked official sources and effective dates before relying on an answer. Follow-up questions include recent conversation context, which is not treated as evidence.
+
+Without a configured provider, the app shows labeled corpus search results. Pollinations is available only when explicitly selected with `LLM_PROVIDER=pollinations`.
+
 ## Environment Variables
 
 | Variable | Required | Description |
@@ -93,7 +101,7 @@ This build merges the `ca` research assistant with the search and legislative-da
 | `OPENROUTER_MODEL` | No | OpenRouter model id (default `openrouter/auto`) |
 | `MISTRAL_API_KEY` | No | Mistral key; routed to `mistral-small-latest` |
 | `MISTRAL_MODEL` | No | Mistral model id (default `mistral-small-latest`) |
-| `POLLINATIONS_MODEL` | No | Keyless last-resort engine on pollinations.ai (default `mistral`) |
+| `POLLINATIONS_MODEL` | No | Optional Pollinations model, used only when explicitly selected (default `openai`) |
 | `COURTLISTENER_API_KEY` | No | CourtListener key for full-text bill search; bill text still works keyless via LegInfo |
 | `CORPUS_EMBEDDINGS_URL` | No | Optional OpenAI-compatible embeddings endpoint for dense fusion |
 | `CORPUS_RERANK_URL` | No | Optional reranker endpoint; without it rerank is lexical |
@@ -186,7 +194,7 @@ anyone watching.
 - **Next.js 15** - React framework
 - **TypeScript** - Type safety
 - **Tailwind CSS** - Styling
-- **LLM providers** - Sarvam (default), Cloudflare Workers AI, watsonx Orchestrate, Anthropic, Venice, OpenRouter, Mistral, and a keyless pollinations.ai fallback
+- **LLM providers** - Sarvam, Cloudflare Workers AI, watsonx Orchestrate, Anthropic, Venice, OpenRouter, Mistral, and explicitly selected Pollinations
 - **Firecrawl** - Web scraping (optional; corpus tools work without it)
 - **LegiInfo API** - Live bill text and status (optional; catalog ships in the repo)
 - **Radix UI** - UI components
