@@ -106,9 +106,17 @@ const MEASURE_RE = /\b(?:ab|sb|aca|sca|acr|scr|ajr|sjr|ar|sr|hr|grp)\s*-?\s*\d{1
 export function measuresIn(q: string): string[] {
   const out: string[] = []
   for (const m of String(q || '').match(MEASURE_RE) || []) {
-    out.push(m.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim())
+    out.push(m.toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/^([a-z]+)(\d)/, '$1 $2').trim())
   }
   return out
+}
+
+/** Recognize an explicit regular legislative session, never infer from a lone year. */
+export function billSessionIn(query: string): string | undefined {
+  const match = query.match(/\b(20\d{2})\s*[-–—/]\s*(20\d{2})\b|\b(20\d{2})(20\d{2})\b/)
+  if (!match) return undefined
+  const start = match[1] || match[3], end = match[2] || match[4]
+  return Number(end) === Number(start) + 1 ? start + end : undefined
 }
 
 const RULE_RE = /\brules?\s*(\d+(?:\.\d+){0,2})\b/gi
@@ -148,7 +156,7 @@ export function formNumsIn(q: string): string[] {
   const out: string[] = []
   for (const m of String(q || '').toUpperCase().match(FORM_NUM_RE) || []) {
     const n = normalizeFormNumber(m.replace(/\bFORM\b|\bJUDICIAL COUNCIL FORM\b/g, ''))
-    if (/\d/.test(n)) out.push(n)
+    if (/\d/.test(n) && (!/^(?:AB|SB|ACA|SCA|ACR|SCR|AJR|SJR|AR|SR|HR|GRP)-\d/.test(n) || /\bFORM\b/.test(m))) out.push(n)
   }
   return [...new Set(out)]
 }

@@ -218,7 +218,7 @@ const tools: ToolDefinition[] = [
   },
   {
     name: "search_bills",
-    description: "Search the catalog of bills and measures of the 2025-2026 California legislative session (subject, number, author, current status). Use for questions about what the Legislature passed, pending bills, vetoed measures, or a bill's author. Only CHAPTERED bills are law; results state each bill's status and link to its official text on leginfo.legislature.ca.gov.",
+    description: "Search the catalog of bills and measures of the 2025-2026 California legislative session (subject, number, author, snapshot status). Use for questions about what the Legislature passed, bills from that session, vetoed measures, or a bill's author. Only CHAPTERED bills are law; results state each bill's status and link to its official text on leginfo.legislature.ca.gov.",
     input_schema: {
       type: "object",
       properties: {
@@ -237,7 +237,7 @@ const tools: ToolDefinition[] = [
   },
   {
     name: "search_forms",
-    description: "Search the complete catalog of statewide Judicial Council forms (1,670 forms): form numbers, titles, plain-language descriptions, mandatory-use flags, effective dates, topic categories, official PDF links, form-information pages, and translation availability. Use this whenever a question involves a court form, a form number (FL-100, DV-110, CR-101, UD-100, SC-100), mandatory versus optional forms, filing paperwork, or self-help forms. Query with the topic phrase a filer would use or the exact form number; when you know the series, pass it as prefix (FL, DV, FW, UD, SC, GC, JV, CR, APP, POS).",
+    description: "Search the bundled catalog of statewide Judicial Council forms: form numbers, titles, plain-language descriptions, mandatory-use flags, effective dates, topic categories, official PDF links, form-information pages, and translation availability. Use this whenever a question involves a court form, a form number (FL-100, DV-110, CR-101, UD-100, SC-100), mandatory versus optional forms, filing paperwork, or self-help forms. Query with the topic phrase a filer would use or the exact form number; when you know the series, pass it as prefix (FL, DV, FW, UD, SC, GC, JV, CR, APP, POS).",
     input_schema: {
       type: "object",
       properties: {
@@ -355,10 +355,10 @@ const tools: ToolDefinition[] = [
         },
         session_year: {
           type: "string",
-          description: "Session code, e.g. 20252026 (default)"
+          description: "Explicit session code, e.g. 20252026 or 20272028; bill numbers are reused."
         }
       },
-      required: ["keyword"]
+      required: ["keyword", "session_year"]
     }
   },
   {
@@ -378,10 +378,10 @@ const tools: ToolDefinition[] = [
         },
         session_year: {
           type: "string",
-          description: "Session code, e.g. 20252026 (default)"
+          description: "Explicit session code, e.g. 20252026 or 20272028; bill numbers are reused."
         }
       },
-      required: ["measure", "detail"]
+      required: ["measure", "detail", "session_year"]
     }
   },
   {

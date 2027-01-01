@@ -22,6 +22,7 @@ export const metadata: Metadata = {
 interface ManifestDataset {
   file: string
   rows: number
+  verified_at?: string
 }
 
 const GROUP_LABELS: Array<{ prefix: string; label: string }> = [
@@ -44,6 +45,7 @@ function groupRows(datasets: ManifestDataset[], prefix: string): number {
 
 const datasets = (manifestData as { datasets?: ManifestDataset[] }).datasets ?? []
 const totalRows = datasets.reduce((sum, d) => sum + (d.rows || 0), 0)
+const formSnapshot = datasets.find(d => d.file === 'forms/FORMS.jsonl.gz')?.verified_at
 const lawCodes = datasets.filter((d) => d.file.startsWith('law/')).length
 
 const PIPELINE_STAGES: Array<[string, string]> = [
@@ -59,7 +61,7 @@ const TOOLS: Array<[string, string]> = [
   ['Statute search', 'The multi-stage pipeline above, over the codes and every dataset, optionally scoped to one code.'],
   ['Section lookup', 'Exact section by code and number, distinct versions and legislative history; official live text when available, with explicit fallback.'],
   ['Bill search', 'The 2025-2026 session catalog by subject, number or author, with each measure’s status. Enacted bills still require effective and operative date checks. The catalog is a snapshot.'],
-  ['Form search', 'All 1,670 statewide Judicial Council forms: number, title, mandatory-or-optional, effective date, plain-language description, official PDF.'],
+  ['Form search', 'Bundled statewide Judicial Council forms: number, title, mandatory-or-optional designation, effective date, plain-language description, official PDF.'],
   ['Rule search', 'The Rules of Court in full, with a named rule number matched exactly.'],
   ['Case search', 'Family case annotations locally, plus published Supreme Court and Court of Appeal opinions live via CourtListener.'],
   ['Authority network', 'For any section: the official cross-references in and out of it, the case annotations linked to it, and the Digest topics that cite the connected case law. Built from the corpus, so it is instant and auditable.'],
@@ -97,8 +99,7 @@ export default function MethodPage() {
               Professional Conduct from the State Bar, Judicial Council forms from the courts&apos;
               self-help portal, the 2025-2026 legislative session bill catalog from LegInfo, family
               case annotations, the official Family Code cross-reference graph, an agency directory,
-              and West&apos;s California Digest. The forms catalog is refreshed automatically from
-              the Judicial Council&apos;s portal by a scheduled workflow.
+              and West&apos;s California Digest. The bundled forms catalog was retrieved from the Judicial Council&apos;s portal{formSnapshot ? ' on ' + formSnapshot : ' (verification date unavailable)'}. A scheduled source check prepares refresh artifacts for review; deployment is not automatic.
             </p>
             <ul className="mt-5 divide-y divide-neutral-200 dark:divide-neutral-800">
               {GROUP_LABELS.map(({ prefix, label }) => {

@@ -16,6 +16,8 @@ import { parseAuthorityRef } from './related.ts'
 import { hybridRetrieve, interpretQuery } from './retrieval.ts'
 import {
   CODE_NAMES,
+  billSessionIn,
+  normalizeFormNumber,
   formNumsIn,
   formSeries,
   isRepealedRecord,
@@ -222,9 +224,12 @@ export async function searchFormsContent(
   try {
     const recs = await loadDataset('forms/FORMS.jsonl.gz')
     if (!recs.length) return { content: 'Forms corpus unavailable.' }
+    const snapshot = (await loadManifest()).datasets.find(d => d.file === 'forms/FORMS.jsonl.gz')?.verified_at
     const forms = recs.map(formInputFrom)
     const series = opts.prefix ? opts.prefix.toUpperCase().replace(/[^A-Z0-9]/g, '') : ''
-    const hits = scoreFormRecords([query], forms, { limit, prefix: opts.prefix, mandatoryOnly: opts.mandatoryOnly })
+    const exactNums = formNumsIn(query)
+    const exactForms = exactNums.length ? forms.filter(f => exactNums.includes(normalizeFormNumber(f.number))) : forms
+    const hits = scoreFormRecords([query], exactForms, { limit, prefix: opts.prefix, mandatoryOnly: opts.mandatoryOnly })
     if (!hits.length) {
       return {
         content: series
@@ -236,7 +241,7 @@ export async function searchFormsContent(
       const parts = [`[${i + 1}] Judicial Council form ${h.number} — ${h.title}`]
       const meta: string[] = []
       if (h.category) meta.push(h.category)
-      meta.push(h.mandatory ? 'Mandatory use' : 'Optional use')
+      meta.push(h.mandatory ? 'Designated mandatory' : 'Not designated mandatory')
       if (h.effective) meta.push(`Effective: ${h.effective}`)
       parts.push(meta.join(' · '))
       if (h.description) parts.push(h.description.slice(0, 400))
@@ -246,7 +251,7 @@ export async function searchFormsContent(
       return parts.join('\n')
     })
     return {
-      content: `Judicial Council forms for "${query}" (catalog of ${forms.length} statewide forms):\n\n${lines.join('\n\n')}\n\nName the form number and title, say whether the form is mandatory or optional, and give its effective date when it matters.`,
+      content: `Bundled Judicial Council forms for "${query}" (catalog of ${forms.length} statewide forms; retrieved ${snapshot || 'date unknown'}):\n\n${lines.join('\n\n')}\n\nName the form number and title, say whether the form is designated mandatory; this is not a ruling on whether a form is required in a specific case, and give its effective date when it matters.`,
     }
   } catch (error) {
     return { content: `Error searching forms: ${error instanceof Error ? error.message : 'Unknown error'}` }
@@ -262,6 +267,8 @@ export async function searchBillsContent(query: string, limit = 6): Promise<{ co
 
     const terms = termsOf(query)
     const measures = measuresIn(query)
+    const session = billSessionIn(query)
+    if (session && session !== '20252026') return { content: 'The bundled legislation catalog contains only 2025–2026, not ' + session.slice(0,4) + '–' + session.slice(4) + '. Use the official LegInfo bill search or live bill detail for the requested session: https://leginfo.legislature.ca.gov/faces/billSearchClient.xhtml' }
 
     const normMeasure = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
     const out: Array<{ rec: CorpusRecord; score: number }> = []
@@ -270,6 +277,7 @@ export async function searchBillsContent(query: string, limit = 6): Promise<{ co
       const measure = normMeasure(rec.citation || '')
       const subject = String(rec.text || rec.title || '').toLowerCase()
       const author = String(extra.author || '').toLowerCase()
+      if (measures.length && !measures.includes(measure)) continue
       let score = 0
       for (const m of measures) {
         if (m === measure) score += 100
@@ -318,11 +326,13 @@ export async function billTextSearchContent(
   keyword: string,
   opts: { page?: number; sessionYear?: string; firecrawlApiKey?: string } = {},
 ): Promise<{ content: string }> {
+  const session = opts.sessionYear || billSessionIn(keyword)
+  if (!session || !/^20\d{2}20\d{2}$/.test(session) || Number(session.slice(4)) !== Number(session.slice(0,4)) + 1) return {content: 'Specify the legislative session for full-text bill search.'}
   const key = opts.firecrawlApiKey?.trim() || publicServerKey('FIRECRAWL_API_KEY')
   if (!key) {
     return {
       content:
-        'Bill-text search is not configured (no Firecrawl key). Use search_bills on the local 2025-2026 catalog instead.',
+        'Bill-text search is not configured (no Firecrawl key). Search LegInfo for the requested session: https://leginfo.legislature.ca.gov/faces/billSearchClient.xhtml',
     }
   }
   try {
@@ -336,7 +346,7 @@ export async function billTextSearchContent(
           options: {
             keyword,
             ...(opts.page ? { page: opts.page } : {}),
-            ...(opts.sessionYear ? { session_year: opts.sessionYear } : {}),
+            session_year: session,
           },
         },
       }),
@@ -384,15 +394,17 @@ export async function billDetailContent(
   detail: keyof typeof BILL_DETAILS,
   opts: { sessionYear?: string; firecrawlApiKey?: string } = {},
 ): Promise<{ content: string }> {
+  const session = opts.sessionYear || billSessionIn(measure)
+  if (!session || !/^20\d{2}20\d{2}$/.test(session) || Number(session.slice(4)) !== Number(session.slice(0,4)) + 1) {
+    return { content: 'Specify the legislative session (for example 20252026 or 20272028). Bill numbers are reused each session.' }
+  }
+  const clean = measuresIn(measure)[0]?.toUpperCase().replace(/\s+/g, '')
+  if (!clean) return {content: 'Specify a valid regular-session measure, such as AB 5.'}
+  const billId = `${session}0${clean}`
   const key = opts.firecrawlApiKey?.trim() || publicServerKey('FIRECRAWL_API_KEY')
   if (!key) {
-    return {
-      content: 'Live bill detail is not configured (no Firecrawl key). Rely on search_bills for catalog status.',
-    }
+    return { content: 'Live bill detail is not configured (no Firecrawl key). Official bill for session ' + session + ': https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=' + billId }
   }
-  const session = opts.sessionYear || '20252026'
-  const clean = measure.toUpperCase().replace(/\s+/g, '').replace(/([A-Z]+)-?(\d+)/, '$1$2')
-  const billId = `${session}0${clean}`
   const spec = BILL_DETAILS[detail] ?? BILL_DETAILS.status
   try {
     const resp = await fetch(firecrawlScrapeUrl(), {
@@ -844,6 +856,7 @@ export async function resolveCitationContent(query: string): Promise<{ content: 
     }
 
     // Legislation (measure number).
+    if (billSessionIn(text) && measuresIn(text).length) return await searchBillsContent(text, 3)
     const bill = BILL_EXACT.exec(text)
     if (bill) {
       return await searchBillsContent(`${bill[1].toUpperCase()} ${bill[2]}`, 3)
@@ -868,12 +881,12 @@ export async function resolveCitationContent(query: string): Promise<{ content: 
       if (hit) {
         const extra = (hit as { extra?: Record<string, unknown> }).extra || {}
         const flags = [
-          extra.mandatory ? 'Mandatory use' : 'Optional use',
+          extra.mandatory === true ? 'Designated mandatory' : 'Not designated mandatory',
           extra.category ? String(extra.category) : '',
           extra.effective ? `Effective: ${extra.effective}` : '',
         ].filter(Boolean)
         return {
-          content: `Judicial Council form ${hit.citation}${flags.length ? ` — ${flags.join(' · ')}` : ''}\n\n${String(hit.text || '').slice(0, 2000)}${hit.url ? `\n\nPDF: ${hit.url}` : ''}${extra.info_url ? `\nInfo: ${extra.info_url}` : ''}`,
+          content: `Judicial Council form ${hit.citation} — ${hit.title}${flags.length ? ` — ${flags.join(' · ')}` : ''}\n\n${String(hit.text || '').slice(0, 2000)}${hit.url ? `\n\nPDF: ${hit.url}` : ''}${extra.info_url ? `\nInfo: ${extra.info_url}` : ''}`,
         }
       }
       return await searchFormsContent(text, { limit: 3 })

@@ -14,7 +14,7 @@
  *
  * The sandboxed dev environment may not reach courts.ca.gov, so the refresh
  * normally runs in .github/workflows/update-forms.yml on a GitHub runner,
- * which commits the refreshed corpus back to the branch. Locally:
+ * which produces a reviewable refresh artifact. Locally:
  *
  *   node scripts/update-forms.mjs                  # fetch live
  *   node scripts/update-forms.mjs --input saved.json
@@ -42,11 +42,12 @@ const MONTHS = [
 ]
 
 function parseArgs(argv) {
-  const args = { input: null, out: null, noManifest: false }
+  const args = { input: null, out: null, noManifest: false, verifiedAt: null }
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--input') args.input = argv[++i]
     else if (argv[i] === '--out') args.out = argv[++i]
     else if (argv[i] === '--no-manifest') args.noManifest = true
+    else if (argv[i] === '--verified-at') args.verifiedAt = argv[++i]
   }
   return args
 }
@@ -215,6 +216,21 @@ function main() {
     }
 
     const forms = build(records)
+    const oldManifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'))
+    const previousCount = oldManifest.datasets.find(d => d.file === ASSET)?.rows ?? 0
+    if (forms.length < Math.max(1500, Math.floor(previousCount * 0.95))) {
+      throw new Error('Forms count dropped unexpectedly; refusing to replace the catalog.')
+    }
+    for (const id of ['FL-116', 'DV-117', 'DV-205', 'FL-100', 'DV-110']) {
+      const record = forms.find(f => f.number === id)
+      if (!record?.effective || !record.pdf_url || !record.info_url) {
+        throw new Error('Required source sentinel missing: ' + id)
+      }
+    }
+    const verifiedAt = args.input ? args.verifiedAt : new Date().toISOString().slice(0, 10)
+    if (!verifiedAt || !/^\d{4}-\d{2}-\d{2}$/.test(verifiedAt) || Number.isNaN(Date.parse(verifiedAt))) {
+      throw new Error('An input snapshot requires --verified-at YYYY-MM-DD (actual retrieval date).')
+    }
     const lines = forms.map((f, i) => JSON.stringify(toUnifiedRecord(f, i)))
     const payload = Buffer.from(lines.join('\n') + '\n', 'utf8')
     const gz = gzipSync(payload, { mtime: 0 })
@@ -228,7 +244,7 @@ function main() {
       manifest.assets = manifest.assets || {}
       manifest.assets[ASSET] = [outPath === ASSET_FILE ? 'forms/FORMS.jsonl.gz.b64' : outPath.slice(CORPUS.length + 1)]
       manifest.datasets = (manifest.datasets || []).filter((d) => d.file !== ASSET)
-      manifest.datasets.push({ file: ASSET, rows: forms.length, sha256: sha })
+      manifest.datasets.push({ file: ASSET, rows: forms.length, sha256: sha, source_url: SOURCE_URL, verified_at: verifiedAt })
       manifest.datasets.sort((a, b) => String(a.file).localeCompare(String(b.file)))
       writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n')
     }

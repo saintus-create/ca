@@ -1,0 +1,27 @@
+name: Judicial Council forms source check
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "27 10 * * 1"
+permissions:
+  contents: read
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch and validate official catalogue
+        run: node scripts/update-forms.mjs
+      - name: Prepare reviewable patch
+        run: |
+          mkdir -p reports/forms
+          git diff -- public/corpus/forms public/corpus/manifest.json > reports/forms/refresh.patch
+          git diff --stat -- public/corpus/forms public/corpus/manifest.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forms-refresh-${{ github.run_id }}
+          path: reports/forms/refresh.patch

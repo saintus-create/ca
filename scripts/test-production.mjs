@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { loadDataset, loadManifest, searchCorpus } from '../lib/corpus-search.ts'
-import { lookupSectionContent } from '../lib/dataset-search.ts'
+import { lookupSectionContent, searchFormsContent, searchBillsContent, billDetailContent } from '../lib/dataset-search.ts'
 import { namedSections, checkAnswer, EvidenceRegistry } from '../lib/research-evidence.ts'
 import { statuteVersion } from '../lib/statute-version.ts'
 import { parseOfficialStatutes } from '../lib/official-statutes.ts'
@@ -43,6 +43,21 @@ assert.equal((await searchCorpus('CACI 400','CACI',1))[0].citation,'CACI No. 400
 assert.equal((await searchCorpus('employment at will termination notice',undefined,1))[0].citation,'LAB § 2922')
 assert.equal((await searchCorpus('security deposit',undefined,1))[0].citation,'CIV § 1950.5')
 
+for (const id of ['FL-116', 'DV-117', 'DV-205']) {
+  const hits = await searchCorpus(id, undefined, 5)
+  assert.equal(hits.length, 1)
+  assert.equal(hits[0].citation, id)
+  assert.match(hits[0].versionStatus, /Effective: January 1, 2027/)
+  assert.match((await searchFormsContent(id)).content, /January 1, 2027/)
+}
+assert.match((await searchCorpus('FL-116'))[0].versionStatus, /Not designated mandatory/)
+assert.match((await searchCorpus('DV-117'))[0].title, /Order on Request to Serve Papers in a Different Way/)
+assert.deepEqual(await searchCorpus('DV-9999'), [])
+assert.match((await searchFormsContent('DV-9999')).content, /No Judicial Council forms matched/)
+assert.deepEqual(await searchCorpus('2027–2028 AB 5'), [])
+assert.match((await searchBillsContent('2027–2028 AB 5')).content, /not 2027–2028/)
+assert.match((await billDetailContent('AB 5','status')).content,/Specify the legislative session/)
+assert.match((await billDetailContent('AB 5','status',{sessionYear:'20272028'})).content,/202720280AB5/)
 const versions = (await loadDataset('law/FAM.jsonl.gz')).filter(r => r.citation === 'FAM § 2040')
 assert.equal(versions.length, 2)
 assert.deepEqual(versions.map(r => statuteVersion(r,'2026-12-31').state), ['operative-in-snapshot','not-yet-operative'])

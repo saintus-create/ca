@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { billSessionIn, measuresIn } from '@/lib/query-language'
 import { namedSections, parseHistory } from '@/lib/research-evidence'
 import { performResearchWithStreaming } from '@/lib/open-researcher-agent'
 import { searchCorpus, type CorpusHit } from '@/lib/corpus-search'
@@ -25,7 +26,7 @@ function renderHit(hit: CorpusHit, index: number): string {
       ? `${hit.citation} — ${hit.title}`
       : hit.citation
   const snippet = hit.snippet.replace(/\s+/g, ' ').trim()
-  const source = hit.url ? `\n\n[Open the section](${hit.url})` : ''
+  const source = hit.url ? `\n\n[Open official source](${hit.url})` : ''
   return `### ${index + 1}. ${heading}\n\n> ${snippet}${hit.history ? '\n\n' + hit.history : ''}${hit.versionStatus ? '\n\n' + hit.versionStatus : ''}${source}`
 }
 
@@ -49,12 +50,18 @@ function corpusOnlyResponse(query: string, dataset: string | undefined, reason: 
           Promise.all(refs.map(ref => fetchOfficialStatutes(ref.code, ref.section))).then(results => results.flat()),
         ])
         const liveText = official.map(rec => `### ${rec.code} § ${rec.section} · Official text\n\nRetrieved ${rec.retrievedAt.slice(0, 10)}. [Open official section](${rec.url})\n\n${rec.text}\n\n${rec.history}`).join('\n\n')
-        const body = hits.length
+        const session = billSessionIn(query)
+        const measures = measuresIn(query)
+        const billLinks = session && session !== '20252026' && measures.length && (!dataset || dataset === 'BILLS')
+          ? 'The bundled bill catalog does not cover this session. Official LegInfo records (not retrieved or verified):\n\n' +
+            measures.map(measure => `- [${measure.toUpperCase()} (${session.slice(0,4)}–${session.slice(4)})](https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=${session}0${measure.toUpperCase().replace(/\s+/g,'')})`).join('\n')
+          : ''
+        const body = billLinks || (hits.length
           ? hits.map(renderHit).join('\n\n')
-          : '_No matching sections. Try a section number, e.g. “PEN 459”, or a different phrase._'
+          : '_No matching sections. Try a section number, e.g. “PEN 459”, or a different phrase._')
         const intro = hits.length
-          ? `**${hits.length} ${hits.length === 1 ? 'section' : 'sections'}** in the California corpus for “${query}”.`
-          : `No sections in the California corpus matched “${query}”.`
+          ? `**${hits.length} ${hits.length === 1 ? 'record' : 'records'}** in the California corpus for “${query}”.`
+          : `No records in the California corpus matched “${query}”.`
         const notice = `> **Corpus-only result.** ${reason}\n\n`
 
         send({ type: 'event', event: { type: 'tool_call', tool: 'search_california_law', parameters: { query, dataset }, timestamp: Date.now() } })
@@ -174,7 +181,7 @@ export async function POST(req: NextRequest) {
                 `> **Corpus-only result.** The language model is unavailable on this ` +
                 `deployment, so this is a direct search of the California ` +
                 `corpus rather than a reasoned answer.\n\n`
-              const intro = `**${hits.length} ${hits.length === 1 ? 'section' : 'sections'}** in the California corpus for “${query}”.\n\n`
+              const intro = `**${hits.length} ${hits.length === 1 ? 'record' : 'records'}** in the California corpus for “${query}”.\n\n`
               send({ type: 'event', event: { type: 'tool_call', tool: 'search_california_law', parameters: { query, dataset: scopeDataset }, timestamp: Date.now() } })
               send({ type: 'event', event: { type: 'tool_result', tool: 'search_california_law', result: hits.map((h) => `[${h.citation}] ${h.snippet}`).join('\n\n'), timestamp: Date.now() } })
               send({ type: 'response', content: notice + intro + hits.map(renderHit).join('\n\n') })

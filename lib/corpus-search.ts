@@ -25,7 +25,7 @@ import {
   type QueryIntent,
   type Signals,
 } from './retrieval.ts'
-import { formNumsIn, isRepealedRecord, parseExtra } from './query-language.ts'
+import { formNumsIn, normalizeFormNumber, isRepealedRecord, parseExtra, billSessionIn } from './query-language.ts'
 import { versionNote, versionRank } from './statute-version.ts'
 import { namedSections, statutoryCitation, statuteUrl } from './research-evidence.ts'
 
@@ -86,7 +86,7 @@ export function displayTitle(title: string): string {
 }
 
 interface Manifest {
-  datasets: Array<{ file: string; rows: number; sha256: string }>
+  datasets: Array<{ file: string; rows: number; sha256: string; verified_at?: string }>
   assets: Record<string, string[]>
 }
 
@@ -367,6 +367,11 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
   }
   await collect(keys)
 
+  const forms = formNumsIn(query)
+  const explicitSession = billSessionIn(query)
+  const isFormLookup = forms.length > 0 && !plan.measures.length && !plan.ruleNums.length && !namedSections(query).length && (!datasetCode || datasetCode.toUpperCase() === 'FORMS')
+  const isBillLookup = plan.measures.length > 0 && !forms.length && !plan.ruleNums.length && !namedSections(query).length && (!datasetCode || datasetCode.toUpperCase() === 'BILLS')
+  if (isBillLookup && explicitSession && explicitSession !== '20252026') return []
   const retrieval = hybridRetrieve(pool, plan, {
     limit: Math.max(limit * 4, 16),
     expand: true,
@@ -430,6 +435,17 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
     scored = [...direct, ...scored.filter((d) => !exactKeys.has(`${d.abbr}:${String(d.r.citation)}`))]
   }
 
+  // Exact Judicial Council IDs never fall back to unrelated forms.
+  if (isFormLookup) {
+    const exact = pool.filter(({abbr, r}) => abbr === 'FORMS' && forms.includes(normalizeFormNumber(String(r.citation))))
+    scored = exact.map(d => ({...d, score: 1000, signals: {bm25:0, expansion:0, phrase:0, definition:0, metadata:0, rerank:0}, matchedExpansion: []}))
+  }
+
+  if (isBillLookup) {
+    const exact = pool.filter(({abbr,r}) => abbr === 'BILLS' && plan.measures.includes(String(r.citation).toLowerCase()))
+    scored = exact.map(d => ({...d, score: 1000, signals: {bm25:0, expansion:0, phrase:0, definition:0, metadata:0, rerank:0}, matchedExpansion: []}))
+  }
+
   // Broad research benefits from more than one source family. Preserve exact
   // matches first, then cap each dataset before filling remaining slots.
   if (!datasetCode && !named.length && scored.length > limit) {
@@ -446,16 +462,21 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
     scored = [...primary, ...overflow]
   }
 
+  const formSnapshot = (await loadManifest()).datasets.find(d => d.file === 'forms/FORMS.jsonl.gz')?.verified_at
   const hits: CorpusHit[] = scored.slice(0, limit).map((d) => {
     const text = String(d.r.text || '')
     const citation = String(d.r.citation || '')
     const statute = citation.match(/^([A-Z]{2,6}) § (\d+(?:\.\d+)*[a-z]?)$/i)
     const isStatute = d.r.recordKind === 'section'
+    const extra = parseExtra(d.r.extra)
+
     return {
       dataset: d.abbr,
       citation,
       recordId: d.r.id ? String(d.r.id) : undefined,
-      versionStatus: isStatute ? versionNote(d.r) : undefined,
+      versionStatus: isStatute ? versionNote(d.r) : d.abbr === 'FORMS'
+        ? [extra.effective ? 'Effective: ' + String(extra.effective) : 'Effective date unavailable', extra.mandatory === true ? 'Designated mandatory' : 'Not designated mandatory', formSnapshot ? 'Official catalog retrieved ' + formSnapshot : 'Bundled catalog; verification date unknown'].join(' · ')
+        : d.abbr === 'BILLS' ? '2025–2026 legislative session snapshot; not current-session status.' : undefined,
       title: String(d.r.title || ''),
       url: d.r.url ? String(d.r.url) : statute ? statuteUrl(statute[1], statute[2]) : undefined,
       snippet: snippetAround(text, plan.terms),
