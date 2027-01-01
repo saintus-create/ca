@@ -62,14 +62,14 @@ export const Gemini: FC<{
           <div className="min-h-0 grow overflow-y-auto px-4 py-7 sm:px-8 sm:py-12">
             <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center">
               <div className="mb-6">
-                <Badge variant="outline" className="mb-4 border-border text-brand"><Scale aria-hidden="true" /> Independent California legal research</Badge>
+                <Badge variant="outline" className="mb-4 border-border text-brand-ink"><Scale aria-hidden="true" /> Independent California legal research</Badge>
                 <h2 className="max-w-2xl font-serif text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Start with the law.</h2>
                 <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
                   Find the governing authority, read its text, compare related provisions and trace every answer back to its sources.
                 </p>
               </div>
               <Composer onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} />
-              <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" /> Research results are cited; bundled texts are not a guarantee of current law. This is not legal advice.</p>
+              <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-ink" aria-hidden="true" /> Research results are cited; bundled texts are not a guarantee of current law. This is not legal advice.</p>
               <Suggestions />
               <div className="mt-6 flex flex-wrap gap-2 border-t border-border pt-4">
                 <Button variant="ghost" size="sm" asChild><a href="/corpus"><BookOpen aria-hidden="true" /> Source library <ArrowUpRight aria-hidden="true" /></a></Button>
@@ -85,7 +85,7 @@ export const Gemini: FC<{
             <ThreadPrimitive.Viewport className="relative flex min-h-0 grow flex-col overflow-y-auto overscroll-contain scroll-smooth px-0 pt-8 pb-4">
               <ThreadPrimitive.Messages components={{ Message: ChatMessage }} />
             </ThreadPrimitive.Viewport>
-            <ThreadPrimitive.ScrollToBottom className="absolute bottom-4 left-1/2 z-30 grid size-10 -translate-x-1/2 place-items-center rounded-full border border-border/70 bg-background/90 text-brand shadow-lg backdrop-blur-xl transition hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" aria-label="Scroll to latest message">
+            <ThreadPrimitive.ScrollToBottom className="absolute bottom-4 left-1/2 z-30 grid size-10 -translate-x-1/2 place-items-center rounded-full border border-border/70 bg-background/90 text-brand-ink shadow-lg backdrop-blur-xl transition hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink" aria-label="Scroll to latest message">
               <ChevronDown className="size-5" />
             </ThreadPrimitive.ScrollToBottom>
           </div>
@@ -119,7 +119,7 @@ const Suggestions: FC = () => {
           <Button key={title} type="button" variant="outline"
             onClick={() => { aui.composer().setText(label); aui.composer().send(); }}
             className="h-auto min-h-24 justify-start gap-3 whitespace-normal rounded-xl p-4 text-left hover:border-ring">
-            <Icon className="size-5 shrink-0 self-start text-brand" aria-hidden="true" />
+            <Icon className="size-5 shrink-0 self-start text-brand-ink" aria-hidden="true" />
             <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{title}</span><span className="mt-1 block text-xs font-normal leading-relaxed text-muted-foreground">{label}</span></span>
             <ArrowUpRight className="size-4 shrink-0 self-start text-muted-foreground" aria-hidden="true" />
           </Button>

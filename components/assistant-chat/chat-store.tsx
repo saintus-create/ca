@@ -194,9 +194,9 @@ function ThreadList({
           onNew()
           closeDrawer()
         }}
-        className="mt-auto flex min-h-[4.75rem] w-full items-center gap-3 border-t border-border/50 px-2 pt-6 text-left text-base font-semibold tracking-[-0.015em] text-brand transition-opacity hover:opacity-75 active:opacity-60  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
+        className="mt-auto flex min-h-[4.75rem] w-full items-center gap-3 border-t border-border/50 px-2 pt-6 text-left text-base font-semibold tracking-[-0.015em] text-brand-ink transition-opacity hover:opacity-75 active:opacity-60  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
       >
-        <Plus aria-hidden="true" className="size-6 shrink-0 text-brand " />
+        <Plus aria-hidden="true" className="size-6 shrink-0 text-brand-ink " />
         <span>New chat</span>
       </button>
     </div>

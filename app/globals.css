@@ -106,6 +106,7 @@
   --ease-in-out: cubic-bezier(0.32, 0.72, 0, 1);
 
   --color-brand: #22364a;
+  --color-brand-ink: #22364a;
   --color-brand-foreground: oklch(0.985 0 0);
   --color-citation: #8a6d1a;
   --color-citation-foreground: #8a6d1a;
@@ -149,6 +150,7 @@
     --color-chart-4: hsl(280 65% 60%);
     --color-chart-5: hsl(340 75% 55%);
     --color-brand: #33506b;
+    --color-brand-ink: #81a7c8;
     --color-brand-foreground: oklch(0.985 0 0);
     --color-citation: #d3ab55;
     --color-citation-foreground: #d3ab55;

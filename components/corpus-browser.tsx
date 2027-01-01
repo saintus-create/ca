@@ -53,7 +53,7 @@ function ResultCard({ hit }: { hit: CorpusHit }) {
         </div>
         {hit.text && (
           <details className="mt-4">
-            <summary className="cursor-pointer text-sm font-medium text-brand">Read {hit.fullLength > hit.text.length ? 'retrieved excerpt' : 'record text'}</summary>
+            <summary className="cursor-pointer text-sm font-medium text-brand-ink">Read {hit.fullLength > hit.text.length ? 'retrieved excerpt' : 'record text'}</summary>
             <div className="mt-3 whitespace-pre-wrap break-words rounded-md border border-border p-4 font-serif text-sm leading-relaxed">
               {hit.text}{hit.fullLength > hit.text.length && <p className="mt-3 font-sans text-xs text-muted-foreground">Excerpt only. Open the linked source or export the complete dataset.</p>}
             </div>
@@ -125,7 +125,7 @@ export function CorpusBrowser() {
         <aside aria-label="Source filters" className="space-y-4 lg:sticky lg:top-6">
           <Card className="gap-0 py-0 shadow-none">
             <CardContent className="space-y-4 p-4">
-              <div className="flex items-center gap-2 text-sm font-semibold"><BookOpen className="size-4 text-brand" aria-hidden="true" /> Search scope</div>
+              <div className="flex items-center gap-2 text-sm font-semibold"><BookOpen className="size-4 text-brand-ink" aria-hidden="true" /> Search scope</div>
               <label htmlFor="corpus-scope" className="block text-xs text-muted-foreground">Collection</label>
               <select id="corpus-scope" value={selected} onChange={e => setSelected(e.target.value)} className="w-full rounded-md border border-input bg-background p-2 text-sm focus-visible:ring-2 focus-visible:ring-ring">
                 <option value="">All California sources</option>
@@ -160,7 +160,7 @@ export function CorpusBrowser() {
             {loading ? 'Searching the collection…' : submitted && hits ? `${hits.length} results for “${submitted.query}” · ${submitted.scope}` : 'Search by a specific citation for the most precise results.'}
           </div>
           {error && <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">{error}</div>}
-          {!loading && !error && hits === null && <Card className="border-dashed py-10 shadow-none"><CardContent className="flex flex-col items-center gap-3 text-center"><BookOpen className="size-9 text-brand" aria-hidden="true" /><h2 className="font-serif text-xl font-semibold">Find the authority behind your research</h2><p className="max-w-md text-sm text-muted-foreground">Try <button type="button" className="font-medium text-citation underline" onClick={() => setQuery('Family Code 6320')}>Family Code 6320</button>, <button type="button" className="font-medium text-citation underline" onClick={() => setQuery('CACI 400')}>CACI 400</button>, or a court rule number.</p></CardContent></Card>}
+          {!loading && !error && hits === null && <Card className="border-dashed py-10 shadow-none"><CardContent className="flex flex-col items-center gap-3 text-center"><BookOpen className="size-9 text-brand-ink" aria-hidden="true" /><h2 className="font-serif text-xl font-semibold">Find the authority behind your research</h2><p className="max-w-md text-sm text-muted-foreground">Try <button type="button" className="font-medium text-citation underline" onClick={() => setQuery('Family Code 6320')}>Family Code 6320</button>, <button type="button" className="font-medium text-citation underline" onClick={() => setQuery('CACI 400')}>CACI 400</button>, or a court rule number.</p></CardContent></Card>}
           {hits?.length === 0 && <Card className="py-8 shadow-none"><CardContent><h2 className="font-medium">No matching records</h2><p className="mt-2 text-sm text-muted-foreground">Check the citation, broaden the scope, or use different search terms.</p></CardContent></Card>}
           {hits && hits.length > 0 && <ul className="space-y-3">{hits.map((hit, i) => <li key={hit.recordId || hit.dataset + '-' + hit.citation + '-' + i}><ResultCard hit={hit} /></li>)}</ul>}
         </section>
