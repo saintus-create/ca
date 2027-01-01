@@ -14,7 +14,7 @@ This build merges the `ca` research assistant with the search and legislative-da
 - **Local Corpus Search**: 203,900+ records across 40 datasets of California law data shipped with the repo; searches without any API key
 - **Dataset Tools**: Bills, forms, rules, case annotations, and full-text section lookup the model calls on its own
 - **Real-time Web Scraping**: Powered by Firecrawl for accurate, up-to-date information
-- **Thinking Display**: See the AI's reasoning process in real-time
+- **Research trace**: Inspect retrieved sources and research steps
 - **Smart Citations**: Automatic source tracking and citation generation
 - **Split View Interface**: Side-by-side view of chat and search results
 - **Voice Playback**: Listen to completed answers with Cartesia Sonic text-to-speech
@@ -22,7 +22,7 @@ This build merges the `ca` research assistant with the search and legislative-da
 ## Prerequisites
 
 - Node.js 22+ and npm (the test scripts use `--experimental-strip-types`, and `@mendable/firecrawl-js` requires Node 22)
-- A model-provider API key is optional. Without one, the app uses its free keyless fallback and the local California-law corpus.
+- A model-provider API key is optional. Without one, the app returns labeled local corpus records and attempts live official lookups for named statutes.
   - `SARVAM_API_KEY` - For AI functionality (default model: `sarvam-105b`)
   - `VENICE_API_KEY` - Optional uncensored alternative provider
   - `ANTHROPIC_API_KEY` - Optional fallback provider (Claude)
@@ -44,9 +44,7 @@ This build merges the `ca` research assistant with the search and legislative-da
 
    You can also skip the environment entirely: open the app, choose **API keys** in the
    menu (or the **Add key** banner), and paste your key. It is kept in your browser and
-   sent with each request, so a deployment with no keys configured still works. For a
-   shared or public deployment, set the key in the environment instead — a key in a
-   browser is readable by anything else running in that browser.
+   sent with each request, so a deployment with no keys configured still works. On production, server-owned keys are disabled by default. Enable shared keys explicitly only behind access controls or provider budget/rate limits; browser keys are readable by scripts in that browser profile.
 
 3. **Set up environment variables**
    ```bash
@@ -66,6 +64,17 @@ This build merges the `ca` research assistant with the search and legislative-da
 
 5. **Open your browser**
    Navigate to [http://localhost:3000](http://localhost:3000)
+
+## Production deployment
+
+- Use Node 22+, `npm ci`, `npm run build`, and `npm start`.
+- Public production uses visitor-supplied credentials by default; set
+  `CA_ENABLE_SHARED_KEYS=true` only with access controls or enforced provider
+  budgets/rate limits. Do not enter confidential case details into public systems.
+- `CA_LIVE_STATUTES=false` disables public LegInfo section retrieval; the app
+  falls back to labeled bundled records. Neither source is a guarantee of case applicability.
+- Validate all 40 corpus collections, legal regressions, smoke tests, and retrieval
+  evaluation using the release gate documented in ENGINEERING.md.
 
 ## Answer verification
 
@@ -121,8 +130,7 @@ Without a configured provider, the app shows labeled corpus search results. Poll
 - **Mistral API Key** (optional): Visit [Mistral La Plateforme](https://console.mistral.ai/)
 - **CourtListener API Key** (optional, free): Visit [CourtListener](https://www.courtlistener.com/) for full-text bill search
 
-With no keys at all the app still answers from the shipped corpus: the
-keyless provider tiers and the corpus tools work without any API key.
+With no keys, the app returns labeled corpus search results, not generated legal conclusions. Named statutes may also be retrieved directly from the official LegInfo site.
 
 ## Usage
 

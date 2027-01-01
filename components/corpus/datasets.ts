@@ -48,6 +48,10 @@ const NAMES: Record<string, string> = {
   FAM_CASES: 'Family Case Annotations',
   DIRECTORY: 'Agency Directory',
   'wp-digest': "West's California Digest",
+  RPC: 'Rules of Professional Conduct',
+  CROSSREF: 'Statutory cross-references',
+  CACI: 'Civil Jury Instructions',
+  CJP: 'Judicial discipline records',
   WPDIGEST: "West's California Digest",
 }
 
@@ -59,6 +63,8 @@ const GROUPS: Record<string, string> = {
   cases: 'Cases',
   library: 'Library',
   directory: 'Directory',
+  instructions: 'Jury instructions',
+  discipline: 'Judicial discipline',
 }
 
 export async function fetchDatasets(): Promise<DatasetInfo[]> {
@@ -80,7 +86,7 @@ export async function fetchDatasets(): Promise<DatasetInfo[]> {
 }
 
 export function groupDatasets(datasets: DatasetInfo[]): Array<{ group: string; items: DatasetInfo[] }> {
-  const order = ['Codes', 'Court rules', 'Forms', 'Legislation', 'Cases', 'Library', 'Directory']
+  const order = ['Codes', 'Court rules', 'Forms', 'Legislation', 'Cases', 'Jury instructions', 'Judicial discipline', 'Library', 'Directory']
   const byGroup = new Map<string, DatasetInfo[]>()
   for (const d of datasets) {
     const list = byGroup.get(d.group) || []

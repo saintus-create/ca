@@ -14,7 +14,11 @@ concurrency:
 
 jobs:
   answer-quality:
+    if: ${{ vars.CA_LIVE_EVAL_ENABLED == 'true' }}
     runs-on: ubuntu-latest
+    env:
+      LLM_PROVIDER: vercel
+      AI_GATEWAY_API_KEY: ${{ secrets.CA_EVAL_GATEWAY_KEY }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4

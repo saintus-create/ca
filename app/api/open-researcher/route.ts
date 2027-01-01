@@ -1,19 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { parseHistory } from '@/lib/research-evidence'
+import { namedSections, parseHistory } from '@/lib/research-evidence'
 import { performResearchWithStreaming } from '@/lib/open-researcher-agent'
 import { searchCorpus, type CorpusHit } from '@/lib/corpus-search'
 import {
   isProviderConfigured,
   providerDefaults,
-  providerForKey,
-  resolveProvider,
-  type LlmProvider,
 } from '@/lib/llm'
-import { LIMITS, optionalString, readJsonObject, requiredString } from '@/lib/validate'
+import { fetchOfficialStatutes } from '@/lib/official-statutes'
+import { serverKeysAllowed } from '@/lib/public-api'
+import { requestCredentials } from '@/lib/request-credentials'
+import { DATASET_PATTERN, LIMITS, optionalString, readJsonObject, requiredString } from '@/lib/validate'
 
 const SSE_HEADERS = {
   'Content-Type': 'text/event-stream',
-  'Cache-Control': 'no-cache',
+  'Cache-Control': 'no-store, no-transform',
+  'X-Accel-Buffering': 'no',
   'Connection': 'keep-alive',
 }
 
@@ -25,7 +26,7 @@ function renderHit(hit: CorpusHit, index: number): string {
       : hit.citation
   const snippet = hit.snippet.replace(/\s+/g, ' ').trim()
   const source = hit.url ? `\n\n[Open the section](${hit.url})` : ''
-  return `### ${index + 1}. ${heading}\n\n> ${snippet}${source}`
+  return `### ${index + 1}. ${heading}\n\n> ${snippet}${hit.history ? '\n\n' + hit.history : ''}${hit.versionStatus ? '\n\n' + hit.versionStatus : ''}${source}`
 }
 
 /**
@@ -42,7 +43,12 @@ function corpusOnlyResponse(query: string, dataset: string | undefined, reason: 
       const send = (payload: unknown) =>
         controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`))
       try {
-        const hits = await searchCorpus(query, dataset, 6)
+        const refs = namedSections(query).filter(ref => !dataset || dataset === ref.code).slice(0, 6)
+        const [hits, official] = await Promise.all([
+          searchCorpus(query, dataset, 6),
+          Promise.all(refs.map(ref => fetchOfficialStatutes(ref.code, ref.section))).then(results => results.flat()),
+        ])
+        const liveText = official.map(rec => `### ${rec.code} § ${rec.section} · Official text\n\nRetrieved ${rec.retrievedAt.slice(0, 10)}. [Open official section](${rec.url})\n\n${rec.text}\n\n${rec.history}`).join('\n\n')
         const body = hits.length
           ? hits.map(renderHit).join('\n\n')
           : '_No matching sections. Try a section number, e.g. “PEN 459”, or a different phrase._'
@@ -53,10 +59,11 @@ function corpusOnlyResponse(query: string, dataset: string | undefined, reason: 
 
         send({ type: 'event', event: { type: 'tool_call', tool: 'search_california_law', parameters: { query, dataset }, timestamp: Date.now() } })
         send({ type: 'event', event: { type: 'tool_result', tool: 'search_california_law', result: hits.map((h) => `[${h.citation}] ${h.snippet}`).join('\n\n'), timestamp: Date.now() } })
-        send({ type: 'response', content: `${notice}${intro}\n\n${body}` })
+        send({ type: 'response', content: `${notice}${liveText ? liveText + '\n\n---\n\n' : ''}**Bundled corpus** (not live-verified)\n\n${intro}\n\n${body}` })
         send({ type: 'done' })
-      } catch (error) {
-        send({ type: 'error', error: error instanceof Error ? error.message : 'Corpus search failed.' })
+      } catch {
+        send({ type: 'error', error: 'Corpus search failed. Please try again.' })
+        send({ type: 'done' })
       } finally {
         controller.close()
       }
@@ -78,42 +85,21 @@ export async function POST(req: NextRequest) {
     if (!history) return NextResponse.json({ error: 'Invalid conversation history.' }, { status: 400 })
 
     const datasetResult = optionalString(body.dataset, 'dataset', {
-      max: 6,
-      pattern: /^[A-Z]{2,6}$/,
-      patternHint: 'a 2–6 letter uppercase code',
+      max: 16,
+      pattern: DATASET_PATTERN,
+      patternHint: 'a dataset code such as CIV or FAM_CASES',
     })
     if (!datasetResult.ok) return NextResponse.json({ error: datasetResult.error }, { status: 400 })
     const scopeDataset = datasetResult.value
 
-    // A key supplied by the browser for this request only. It takes precedence
-    // over the deployment's environment variable and is never written into
-    // process.env, so it cannot leak into another visitor's request.
-    const browserKey = req.headers.get('X-LLM-API-Key')?.trim() || undefined
-    const browserProvider = req.headers.get('X-LLM-Provider')?.trim().toLowerCase()
-    const chatOptions = browserKey
-      ? {
-          apiKey: browserKey,
-          provider:
-            browserProvider === 'sarvam' ||
-            browserProvider === 'venice' ||
-            browserProvider === 'anthropic' ||
-            browserProvider === 'cloudflare' ||
-            browserProvider === 'orchestrate' ||
-            browserProvider === 'openrouter' ||
-            browserProvider === 'mistral' ||
-            browserProvider === 'vercel'
-              ? (browserProvider as LlmProvider)
-              : undefined,
-          accountId: req.headers.get('X-Cloudflare-Account')?.trim() || undefined,
-        }
-      : undefined
-
-    // Check the language model key for the active provider (Sarvam by
-    // default, Anthropic as a fallback).
-    const provider = chatOptions?.provider ?? providerForKey(browserKey) ?? resolveProvider()
+    const credentials = requestCredentials(req.headers)
+    if (!credentials.ok) return NextResponse.json({ error: credentials.error }, { status: 400 })
+    const chatOptions = credentials.value
+    const provider = chatOptions.provider
+    const browserKey = chatOptions.apiKey
 
     // No usable model: answer from the corpus rather than dead-ending the chat.
-    if (!isProviderConfigured(provider, browserKey)) {
+    if ((!browserKey && provider !== 'pollinations' && !serverKeysAllowed()) || !isProviderConfigured(provider, browserKey)) {
       const { apiKeyEnv } = providerDefaults(provider)
       return corpusOnlyResponse(
         query,
@@ -127,7 +113,9 @@ export async function POST(req: NextRequest) {
     // and only the web search/scrape tools return a tool-level error if used.
     // Passed down per request rather than written into process.env, so a key
     // supplied by one visitor is never reused by the next request.
-    const firecrawlApiKey = req.headers.get('X-Firecrawl-API-Key')?.trim() || undefined
+    const firecrawl = optionalString(req.headers.get('X-Firecrawl-API-Key'), 'Firecrawl API key', { max: LIMITS.apiKey })
+    if (!firecrawl.ok) return NextResponse.json({ error: firecrawl.error }, { status: 400 })
+    const firecrawlApiKey = firecrawl.value
 
     // Create a streaming response
     const encoder = new TextEncoder()
@@ -157,7 +145,7 @@ export async function POST(req: NextRequest) {
             // Add timestamp to events
             const eventWithTimestamp = { ...event, timestamp: Date.now() }
             send({ type: 'event', event: eventWithTimestamp })
-          }, scopeDataset, firecrawlApiKey, chatOptions, abort.signal, history)
+          }, scopeDataset, firecrawlApiKey, chatOptions, AbortSignal.any([abort.signal, AbortSignal.timeout(180_000)]), history)
 
           // Send only the checked final response
           if (finalResponse) {
@@ -173,9 +161,9 @@ export async function POST(req: NextRequest) {
             /* the cancel handler already closed it */
           }
         } catch (error) {
+          if (abort.signal.aborted || closed) return
           // Research error occurred
           const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-          const errorDetails = error instanceof Error && error.stack ? error.stack : ''
 
           // A configured-but-unusable key must not take the chat down either:
           // fall back to the corpus, labelled, before surfacing an error.
@@ -184,7 +172,7 @@ export async function POST(req: NextRequest) {
             if (hits.length > 0) {
               const notice =
                 `> **Corpus-only result.** The language model is unavailable on this ` +
-                `deployment (${errorMessage}), so this is a direct search of the California ` +
+                `deployment, so this is a direct search of the California ` +
                 `corpus rather than a reasoned answer.\n\n`
               const intro = `**${hits.length} ${hits.length === 1 ? 'section' : 'sections'}** in the California corpus for “${query}”.\n\n`
               send({ type: 'event', event: { type: 'tool_call', tool: 'search_california_law', parameters: { query, dataset: scopeDataset }, timestamp: Date.now() } })
@@ -204,7 +192,7 @@ export async function POST(req: NextRequest) {
           }
 
           // More user-friendly error messages
-          let userFriendlyError = errorMessage
+          let userFriendlyError = 'Research is temporarily unavailable. Please retry or search the corpus directly.'
           if (errorMessage.includes('Authentication error')) {
             userFriendlyError = `The language model API key was rejected. Check ${providerDefaults(provider).apiKeyEnv}.`
           } else if (errorMessage.includes('Model error')) {
@@ -217,8 +205,6 @@ export async function POST(req: NextRequest) {
             send({
               type: 'error',
               error: userFriendlyError,
-              originalError: errorMessage,
-              details: process.env.NODE_ENV === 'development' ? errorDetails : undefined,
             })
           }
           closed = true
@@ -232,14 +218,11 @@ export async function POST(req: NextRequest) {
     })
 
     return new NextResponse(stream, { headers: SSE_HEADERS })
-  } catch (error) {
-    // API route error occurred
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+  } catch {
+    // Keep internal diagnostic details off the public wire.
     return NextResponse.json(
       {
         error: 'Internal server error',
-        message: errorMessage,
-        hint: 'Check the Vercel function logs for more details'
       },
       { status: 500 }
     )

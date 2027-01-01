@@ -83,9 +83,9 @@ export async function GET(req: NextRequest) {
         'X-Corpus-Records': String(rows.length),
       },
     })
-  } catch (error) {
+  } catch {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Corpus export failed.' },
+      { error: 'Corpus export failed. Please try again.' },
       { status: 500 },
     )
   }

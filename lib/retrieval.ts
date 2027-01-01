@@ -1,3 +1,4 @@
+import { serverKeysAllowed } from './public-api.ts'
 /**
  * Multi-stage retrieval for the California corpus.
  *
@@ -517,12 +518,12 @@ export function screenDocs<R extends object>(docs: RetrievedDoc<R>[], criteria: 
 // ---------------------------------------- optional dense / LLM hooks (key-free fallback)
 
 export function embeddingsConfigured(): boolean {
-  return Boolean(process.env.EMBEDDING_API_BASE && (process.env.EMBEDDING_API_KEY || process.env.OPENAI_API_KEY))
+  return serverKeysAllowed() && Boolean(process.env.EMBEDDING_API_BASE && (process.env.EMBEDDING_API_KEY || process.env.OPENAI_API_KEY))
 }
 
 export function llmRerankConfigured(): boolean {
   return (
-    process.env.RETRIEVAL_LLM_RERANK === '1' &&
+    serverKeysAllowed() && process.env.RETRIEVAL_LLM_RERANK === '1' &&
     Boolean(process.env.SARVAM_API_KEY || process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY)
   )
 }

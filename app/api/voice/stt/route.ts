@@ -11,6 +11,9 @@ export async function POST(req: NextRequest) {
     )
   }
 
+  if (Number(req.headers.get('content-length')) > 26 * 1024 * 1024) {
+    return NextResponse.json({ error: 'Recording is too large.' }, { status: 413 })
+  }
   let form: FormData
   try {
     form = await req.formData()
@@ -23,6 +26,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'No audio was uploaded.' }, { status: 400 })
   }
 
+  if (file.size > 25 * 1024 * 1024) return NextResponse.json({ error: 'Recording is too large.' }, { status: 413 })
+  if (!/^(audio\/|video\/webm$)/i.test(file.type)) return NextResponse.json({ error: 'Upload an audio recording.' }, { status: 415 })
   const language = typeof form.get('language') === 'string' ? String(form.get('language')) : undefined
 
   try {

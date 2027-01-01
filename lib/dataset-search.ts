@@ -1,3 +1,7 @@
+import { fetchOfficialStatutes } from './official-statutes.ts'
+import { publicServerKey } from './public-api.ts'
+import { versionNote, versionRank } from './statute-version.ts'
+import { statutoryCitation, statuteUrl } from './research-evidence.ts'
 // Dataset-specific search over the unified corpus: legislation (bills),
 // Judicial Council forms, Rules of Court, case annotations (+ live CourtListener
 // opinions), exact section lookup, and live bill detail from leginfo via
@@ -302,7 +306,7 @@ export async function searchBillsContent(query: string, limit = 6): Promise<{ co
       return [head, meta, x.rec.url ? `Official text: ${x.rec.url}` : ''].filter(Boolean).join('\n')
     })
     return {
-      content: `California legislation for "${query}" (2025-2026 regular session catalog, ${recs.length} measures):\n\n${lines.join('\n\n')}\n\nStatus guide: Chaptered = became law; Active = still moving through the Legislature; Vetoed = rejected by the Governor. Only chaptered bills are law. Note a bill's status whenever it is relevant.`,
+      content: `California legislation for "${query}" (2025-2026 regular session catalog, ${recs.length} measures):\n\n${lines.join('\n\n')}\n\nStatus guide: Chaptered = enacted, not necessarily yet operative. Catalog status reflects the 2025–2026 session snapshot, not current law or the 2027–2028 session. Verify the bill's final text, chapter, effective and operative dates.`,
     }
   } catch (error) {
     return { content: `Error searching bills: ${error instanceof Error ? error.message : 'Unknown error'}` }
@@ -314,7 +318,7 @@ export async function billTextSearchContent(
   keyword: string,
   opts: { page?: number; sessionYear?: string; firecrawlApiKey?: string } = {},
 ): Promise<{ content: string }> {
-  const key = opts.firecrawlApiKey?.trim() || process.env.FIRECRAWL_API_KEY
+  const key = opts.firecrawlApiKey?.trim() || publicServerKey('FIRECRAWL_API_KEY')
   if (!key) {
     return {
       content:
@@ -380,7 +384,7 @@ export async function billDetailContent(
   detail: keyof typeof BILL_DETAILS,
   opts: { sessionYear?: string; firecrawlApiKey?: string } = {},
 ): Promise<{ content: string }> {
-  const key = opts.firecrawlApiKey?.trim() || process.env.FIRECRAWL_API_KEY
+  const key = opts.firecrawlApiKey?.trim() || publicServerKey('FIRECRAWL_API_KEY')
   if (!key) {
     return {
       content: 'Live bill detail is not configured (no Firecrawl key). Rely on search_bills for catalog status.',
@@ -427,6 +431,13 @@ function firecrawlScrapeUrl(): string {
 
 // ------------------------------------------------------------------ rules
 
+function courtRuleSource(citation: string): string {
+  const number = citation.match(/rule (\d+)\.(\d+)$/i)
+  const titles = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+  const title = number ? titles[Number(number[1])] : ''
+  return title && number ? `https://courts.ca.gov/cms/rules/index/${title}/rule${number[1]}_${number[2]}` : 'https://courts.ca.gov/cms/rules/index'
+}
+
 export async function searchRulesContent(query: string, limit = 5): Promise<{ content: string }> {
   try {
     const recs = await loadDataset('rules/ROC.jsonl.gz')
@@ -437,16 +448,11 @@ export async function searchRulesContent(query: string, limit = 5): Promise<{ co
       plan,
       { limit: limit + 3 },
     )
-    // A rule number named in the question is decisive.
+    // Exact rule numbers are direct lookups, not fuzzy-prefix matches.
     const named = plan.ruleNums
-    const sorted = named.length
-      ? [...docs].sort((a, b) => {
-          const an = named.some((n) => String(a.r.citation || '').includes(`rule ${n}`)) ? 1 : 0
-          const bn = named.some((n) => String(b.r.citation || '').includes(`rule ${n}`)) ? 1 : 0
-          return bn - an || b.score - a.score
-        })
-      : docs
-    const top = sorted.slice(0, limit)
+    const top = named.length
+      ? recs.filter(r => named.some(n => r.citation.toLowerCase() === `cal. rules of court, rule ${n}`)).map(r => ({ r })).slice(0, limit)
+      : docs.slice(0, limit)
     if (!top.length) return { content: `No California Rules of Court matched "${query}".` }
     const lines = top.map((d, i) => {
       const r = d.r
@@ -455,8 +461,10 @@ export async function searchRulesContent(query: string, limit = 5): Promise<{ co
       const parts = [
         `[${i + 1}] ${r.citation || 'Cal. Rules of Court'}${title ? ` — ${title}` : ''}`,
         path ? `Structure: ${path}` : '',
-        String(r.text || '').slice(0, 1200),
-        r.history ? `History: ${String(r.history).slice(0, 160)}` : '',
+        String(r.text || '').slice(0, named.length ? 32000 : 6000),
+        r.history ? `History: ${String(r.history).slice(0, 650)}` : '',
+        `Source: ${typeof r.url === 'string' ? r.url : courtRuleSource(String(r.citation || ''))}`,
+        'Bundled rule text; verify the current rule before relying on it.',
       ]
       return parts.filter(Boolean).join('\n')
     })
@@ -547,7 +555,7 @@ interface CaseHit {
 }
 
 async function courtListenerSearch(query: string): Promise<CaseHit[]> {
-  const token = (process.env.COURTLISTENER_API_KEY || process.env.COURTLISTENER_TOKEN || '').trim()
+  const token = (publicServerKey('COURTLISTENER_API_KEY') || publicServerKey('COURTLISTENER_TOKEN') || '').trim()
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (token) headers.Authorization = `Token ${token}`
   try {
@@ -669,14 +677,9 @@ export async function searchJuryInstructionsContent(query: string, limit = 5): P
     // An instruction number named in the question is decisive, like a rule
     // number in the Rules of Court.
     const named = plan.raw.match(CACI_EXACT)?.[1]?.toUpperCase()
-    const sorted = named
-      ? [...docs].sort((a, b) => {
-          const an = String(a.r.citation || '').includes(`No. ${named}`) ? 1 : 0
-          const bn = String(b.r.citation || '').includes(`No. ${named}`) ? 1 : 0
-          return bn - an || b.score - a.score
-        })
-      : docs
-    const top = sorted.slice(0, limit)
+    const top = named
+      ? recs.filter(r => r.citation.toUpperCase() === `CACI NO. ${named}`).map(r => ({ r })).slice(0, limit)
+      : docs.slice(0, limit)
     if (!top.length) return { content: `No Civil Jury Instructions matched "${query}".` }
     const lines = top.map((d, i) => {
       const r = d.r
@@ -684,7 +687,8 @@ export async function searchJuryInstructionsContent(query: string, limit = 5): P
       const parts = [
         `[${i + 1}] ${r.citation || 'CACI'}${r.title ? ` — ${String(r.title).replace(/^CACI No\.\s*\S+\s*/, '')}` : ''}`,
         extra.chapter ? `Series: ${extra.chapter}` : '',
-        String(r.text || '').slice(0, 1200),
+        String(r.text || '').slice(0, 6000),
+        r.url ? `Source: ${r.url}` : '',
       ]
       return parts.filter(Boolean).join('\n')
     })
@@ -747,37 +751,42 @@ export async function lookupSectionContent(code: string, section: string): Promi
           .join(', ')}.`,
       }
     }
-    const recs = await loadDataset(key)
     const want = String(section || '').trim()
-    const wantLower = want.toLowerCase()
-    const hits = recs.filter((r) => {
-      const citation = (r.citation || '').toLowerCase()
-      const id = String(r.id || '').toLowerCase()
-      return (
-        citation === `${abbr} § ${want}` ||
-        citation === `${abbr} § ${wantLower}` ||
-        citation.endsWith(` § ${wantLower}`) ||
-        id === `${abbr.toLowerCase()}:${wantLower}` ||
-        id.endsWith(`:${wantLower}`)
-      )
-    })
-    if (!hits.length) {
+    if (abbr === 'CONS' && !/^art\. [IVXLCDM]+, § \d+(?:\.\d+)*$/i.test(want)) {
+      return { content: 'California Constitution sections must include an article, for example art. I, § 1.' }
+    }
+    const [recs, live] = await Promise.all([loadDataset(key).catch(() => []), fetchOfficialStatutes(abbr, want)])
+    const wantLower = statutoryCitation(abbr, want).toLowerCase()
+    const hits = recs.filter(r => r.citation.toLowerCase() === wantLower)
+      .sort((a, b) => versionRank(a) - versionRank(b))
+    if (!hits.length && !live.length) {
       return {
         content: `No section ${want} in ${abbr}${CODE_NAMES[abbr] ? ` (${CODE_NAMES[abbr]})` : ''}. Check the number, or use search_california_law with keywords from the question.`,
       }
     }
-    const lines = hits.slice(0, 3).map((r, i) => {
+    const liveLines = live.map((r, i) => [
+      `[${i + 1}] ${statutoryCitation(abbr, want)} — OFFICIAL LIVE TEXT`,
+      `Official retrieval: ${r.retrievedAt}`,
+      versionNote(r),
+      r.history ? `History: ${r.history}` : '',
+      r.text,
+      `Source: ${r.url}`,
+    ].filter(Boolean).join('\n'))
+    const lines = hits.map((r, i) => {
       const repealed = isRepealedRecord(r) ? ' (REPEALED)' : ''
       const parts = [
-        `[${i + 1}] ${r.citation || `${abbr} § ${want}`}${repealed}${r.title ? ` — ${r.title}` : ''}`,
+        `[${i + liveLines.length + 1}] ${r.citation || `${abbr} § ${want}`}${repealed}${r.title ? ` — ${r.title}` : ''}`,
+        r.id ? `Record ID: ${r.id}` : '',
+        versionNote(r),
+        r.history ? `History: ${String(r.history).slice(0, 900)}` : '',
         String(r.text || '').slice(0, 32000),
-        r.history ? `History: ${String(r.history).slice(0, 300)}` : '',
-        r.url ? `Source: ${r.url}` : '',
+        String(r.text || '').length > 32000 ? '[Excerpt; full record exceeds tool limit.]' : '',
+        r.url ? `Source: ${r.url}` : abbr !== 'CONS' ? `Source: ${statuteUrl(abbr, want)}` : '',
       ]
       return parts.filter(Boolean).join('\n')
     })
     return {
-      content: `${CODE_NAMES[abbr] || abbr} — section ${want} in full:\n\n${lines.join('\n\n')}`,
+      content: `${CODE_NAMES[abbr] || abbr} — section ${want} (${live.length ? 'official text retrieved; compare effective dates with bundled versions' : 'bundled text only; official live text not verified'}):\n\n${[...liveLines, ...lines].join('\n\n')}`,
     }
   } catch (error) {
     return { content: `Error looking up section: ${error instanceof Error ? error.message : 'Unknown error'}` }

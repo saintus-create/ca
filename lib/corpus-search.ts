@@ -14,6 +14,7 @@
 // expansion, reranking) — ported from the CALEGINFO retrieval work and
 // adapted to the unified record shape.
 
+import { createHash } from 'node:crypto'
 import { readFile } from 'fs/promises'
 import path from 'path'
 import { gunzipSync } from 'zlib'
@@ -25,7 +26,8 @@ import {
   type Signals,
 } from './retrieval.ts'
 import { formNumsIn, isRepealedRecord, parseExtra } from './query-language.ts'
-import { namedSections } from './research-evidence.ts'
+import { versionNote, versionRank } from './statute-version.ts'
+import { namedSections, statutoryCitation, statuteUrl } from './research-evidence.ts'
 
 export interface CorpusRecord {
   citation: string
@@ -54,6 +56,8 @@ export interface CorpusHit {
   dataset: string
   citation: string
   title: string
+  recordId?: string
+  versionStatus?: string
   url?: string
   snippet: string
   /** The record's own text (first 3000 chars), so a reader, human or model,
@@ -82,6 +86,7 @@ export function displayTitle(title: string): string {
 }
 
 interface Manifest {
+  datasets: Array<{ file: string; rows: number; sha256: string }>
   assets: Record<string, string[]>
 }
 
@@ -89,13 +94,14 @@ const CORPUS_DIR = path.join(process.cwd(), 'public', 'corpus')
 
 let manifestCache: Manifest | null = null
 const datasetCache = new Map<string, CorpusRecord[]>()
+const inFlightDatasets = new Map<string, Promise<CorpusRecord[]>>()
 
 export async function readCorpusFile(rel: string): Promise<string> {
   // Preferred: the filesystem (local runs and any host with the repo on
   // disk). On serverless hosts public/ files are served as static
   // assets but are NOT present inside the function, so fall back to
   // fetching the file over HTTP from, in order: an explicit override,
-  // this deployment's own production URL, and its deployment URL.
+  // this deployment URL, then the production URL.
   //
   // Deliberately no third-party fallback: the corpus must come from this
   // deployment, never from an external repository, or the app would keep
@@ -107,14 +113,14 @@ export async function readCorpusFile(rel: string): Promise<string> {
   }
   const bases: string[] = []
   if (process.env.CORPUS_BASE_URL) bases.push(process.env.CORPUS_BASE_URL)
+  if (process.env.VERCEL_URL) bases.push(`https://${process.env.VERCEL_URL}`)
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL)
     bases.push(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
-  if (process.env.VERCEL_URL) bases.push(`https://${process.env.VERCEL_URL}`)
 
   let lastError: unknown = null
   for (const base of bases) {
     try {
-      const res = await fetch(`${base}/corpus/${rel}`)
+      const res = await fetch(`${base.replace(/\/+$/, '')}/corpus/${rel}`, { signal: AbortSignal.timeout(15_000) })
       if (res.ok) return await res.text()
       lastError = new Error(`${base}/corpus/${rel} -> HTTP ${res.status}`)
     } catch (e) {
@@ -144,38 +150,48 @@ export async function loadDataset(assetKey: string): Promise<CorpusRecord[]> {
   const cached = datasetCache.get(assetKey)
   if (cached) return cached
 
+  const inFlight = inFlightDatasets.get(assetKey)
+  if (inFlight) return inFlight
+  const loading = readDataset(assetKey)
+  inFlightDatasets.set(assetKey, loading)
+  try { return await loading } finally { inFlightDatasets.delete(assetKey) }
+}
+
+async function readDataset(assetKey: string): Promise<CorpusRecord[]> {
   const manifest = await loadManifest()
   const files = manifest.assets[assetKey]
-  if (!files || files.length === 0) return []
-
+  if (!files?.length) return []
+  const expected = manifest.datasets.find(d => d.file === assetKey)
+  if (!expected) throw new Error('Dataset is missing integrity metadata.')
   let b64 = ''
-  for (const f of files) {
-    b64 += await readCorpusFile(f)
+  for (const f of files) b64 += await readCorpusFile(f)
+  const compressed = Buffer.from(b64.trim(), 'base64')
+  if (createHash('sha256').update(compressed).digest('hex') !== expected.sha256) {
+    throw new Error('Dataset integrity verification failed.')
   }
-  const text = gunzipSync(Buffer.from(b64.trim(), 'base64')).toString('utf8')
-
+  const text = gunzipSync(compressed).toString('utf8')
   const records: CorpusRecord[] = []
   for (const line of text.split('\n')) {
     if (!line.trim()) continue
-    try {
-      const r = JSON.parse(line)
-      records.push({
-        citation: r.citation || '',
-        title: r.title || '',
-        text: r.text || '',
-        url: r.url || undefined,
-        id: r.id || undefined,
-        dataset: r.dataset || undefined,
-        recordKind: r.record_kind || undefined,
-        path: r.path || undefined,
-        history: r.history || undefined,
-        extra: parseExtra(r.extra),
-        ordinal: r.ordinal,
-      })
-    } catch {
-      // skip malformed line (cleaning flags these upstream; never fatal)
+    const r = JSON.parse(line)
+    if (!r || typeof r !== 'object' || typeof r.text !== 'string') {
+      throw new Error('Dataset contains an invalid record.')
     }
+    records.push({
+      citation: r.citation || '',
+      title: r.title || '',
+      text: r.text,
+      url: r.url || undefined,
+      id: r.id || undefined,
+      dataset: r.dataset || undefined,
+      recordKind: r.record_kind || undefined,
+      path: r.path || undefined,
+      history: r.history || undefined,
+      extra: parseExtra(r.extra),
+      ordinal: r.ordinal,
+    })
   }
+  if (records.length !== expected.rows) throw new Error('Dataset record count does not match the manifest.')
   datasetCache.set(assetKey, records)
   return records
 }
@@ -197,7 +213,44 @@ function snippetAround(text: string, terms: string[], width = 700): string {
 // "FAM_CASES", or a full key like "law/PEN") limits the search to that
 // dataset; otherwise the codes the question names come first, then a
 // default priority pool of the codes people search most.
-const DEFAULT_CODE_POOL = ['FAM', 'CCP', 'PEN', 'CIV', 'GOV', 'WIC', 'EVID', 'HSC', 'EDC', 'BPC', 'VEH', 'RPC']
+const DEFAULT_CODE_POOL = ['FAM', 'CCP', 'PEN', 'CIV', 'GOV', 'WIC', 'EVID', 'HSC', 'EDC', 'BPC', 'VEH', 'LAB', 'PROB', 'RPC', 'ROC']
+const TOPIC_COLLECTIONS: Array<[RegExp, string[]]> = [
+  [/\b(?:employment|employee|employer|wage|overtime|at[- ]will|workplace|labor|retaliation at work)\b/i, ['LAB', 'GOV', 'UIC']],
+  [/\b(?:security deposit|landlord entry|tenant|rent|landlord|eviction|unlawful detainer)\b/i, ['CIV', 'CCP', 'HSC']],
+  [/\b(?:intestate|probate|inheritance|inherit|trustee|estate planning|without a will|creditor claim)\b/i, ['PROB', 'CIV']],
+  [/\b(?:hearsay|excited utterance|evidentiary privilege|evidence admissib)\b/i, ['EVID', 'CCP', 'PEN']],
+  [/\b(?:burglary|robbery|theft|misdemeanor|felony|criminal|prosecution)\b/i, ['PEN', 'EVID']],
+  [/\b(?:driving under the influence|dui|driver'?s license|blood alcohol|vehicle registration)\b/i, ['VEH', 'PEN']],
+  [/\b(?:divorce|dissolution|child custody|child support|spousal support|domestic violence|restraining order|protective order)\b/i, ['FAM', 'CCP', 'PEN', 'ROC']],
+  [/\b(?:small claims|notice of appeal|civil procedure|motion papers|service of process)\b/i, ['CCP', 'ROC']],
+  [/\b(?:cannabis|marijuana|controlled substance|health facility|public health)\b/i, ['HSC', 'BPC', 'PEN']],
+  [/\b(?:taxation|property tax|income tax|sales tax)\b/i, ['RTC', 'GOV']],
+  [/\b(?:insurance policy|insurance coverage|insurance claim|insurer)\b/i, ['INS', 'CIV']],
+  [/\b(?:corporation|shareholder|corporate governance|limited liability company)\b/i, ['CORP', 'COM']],
+  [/\b(?:election|ballot|voter registration)\b/i, ['ELEC', 'GOV']],
+  [/\b(?:water rights|water board|water quality)\b/i, ['WAT', 'PRC']],
+  [/\b(?:public utilities|utility rate|public utility commission)\b/i, ['PUC', 'GOV']],
+]
+
+
+// High-signal legal phrases are pointers to likely governing sections,
+// not canned answers. Always retrieve and inspect the actual record.
+const AUTHORITY_ANCHORS: Array<[RegExp, Array<{code: string; section: string}>]> = [
+  [/\b(?:employment|employee|termination|employment contract)\b.*\bat[- ]will\b|\bat[- ]will\b.*\b(?:employment|employee|termination)\b/i, [{code:'LAB',section:'2922'}]],
+  [/\bsecurity deposit\b/i, [{code:'CIV',section:'1950.5'}]],
+  [/\blandlord entry\b|\blandlord\b.*\benter\b/i, [{code:'CIV',section:'1954'}]],
+  [/\b(?:driving under the influence|dui)\b.*\b(?:blood alcohol|alcohol limit|elements)\b/i, [{code:'VEH',section:'23152'}]],
+  [/\bdefinition of robbery\b/i, [{code:'PEN',section:'211'}]],
+  [/\belements of burglary\b/i, [{code:'PEN',section:'459'}]],
+  [/\bexcited utterance\b/i, [{code:'EVID',section:'1240'}]],
+  [/\bsmall claims\b.*\b(?:limit|maximum)\b/i, [{code:'CCP',section:'116.220'}]],
+  [/\bmisdemeanor\b.*\b(?:statute of limitations|limitations period)\b/i, [{code:'PEN',section:'802'}]],
+  [/\bthree[- ]day notice\b.*\b(?:rent|quit)\b/i, [{code:'CCP',section:'1161'}]],
+  [/\bdomestic violence\b.*\bdefinition of abuse\b/i, [{code:'FAM',section:'6203'},{code:'FAM',section:'6211'}]],
+]
+function authorityAnchors(query: string) {
+  return AUTHORITY_ANCHORS.filter(([pattern]) => pattern.test(query)).flatMap(([, refs]) => refs)
+}
 
 async function resolveTargets(
   query: ReturnType<typeof interpretQuery>,
@@ -250,7 +303,7 @@ async function resolveTargets(
 
   // Datasets named in the question (a code, ROC, ...) come first.
   let named = false
-  for (const hint of query.codeHints) {
+  for (const hint of [...query.codeHints, ...namedSections(query.raw).map(ref => ref.code)]) {
     const k = byCode.get(hint)
     if (k) {
       picked.add(k)
@@ -258,13 +311,18 @@ async function resolveTargets(
     }
   }
   if (!named && !picked.size) {
-    // Nothing named: a priority pool of the codes people search most keeps
-    // per-query latency sane; searchCorpus widens to the full corpus when the
-    // pool comes up thin.
-    for (const c of DEFAULT_CODE_POOL) {
+    // Prefer domain-relevant collections over unrelated text with overlapping
+    // words. An explicit scope still takes precedence and all collections
+    // remain individually searchable.
+    const topical = TOPIC_COLLECTIONS.filter(([pattern]) => pattern.test(query.raw)).flatMap(([, codes]) => codes)
+    for (const c of topical.length ? [...new Set(topical)] : DEFAULT_CODE_POOL) {
       const k = byCode.get(c)
       if (k) picked.add(k)
     }
+  }
+  if (!namedSections(query.raw).length) for (const ref of authorityAnchors(query.raw)) {
+    const key = byCode.get(ref.code)
+    if (key) picked.add(key)
   }
   return { keys: [...picked], exhaustive: false }
 }
@@ -327,7 +385,7 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
     const wanted = caciRef[1].toLowerCase()
     const exact = pool.filter(({ r }) => {
       const citation = String(r.citation || '').toLowerCase().replace(/[^a-z0-9]/g, '')
-      return citation.includes('cacino' + wanted) || citation.includes('caci' + wanted)
+      return citation === 'cacino' + wanted || citation === 'caci' + wanted
     })
     if (exact.length) {
       const exactIds = new Set(exact.map(({ r }) => String(r.id || r.citation || '')))
@@ -360,13 +418,14 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
 
   // An explicitly named code section is an exact lookup. References to that
   // number inside other sections must never displace the requested record.
-  const named = namedSections(query).filter((ref) => !datasetCode || datasetCode.toUpperCase() === ref.code)
+  const exactNamed = namedSections(query)
+  const named = (exactNamed.length ? exactNamed : authorityAnchors(query)).filter((ref) => !datasetCode || datasetCode.toUpperCase() === ref.code)
   if (named.length) {
     const exact = pool.filter(({ abbr, r }) => named.some((ref) =>
-      abbr === ref.code && String(r.citation).toUpperCase() === `${ref.code} § ${ref.section}`.toUpperCase()
+      abbr === ref.code && String(r.citation).toUpperCase() === statutoryCitation(ref.code, ref.section).toUpperCase()
     ))
     const exactKeys = new Set(exact.map(({ abbr, r }) => `${abbr}:${r.citation}`))
-    const direct = exact.map((d) => ({
+    const direct = exact.sort((a, b) => versionRank(a.r) - versionRank(b.r)).map((d) => ({
       ...d, score: 1000, signals: { bm25: 0, expansion: 0, phrase: 0, definition: 0, metadata: 0, rerank: 0 },
       matchedExpansion: [] as string[],
     }))
@@ -391,11 +450,16 @@ export async function searchCorpus(query: string, datasetCode?: string, limit = 
 
   const hits: CorpusHit[] = scored.slice(0, limit).map((d) => {
     const text = String(d.r.text || '')
+    const citation = String(d.r.citation || '')
+    const statute = citation.match(/^([A-Z]{2,6}) § (\d+(?:\.\d+)*[a-z]?)$/i)
+    const isStatute = d.r.recordKind === 'section'
     return {
       dataset: d.abbr,
-      citation: String(d.r.citation || ''),
+      citation,
+      recordId: d.r.id ? String(d.r.id) : undefined,
+      versionStatus: isStatute ? versionNote(d.r) : undefined,
       title: String(d.r.title || ''),
-      url: d.r.url ? String(d.r.url) : undefined,
+      url: d.r.url ? String(d.r.url) : statute ? statuteUrl(statute[1], statute[2]) : undefined,
       snippet: snippetAround(text, plan.terms),
       text: text.slice(0, 3000),
       fullLength: text.length,
@@ -436,8 +500,11 @@ export async function executeCorpusSearch(
       if (h.fullLength > h.text.length && !h.text.includes(h.snippet.replace(/^\.\.\.|\.\.\.$/g, '').slice(0, 60))) {
         body = `${h.text}\n[match window] ${h.snippet}`
       }
-      const history = h.history ? `\nHistory: ${String(h.history).slice(0, 200)}` : ''
-      return `${head}${history}\n${body}`
+      const history = h.history ? `\nHistory: ${String(h.history).slice(0, 650)}` : ''
+      const version = h.versionStatus ? `\n${h.versionStatus}` : ''
+      const id = h.recordId ? `\nRecord ID: ${h.recordId}` : ''
+      const truncated = h.fullLength > h.text.length ? '\n[Excerpt; use exact lookup for the entire section.]' : ''
+      return `${head}${id}${history}${version}\n${body}${truncated}`
     })
     const expanded = hits[0]?.provenance?.expandedTerms ?? []
     const provenance = expanded.length

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { publicServerKey } from '@/lib/public-api'
 import { CartesiaError, isCartesiaConfigured, listVoices } from '@/lib/cartesia'
 
 export const runtime = 'nodejs'
@@ -32,8 +33,14 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'This voice has no preview.' }, { status: 404 })
     }
 
-    const upstream = await fetch(voice.previewUrl, {
-      headers: { Authorization: `Bearer ${process.env.CARTESIA_API_KEY}` },
+    const preview = new URL(voice.previewUrl)
+    const trustedOrigin = new URL(process.env.CARTESIA_BASE_URL || 'https://api.cartesia.ai').origin
+    if (preview.protocol !== 'https:' && preview.origin !== trustedOrigin) {
+      return NextResponse.json({ error: 'Preview URL is not supported.' }, { status: 502 })
+    }
+    const upstream = await fetch(preview, {
+      redirect: 'error',
+      headers: preview.origin === trustedOrigin ? { Authorization: `Bearer ${publicServerKey('CARTESIA_API_KEY')}` } : {},
       signal: AbortSignal.timeout(20_000),
     })
 

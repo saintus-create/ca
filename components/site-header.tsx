@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { KeyRound, Menu } from 'lucide-react'
+import { KeyRound, Menu, Scale } from 'lucide-react'
 import { ApiKeyDialog } from '@/components/api-key-dialog'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,12 +20,16 @@ export function SiteHeader() {
     <header className="flex h-12 shrink-0 items-center justify-between border-b border-border/80 px-3 sm:h-14 sm:px-5">
       <Link
         href="/"
-        className="min-w-0 truncate text-[14px] font-medium tracking-[-0.02em] text-neutral-900 dark:text-neutral-50 sm:text-[15px]"
+        className="flex min-w-0 items-center gap-2 truncate font-semibold tracking-tight text-foreground"
       >
-        <span className="sm:hidden">CA Legislative Info</span>
-        <span className="hidden sm:inline">California Legislative Information</span>
+        <span className="grid size-8 shrink-0 place-items-center rounded-md bg-brand text-brand-foreground"><Scale className="size-4" aria-hidden="true" /></span><span>California Law</span>
       </Link>
 
+      <nav aria-label="Main navigation" className="ml-auto mr-3 hidden items-center gap-2 md:flex">
+        <Link href="/" className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">Research</Link>
+        <Link href="/corpus" className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">Sources</Link>
+        <Link href="/method" className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">Method</Link>
+      </nav>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button

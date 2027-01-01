@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Landmark, Plus } from 'lucide-react'
+import Link from 'next/link'
+import { BookOpen, FileSearch, KeyRound, Scale, Plus } from 'lucide-react'
 import { Sidebar, SidebarInset, SidebarProvider, useSidebar } from '@/components/ui/sidebar'
 import { ConversationList, type ConversationEntry } from '@/components/spectrum/ai-assistants/conversation-list'
 import { ResearchRuntimeProvider } from '@/components/assistant-ui/research-runtime'
@@ -147,7 +148,7 @@ function ThreadList({
   currentId,
   onSelect,
   onNew,
-  onDelete: _onDelete,
+  onDelete,
 }: {
   threads: ChatThread[]
   currentId: string
@@ -186,15 +187,16 @@ function ThreadList({
           variant="Compact"
         />
       )}
+      {visible.some(t => t.id === currentId) && <button type="button" onClick={() => { if (window.confirm('Delete this locally saved conversation?')) onDelete(currentId) }} className="mt-3 rounded-md px-2 py-2 text-left text-xs text-muted-foreground hover:bg-muted hover:text-destructive">Delete selected conversation</button>}
       <button
         type="button"
         onClick={() => {
           onNew()
           closeDrawer()
         }}
-        className="mt-auto flex min-h-[4.75rem] w-full items-center gap-3 border-t border-border/50 px-2 pt-6 text-left text-base font-semibold tracking-[-0.015em] text-[#4269e1] transition-opacity hover:opacity-75 active:opacity-60 dark:text-[#8eabff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4269e1] focus-visible:ring-offset-4"
+        className="mt-auto flex min-h-[4.75rem] w-full items-center gap-3 border-t border-border/50 px-2 pt-6 text-left text-base font-semibold tracking-[-0.015em] text-brand transition-opacity hover:opacity-75 active:opacity-60  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
       >
-        <Plus aria-hidden="true" className="size-6 shrink-0 text-[#4269e1] dark:text-[#8eabff]" />
+        <Plus aria-hidden="true" className="size-6 shrink-0 text-brand " />
         <span>New chat</span>
       </button>
     </div>
@@ -239,7 +241,7 @@ export function AssistantChat() {
             })),
             sources: (t['sources'] as ChatThread['sources'] | undefined) ?? {},
             errors: {},
-            scope: String(t['scope'] ?? ''),
+            scope: String(t['scope'] ?? '').toUpperCase(),
             running: false,
             createdAt: Number(t['createdAt'] ?? Date.now()),
             updatedAt: Number(t['updatedAt'] ?? Date.now()),
@@ -488,6 +490,8 @@ export function AssistantChat() {
 
   const deleteThread = useCallback(
     (threadId: string) => {
+      abortRefs.current.get(threadId)?.abort()
+      abortRefs.current.delete(threadId)
       setThreads((prev) => {
         const next = prev.filter((t) => t.id !== threadId)
         if (next.length === 0) return [freshThread()]
@@ -521,19 +525,21 @@ export function AssistantChat() {
             <SidebarTrigger aria-label="Open conversation history"
               className="grid size-10 shrink-0 place-items-center rounded-lg border border-border/70 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" />
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#173b4b] text-white">
-                <Landmark className="size-5" aria-hidden="true" />
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand text-brand-foreground">
+                <Scale className="size-5" aria-hidden="true" />
               </span>
               <div className="min-w-0">
                 <div className="truncate text-[16px] font-semibold leading-5 tracking-tight">California Law</div>
-                <div className="hidden text-xs leading-4 text-muted-foreground sm:block">Research workspace</div>
+                <div className="hidden text-xs leading-4 text-muted-foreground sm:block">Independent legal research</div>
               </div>
             </div>
-            <span aria-live="polite" className="ml-auto hidden min-w-0 max-w-[30%] truncate text-sm text-muted-foreground lg:block">
-              {current.messages.length ? current.title : ''}
-            </span>
+            <nav aria-label="Research sections" className="ml-auto hidden items-center gap-1 lg:flex">
+              <Link className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground" href="/corpus"><BookOpen className="size-4" aria-hidden="true" /> Sources</Link>
+              <Link className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground" href="/method"><FileSearch className="size-4" aria-hidden="true" /> Method</Link>
+              <button type="button" onClick={() => setKeysOpen(true)} className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"><KeyRound className="size-4" aria-hidden="true" /> Keys</button>
+            </nav>
             <button type="button" onClick={newThread}
-              className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-lg border border-border/70 px-3 py-2 text-sm font-medium transition-colors hover:bg-muted"
+              className="ml-auto lg:ml-1 inline-flex shrink-0 items-center gap-2 rounded-lg border border-border/70 px-3 py-2 text-sm font-medium transition-colors hover:bg-muted"
               aria-label="Start a new chat">
               <Plus className="size-4" aria-hidden="true" /> <span className="hidden sm:inline">New chat</span>
             </button>

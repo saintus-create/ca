@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { CartesiaError, MAX_TTS_CHARS, isSpeechConfigured, synthesizeSpeech } from '@/lib/cartesia'
+import { readJsonObject, optionalString, requiredString } from '@/lib/validate'
 import { toSpeakableText } from '@/lib/speakable'
 
 export const runtime = 'nodejs'
@@ -20,17 +21,22 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  let body: { text?: string; voiceId?: string; speed?: number; language?: string; markdown?: boolean }
-  try {
-    body = await req.json()
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 })
+  const parsed = await readJsonObject(req)
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
+  const body = parsed.value
+  const input = requiredString(body.text, 'Text', { max: MAX_TTS_CHARS })
+  const voice = optionalString(body.voiceId, 'voiceId', { max: 100 })
+  const language = optionalString(body.language, 'language', { max: 16 })
+  if (!input.ok) return NextResponse.json({ error: input.error }, { status: 400 })
+  if (!voice.ok) return NextResponse.json({ error: voice.error }, { status: 400 })
+  if (!language.ok) return NextResponse.json({ error: language.error }, { status: 400 })
+  if (body.speed !== undefined && (typeof body.speed !== 'number' || !Number.isFinite(body.speed) || body.speed < 0.6 || body.speed > 1.5)) {
+    return NextResponse.json({ error: 'Speed must be between 0.6 and 1.5.' }, { status: 400 })
   }
-
-  const raw = (body.text || '').trim()
-  if (!raw) {
-    return NextResponse.json({ error: 'Text is required.' }, { status: 400 })
+  if (body.markdown !== undefined && typeof body.markdown !== 'boolean') {
+    return NextResponse.json({ error: 'markdown must be a boolean.' }, { status: 400 })
   }
+  const raw = input.value
 
   // Answers arrive as markdown; speak the words, not the syntax.
   const text = body.markdown === false ? raw : toSpeakableText(raw, { maxChars: MAX_TTS_CHARS })
@@ -42,9 +48,9 @@ export async function POST(req: NextRequest) {
   try {
     const upstream = await synthesizeSpeech({
       text,
-      voiceId: body.voiceId,
-      speed: body.speed,
-      language: body.language,
+      voiceId: voice.value,
+      speed: typeof body.speed === 'number' ? body.speed : undefined,
+      language: language.value,
     })
 
     // Pipe Cartesia's stream straight through: the first words start playing

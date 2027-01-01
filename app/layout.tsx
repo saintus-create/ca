@@ -13,10 +13,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://causgov.vercel.app"),
-  title: "California Legislative Information",
+  title: { default: "California Law", template: "%s | California Law" },
   description: "The California codes, the Rules of Court and the Judicial Council forms, with answers cited to the section.",
   openGraph: {
-    title: "California Legislative Information",
+    title: "California Law",
     description: "The California codes, the Rules of Court and the Judicial Council forms, with answers cited to the section.",
     type: "website",
   },

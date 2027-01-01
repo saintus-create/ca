@@ -491,6 +491,8 @@ async function main() {
     env: {
       ...process.env,
       SARVAM_API_KEY: 'sk_test_sarvam',
+      CA_ENABLE_SHARED_KEYS: 'true',
+      CA_LIVE_STATUTES: 'false',
       SARVAM_BASE_URL: `http://127.0.0.1:${SARVAM_PORT}/v1`,
       FIRECRAWL_API_KEY: 'fc_test_key',
       FIRECRAWL_BASE_URL: `http://127.0.0.1:${FIRECRAWL_PORT}`,
@@ -676,6 +678,15 @@ async function main() {
     await fetch(`http://127.0.0.1:${SARVAM_PORT}/__mode?mode=ok`)
 
     // ---------------------------------------------------------------------
+    section('Credential and input boundaries')
+    const mismatched = await postJson('/api/check-key', { apiKey: 'sk-or-test', provider: 'sarvam' })
+    check('misrouted provider key rejected', mismatched.status === 400)
+    const wrongType = await postJson('/api/check-key', { apiKey: { secret: 'invalid' } })
+    check('non-string credential rejected', wrongType.status === 400)
+    const checked = await postJson('/api/check-key', { apiKey: 'smoke-test', provider: 'sarvam' })
+    const checkBody = await checked.json()
+    check('provider key check uses selected adapter', checked.status === 200 && checkBody.provider === 'sarvam' && checkBody.ok === true)
+
     section('Voice')
     const voices = await fetch(`${APP}/api/voice/voices`)
     const voicesBody = await voices.json()
@@ -788,6 +799,8 @@ async function main() {
     })
     check('malformed body rejected', badJson.status === 400, String(badJson.status))
 
+    const invalidText = await postJson('/api/voice/tts', { text: 5 })
+    check('non-string speech text rejected', invalidText.status === 400)
     const emptyText = await postJson('/api/voice/tts', { text: '   ' })
     check('empty text rejected', emptyText.status === 400, String(emptyText.status))
   } finally {
