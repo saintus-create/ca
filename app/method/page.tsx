@@ -7,6 +7,7 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
+import { MaterialDocument } from '@/components/material-document'
 import { CODE_NAMES } from '@/lib/query-language'
 // Aggregate the shipped corpus manifest so the page never drifts from the data.
 import manifestData from '@/public/corpus/manifest.json'
@@ -77,22 +78,21 @@ export default function MethodPage() {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <SiteHeader />
-      <main className="px-6 py-16 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-3xl">
-          <h1 className="text-3xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-4xl">
+      <MaterialDocument>
+          <h1 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             Research method
           </h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+          <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
             Research uses a bundled corpus, official statutory retrieval when available, and a retrieval
             pipeline that is deterministic and inspectable. This page describes both, and the rules
             the assistant is held to.
           </p>
 
           <section className="mt-12">
-            <h2 className="text-xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
+            <h2 className="text-xl font-medium tracking-tight text-foreground">
               The corpus
             </h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+            <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
               {totalRows.toLocaleString()} records across {datasets.length} datasets, cleaned from
               official and mirror sources: the California codes and the Constitution ({lawCodes}{' '}
               codes, full section text with legislative history), the Rules of Court, the Rules of
@@ -107,17 +107,17 @@ export default function MethodPage() {
                 if (!rows) return null
                 return (
                   <li key={prefix} className="flex items-baseline justify-between gap-4 py-2.5">
-                    <span className="text-[14.5px] text-neutral-700 dark:text-neutral-300">{label}</span>
-                    <span className="text-[13.5px] tabular-nums text-neutral-500 dark:text-neutral-500">
+                    <span className="text-[14.5px] text-muted-foreground">{label}</span>
+                    <span className="text-[13.5px] tabular-nums text-muted-foreground">
                       {rows.toLocaleString()} records
                     </span>
                   </li>
                 )
               })}
             </ul>
-            <p className="mt-4 text-[13.5px] leading-relaxed text-neutral-500 dark:text-neutral-500">
+            <p className="mt-4 text-[13.5px] leading-relaxed text-muted-foreground">
               Browse the datasets yourself in the{' '}
-              <Link href="/corpus" className="underline underline-offset-2 hover:text-neutral-800 dark:hover:text-neutral-200">
+              <Link href="/corpus" className="underline underline-offset-2 hover:text-foreground">
                 corpus browser
               </Link>
               . Code abbreviations used throughout: {Object.entries(CODE_NAMES)
@@ -129,27 +129,27 @@ export default function MethodPage() {
           </section>
 
           <section className="mt-12">
-            <h2 className="text-xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
+            <h2 className="text-xl font-medium tracking-tight text-foreground">
               The retrieval pipeline
             </h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+            <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
               Retrieval is treated as a search-engine problem, not a single lookup. For a fixed
               corpus and query the ranking is reproducible, and the stages below run in order:
             </p>
             <ol className="mt-5 space-y-4">
               {PIPELINE_STAGES.map(([title, body], i) => (
                 <li key={title} className="flex gap-3">
-                  <span className="mt-0.5 text-[13px] font-medium tabular-nums text-neutral-400 dark:text-neutral-600">
+                  <span className="mt-0.5 text-[13px] font-medium tabular-nums text-muted-foreground">
                     {i + 1}.
                   </span>
                   <div>
-                    <p className="text-[14.5px] font-medium text-neutral-800 dark:text-neutral-200">{title}</p>
-                    <p className="mt-1 text-[14px] leading-relaxed text-neutral-600 dark:text-neutral-400">{body}</p>
+                    <p className="text-[14.5px] font-medium text-foreground">{title}</p>
+                    <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{body}</p>
                   </div>
                 </li>
               ))}
             </ol>
-            <p className="mt-5 text-[13.5px] leading-relaxed text-neutral-500 dark:text-neutral-500">
+            <p className="mt-5 text-[13.5px] leading-relaxed text-muted-foreground">
               Optional stages activate only when configured: dense-embedding fusion (any
               OpenAI-compatible embeddings endpoint) and LLM reranking. Neither is required; the
               deterministic pipeline is the default.
@@ -157,24 +157,24 @@ export default function MethodPage() {
           </section>
 
           <section className="mt-12">
-            <h2 className="text-xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
+            <h2 className="text-xl font-medium tracking-tight text-foreground">
               What the assistant can reach
             </h2>
             <ul className="mt-5 divide-y divide-neutral-200 dark:divide-neutral-800">
               {TOOLS.map(([name, body]) => (
                 <li key={name} className="py-3">
-                  <p className="text-[14.5px] font-medium text-neutral-800 dark:text-neutral-200">{name}</p>
-                  <p className="mt-1 text-[14px] leading-relaxed text-neutral-600 dark:text-neutral-400">{body}</p>
+                  <p className="text-[14.5px] font-medium text-foreground">{name}</p>
+                  <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">{body}</p>
                 </li>
               ))}
             </ul>
           </section>
 
           <section className="mt-12">
-            <h2 className="text-xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
+            <h2 className="text-xl font-medium tracking-tight text-foreground">
               The honesty rules
             </h2>
-            <ul className="mt-4 list-disc space-y-2 pl-5 text-[14.5px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+            <ul className="mt-4 list-disc space-y-2 pl-5 text-[14.5px] leading-relaxed text-muted-foreground">
               <li>Never fabricate a statute, bill, rule, form, case, or quotation. A citation must come from the retrieved material or the model&apos;s actual knowledge, and uncertainty is stated plainly.</li>
               <li>Statutory text beats recollection. The operative language is quoted, and every substantive claim carries its section.</li>
               <li>Case annotations are summaries of decisions, not the law itself, and are labelled as pointers.</li>
@@ -185,17 +185,16 @@ export default function MethodPage() {
           </section>
 
           <section className="mt-12 border-t border-neutral-200 pt-6 dark:border-neutral-800">
-            <p className="text-[13.5px] leading-relaxed text-neutral-500 dark:text-neutral-500">
+            <p className="text-[13.5px] leading-relaxed text-muted-foreground">
               The language models behind the assistant are interchangeable; every one of them is
-              checked live on the{' '}
-              <Link href="/status" className="underline underline-offset-2 hover:text-neutral-800 dark:hover:text-neutral-200">
+              listed on the{' '}
+              <Link href="/status" className="underline underline-offset-2 hover:text-foreground">
                 provider status
               </Link>{' '}
-              page. With no key configured at all, the site still answers from the corpus.
+              page, which reports configuration, not verified availability. With no key configured, the site returns corpus records.
             </p>
           </section>
-        </div>
-      </main>
+      </MaterialDocument>
       <SiteFooter />
     </div>
   )

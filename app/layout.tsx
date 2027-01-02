@@ -8,7 +8,8 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/public-sans";
 import "@fontsource/source-serif-4/400.css";
 import "@fontsource/source-serif-4/400-italic.css";
-import { ThemeProvider } from "next-themes";
+import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
+import { MaterialTheme } from "@/components/material-theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -34,9 +35,10 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="font-sans antialiased">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <InitColorSchemeScript attribute="class" defaultMode="system" modeStorageKey="theme" />
+        <MaterialTheme>
           {children}
-        </ThemeProvider>
+        </MaterialTheme>
       </body>
     </html>
   );

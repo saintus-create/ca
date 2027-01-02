@@ -11,6 +11,7 @@ import { Metadata } from 'next'
 import Script from 'next/script'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
+import { MaterialDocument } from '@/components/material-document'
 
 const CSE_CX = '01a6d23c953194451'
 
@@ -23,8 +24,7 @@ export default function SearchPage() {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <SiteHeader />
-      <main className="px-6 py-16 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-3xl">
+      <MaterialDocument>
           <h1 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             Search the web
           </h1>
@@ -33,8 +33,7 @@ export default function SearchPage() {
             assistant on the home page, which searches the codes directly.
           </p>
           <div className="gcse-search mt-10" />
-        </div>
-      </main>
+      </MaterialDocument>
       <Script
         async
         src={`https://cse.google.com/cse.js?cx=${CSE_CX}`}

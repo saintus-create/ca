@@ -7,25 +7,8 @@
 // sent as a header with each request, and used for that request alone.
 
 import { useEffect, useState } from 'react'
-import { KeyRound } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { Alert, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, MenuItem, Stack, TextField } from '@mui/material'
+import CloseIcon from '@mui/icons-material/Close'
 import {
   readCloudflareAccount,
   readFirecrawlKey,
@@ -124,153 +107,39 @@ export function ApiKeyDialog({ open, onOpenChange, onSaved }: ApiKeyDialogProps)
     setLlmKey('')
     setProvider('')
     setFirecrawlKey('')
+    setAccountId('')
+    setTestResult(null)
     onSaved?.()
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[480px]">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-[15px]">
-            <KeyRound className="size-4 text-citation" />
-            API keys
-          </DialogTitle>
-          <DialogDescription className="text-[13px] leading-[1.6]">
-            Saved in this browser and sent with each request. Nothing is written to the server, so
-            this works on a deployment with no keys configured.
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-4 py-1">
-          <div className="space-y-1.5">
-            <Label htmlFor="llm-provider" className="text-[12.5px]">
-              Provider
-            </Label>
-            <Select
-              value={provider || 'sarvam'}
-              onValueChange={(value) => {
-                setProvider(value as BrowserProvider)
-                setTestResult(null)
-              }}
-            >
-              <SelectTrigger id="llm-provider" className="w-full">
-                <SelectValue placeholder="Sarvam AI" />
-              </SelectTrigger>
-              <SelectContent>
-                {PROVIDERS.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {provider === 'cloudflare' && (
-            <div className="space-y-1.5">
-              <Label htmlFor="cf-account" className="text-[12.5px]">
-                Cloudflare account ID
-              </Label>
-              <Input
-                id="cf-account"
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="94271e3283e12efb56b539b2397e8e9a"
-                value={accountId}
-                onChange={(event) => {
-                  setAccountId(event.target.value)
-                  setTestResult(null)
-                }}
-              />
-              <p className="text-[11.5px] leading-[1.5] text-muted-foreground">
-                From the Workers AI dashboard. The model must support tool calling, which the
-                research agent needs to search the corpus.
-              </p>
-            </div>
-          )}
-
-          <div className="space-y-1.5">
-            <Label htmlFor="llm-key" className="text-[12.5px]">
-              Language model key
-            </Label>
-            <Input
-              id="llm-key"
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="sk_..."
-              value={llmKey}
-              onChange={(event) => {
-                const value = event.target.value
-                setLlmKey(value)
-                setTestResult(null)
-                // A Cloudflare token is not a Sarvam key; pick the provider from
-                // the key so it cannot be sent to the wrong service.
-                if (value.trim().startsWith('cfat_')) setProvider('cloudflare')
-                else if (value.trim().startsWith('sk-ant-')) setProvider('anthropic')
-                else if (value.trim().startsWith('sk-or-')) setProvider('openrouter')
-                else if (value.trim().startsWith('vck_')) setProvider('vercel')
-              }}
-            />
-            <p className="text-[11.5px] leading-[1.5] text-muted-foreground">
-              Select the service that issued your key. Vercel AI Gateway keys beginning with vck_ are
-              detected automatically. With no key at all, the app answers through
-              the free keyless engine and the corpus.
-            </p>
-            {testResult && (
-              <p
-                role="status"
-                className={`text-[11.5px] leading-[1.5] ${testResult.ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}
-              >
-                {testResult.message}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="firecrawl-key" className="text-[12.5px]">
-              Firecrawl key <span className="text-muted-foreground">(optional)</span>
-            </Label>
-            <Input
-              id="firecrawl-key"
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="fc-..."
-              value={firecrawlKey}
-              onChange={(event) => setFirecrawlKey(event.target.value)}
-            />
-            <p className="text-[11.5px] leading-[1.5] text-muted-foreground">
-              Only needed for live web search. California law search works without it.
-            </p>
-          </div>
-
-          <p className="rounded-lg border border-border/70 bg-muted/40 px-3 py-2 text-[11.5px] leading-[1.5] text-muted-foreground">
-            A key kept in a browser is readable by anything else running in that browser. That is
-            fine on your own machine; on a shared or public deployment, set the key in the
-            environment instead.
-          </p>
-        </div>
-
-        <DialogFooter className="gap-2 sm:justify-between">
-          <div className="flex gap-2">
-            <Button type="button" variant="ghost" onClick={clear} className="text-muted-foreground">
-              Clear
-            </Button>
-            <Button type="button" variant="secondary" onClick={testKey} disabled={testing}>
-              {testing ? 'Testing…' : 'Test key'}
-            </Button>
-          </div>
-          <div className="flex gap-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button type="button" onClick={save}>
-              Save
-            </Button>
-          </div>
-        </DialogFooter>
+    <Dialog open={open} onClose={()=>onOpenChange(false)} fullWidth maxWidth="sm" aria-labelledby="api-keys-title">
+      <DialogTitle sx={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><span id="api-keys-title">API keys</span><IconButton aria-label="Close API keys" onClick={()=>onOpenChange(false)}><CloseIcon/></IconButton></DialogTitle>
+      <DialogContent dividers>
+        <Stack spacing={2.5}>
+          <DialogContentText>Keys are saved in this browser and sent with each request. Corpus research works without an AI key.</DialogContentText>
+          <TextField select label="Provider" id="llm-provider" value={provider||'sarvam'} onChange={e=>{setProvider(e.target.value as BrowserProvider);setTestResult(null)}} fullWidth>
+            {PROVIDERS.map(option=><MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>)}
+          </TextField>
+          {provider==='cloudflare'&&<TextField label="Cloudflare account ID" id="cf-account" autoComplete="off" value={accountId} onChange={e=>{setAccountId(e.target.value);setTestResult(null)}} helperText="From the Workers AI dashboard; select a tool-capable model." fullWidth/>}
+          <TextField label="Language model key" id="llm-key" type="password" autoComplete="off" value={llmKey} onChange={e=>{
+            const value=e.target.value;setLlmKey(value);setTestResult(null);
+            if(value.trim().startsWith('cfat_'))setProvider('cloudflare')
+            else if(value.trim().startsWith('sk-ant-'))setProvider('anthropic')
+            else if(value.trim().startsWith('sk-or-'))setProvider('openrouter')
+            else if(value.trim().startsWith('vck_'))setProvider('vercel')
+          }} helperText="Select the provider that issued your key. Recognized key prefixes are detected automatically." fullWidth/>
+          {testResult&&<Alert severity={testResult.ok?'success':'error'} role="status">{testResult.message}</Alert>}
+          <TextField label="Firecrawl key (optional)" id="firecrawl-key" type="password" autoComplete="off" value={firecrawlKey} onChange={e=>setFirecrawlKey(e.target.value)} helperText="Only needed for live web search." fullWidth/>
+          <Alert severity="info" variant="outlined">Browser-stored keys are accessible to scripts running on this site. Use your own trusted device. Shared server credentials should be configured by the operator with appropriate access controls.</Alert>
+        </Stack>
       </DialogContent>
+      <DialogActions sx={{flexWrap:'wrap',gap:1}}>
+        <Button color="inherit" onClick={clear}>Clear</Button>
+        <Button variant="outlined" onClick={testKey} disabled={testing}>{testing?'Testing…':'Test key'}</Button>
+        <Button color="inherit" onClick={()=>onOpenChange(false)}>Cancel</Button>
+        <Button variant="contained" onClick={save}>Save</Button>
+      </DialogActions>
     </Dialog>
   )
 }

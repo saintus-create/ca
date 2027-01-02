@@ -5,6 +5,7 @@
 import { Metadata } from 'next'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
+import { MaterialDocument } from '@/components/material-document'
 
 export const metadata: Metadata = {
   title: 'Frequently asked questions, California Legislative Information',
@@ -19,19 +20,19 @@ const FAQS = [
   },
   {
     question: 'Do I need an API key?',
-    answer: 'No.',
+    answer: 'No key is needed for corpus search. A valid provider key is required for AI-generated answers on the public deployment.',
   },
   {
     question: 'Which model does it use?',
-    answer: 'Sarvam by default, with Venice as an alternative.',
+    answer: 'The configured language model provider is selectable in API keys. See provider status for configuration.',
   },
   {
     question: 'Can I trust the citations?',
-    answer: 'Citations link to the section they came from.',
+    answer: 'Read the cited authority and check the current version. A retrieved record is not proof that the law remains in force.',
   },
   {
     question: 'Is my data stored?',
-    answer: 'No. Questions are not kept.',
+    answer: 'Conversation history and any API keys you enter are stored in this browser. Requests are sent to the application and configured providers for processing.',
   },
 ]
 
@@ -39,27 +40,23 @@ export default function FaqPage() {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <SiteHeader />
-      <main>
-      <main className="px-6 py-16 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-3xl">
-          <h1 className="text-3xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-4xl">
+      <MaterialDocument>
+          <h1 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             Frequently asked questions
           </h1>
           <div className="mt-12 space-y-10">
             {FAQS.map((faq) => (
               <section key={faq.question}>
-                <h2 className="text-lg font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
+                <h2 className="text-lg font-medium tracking-tight text-foreground">
                   {faq.question}
                 </h2>
-                <p className="mt-2 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
                   {faq.answer}
                 </p>
               </section>
             ))}
           </div>
-        </div>
-      </main>
-      </main>
+      </MaterialDocument>
       <SiteFooter />
     </div>
   )

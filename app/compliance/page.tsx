@@ -8,6 +8,7 @@
 import { Metadata } from 'next'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
+import { MaterialDocument } from '@/components/material-document'
 
 export const metadata: Metadata = {
   title: 'Compliance requirements, trial court revenues, expenditures and fund balances',
@@ -95,42 +96,41 @@ export default function CompliancePage() {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <SiteHeader />
-      <main className="px-6 py-16 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-3xl">
-          <h1 className="text-3xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-4xl">
+      <MaterialDocument>
+          <h1 className="text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             Compliance requirements
           </h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+          <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
             Requirements applicable to trial court revenues, expenditures and fund
             balances, drawn from the authorities reviewed and set out at the foot of this
             page.
           </p>
 
           <section className="mt-12">
-            <h2 className="text-lg font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
+            <h2 className="text-lg font-medium tracking-tight text-foreground">
               Authorities reviewed
             </h2>
             <ul className="mt-4 space-y-2">
               {AUTHORITIES.map((authority) => (
                 <li
                   key={authority.name}
-                  className="text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400"
+                  className="text-[15px] leading-relaxed text-muted-foreground"
                 >
                   {authority.href ? (
                     <a
                       href={authority.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-neutral-900 underline underline-offset-4 dark:text-neutral-100"
+                      className="text-foreground underline underline-offset-4"
                     >
                       {authority.name}
                     </a>
                   ) : (
-                    <span className="text-neutral-900 dark:text-neutral-100">
+                    <span className="text-foreground">
                       {authority.name}
                     </span>
                   )}
-                  <span className="text-neutral-500 dark:text-neutral-500">
+                  <span className="text-muted-foreground">
                     {' '}
                     — {authority.note}
                   </span>
@@ -141,17 +141,17 @@ export default function CompliancePage() {
 
           {SECTIONS.map((section) => (
             <section key={section.id} className="mt-12">
-              <h2 className="text-lg font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
+              <h2 className="text-lg font-medium tracking-tight text-foreground">
                 {section.heading}
               </h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+              <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
                 {section.intro}
               </p>
               <ul className="mt-4 list-disc space-y-3 pl-5">
                 {section.points.map((point) => (
                   <li
                     key={point}
-                    className="text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400"
+                    className="text-[15px] leading-relaxed text-muted-foreground"
                   >
                     {point}
                   </li>
@@ -161,7 +161,7 @@ export default function CompliancePage() {
           ))}
 
           <section className="mt-12 border-t border-neutral-200 pt-6 dark:border-neutral-800">
-            <p className="text-[13.5px] leading-relaxed text-neutral-500 dark:text-neutral-500">
+            <p className="text-[13.5px] leading-relaxed text-muted-foreground">
               This page summarises published requirements for reference. It is not legal
               advice, and the manuals and statutes control over any summary. The FIN
               Manual reviewed here was the 11th edition of June 2020; the Judicial Council
@@ -169,8 +169,7 @@ export default function CompliancePage() {
               relying on a specific provision.
             </p>
           </section>
-        </div>
-      </main>
+      </MaterialDocument>
       <SiteFooter />
     </div>
   )

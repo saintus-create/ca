@@ -1,13 +1,16 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
-import { BookOpen, FileSearch, KeyRound, Scale, Plus } from 'lucide-react'
-import { Sidebar, SidebarInset, SidebarProvider, useSidebar } from '@/components/ui/sidebar'
-import { ConversationList, type ConversationEntry } from '@/components/spectrum/ai-assistants/conversation-list'
+import { AppBar, Box, Button, Divider, Drawer, IconButton, List, ListItemButton, ListItemText, Stack, Toolbar, Tooltip, Typography, useMediaQuery } from '@mui/material'
+import { useTheme } from '@mui/material/styles'
+import AddIcon from '@mui/icons-material/Add'
+import MenuOpenIcon from '@mui/icons-material/MenuOpen'
+import HistoryIcon from '@mui/icons-material/History'
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined'
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
+import { Brand, NavigationLinks, ThemeToggle, MoreMenu } from '@/components/material-navigation'
 import { ResearchRuntimeProvider } from '@/components/assistant-ui/research-runtime'
 import { Gemini } from '@/components/assistant-ui/gemini'
-import { SidebarTrigger } from '@/components/ui/sidebar'
 import type { ChatMessage, ChatMessagePart, ChatSource, ChatThread } from './types'
 import { fetchDatasets, type DatasetInfo } from '@/components/corpus/datasets'
 import { readSse, parseSseFrame } from '@/lib/sse'
@@ -143,64 +146,32 @@ function friendlyError(error: unknown): string {
 
 type ToolCallAcc = { id: string; name: string; args: Record<string, unknown>; result?: string }
 
-function ThreadList({
-  threads,
-  currentId,
-  onSelect,
-  onNew,
-  onDelete,
-}: {
+const DRAWER_WIDTH = 292
+function ThreadList({threads,currentId,onSelect,onNew,onDelete}: {
   threads: ChatThread[]
   currentId: string
   onSelect: (id: string) => void
   onNew: () => void
   onDelete: (id: string) => void
 }) {
-  // On a phone the list is a drawer. Choosing a thread or starting one has to
-  // close it: shadcn hides the sheet's own close button, and the list items are
-  // not SidebarMenuButtons, so nothing else would dismiss it and the drawer
-  // stayed over the conversation.
-  const { setOpenMobile, isMobile } = useSidebar()
-  const closeDrawer = () => {
-    if (isMobile) setOpenMobile(false)
-  }
-  const visible = threads.filter((t) => t.messages.length > 0)
-  const conversations: ConversationEntry[] = visible.map((t) => ({
-    id: t.id,
-    title: t.title,
-    group: 'Threads',
-  }))
-  return (
-    <div className="flex h-full min-h-0 flex-col px-4 pb-5 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
-      <div className="mb-8 px-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground/80">
-        Threads
-      </div>
-      {conversations.length > 0 && (
-        <ConversationList
-          className="min-h-0 flex-1 overflow-y-auto [&_svg]:hidden"
-          conversations={conversations}
-          activeId={currentId}
-          onSelect={(id) => {
-            onSelect(id)
-            closeDrawer()
-          }}
-          variant="Compact"
-        />
-      )}
-      {visible.some(t => t.id === currentId) && <button type="button" onClick={() => { if (window.confirm('Delete this locally saved conversation?')) onDelete(currentId) }} className="mt-3 rounded-md px-2 py-2 text-left text-xs text-muted-foreground hover:bg-muted hover:text-destructive">Delete selected conversation</button>}
-      <button
-        type="button"
-        onClick={() => {
-          onNew()
-          closeDrawer()
-        }}
-        className="mt-auto flex min-h-[4.75rem] w-full items-center gap-3 border-t border-border/50 px-2 pt-6 text-left text-base font-semibold tracking-[-0.015em] text-brand-ink transition-opacity hover:opacity-75 active:opacity-60  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
-      >
-        <Plus aria-hidden="true" className="size-6 shrink-0 text-brand-ink " />
-        <span>New chat</span>
-      </button>
-    </div>
-  )}
+  const visible=threads.filter(t=>t.messages.length>0)
+  return <Stack sx={{height:'100%',p:2,minHeight:0}} spacing={2}>
+    <Button variant="contained" fullWidth startIcon={<AddIcon/>} onClick={onNew}>New research</Button>
+    <Divider/>
+    <Stack direction="row" spacing={1} sx={{alignItems:'center'}}>
+      <HistoryIcon fontSize="small" color="action"/><Typography variant="overline" color="text.secondary">Research history</Typography>
+    </Stack>
+    <List component="nav" dense disablePadding sx={{overflowY:'auto',flex:1}} aria-label="Conversation history">
+      {visible.length===0 && <Typography variant="body2" color="text.secondary" sx={{px:1}}>Your saved research threads will appear here.</Typography>}
+      {visible.map(t=><ListItemButton key={t.id} selected={t.id===currentId} onClick={()=>onSelect(t.id)} sx={{borderRadius:1,mb:.5}}>
+        <ListItemText primary={t.title} slotProps={{primary:{noWrap:true}}} secondary={new Date(t.updatedAt).toLocaleDateString()} />
+      </ListItemButton>)}
+    </List>
+    {visible.some(t=>t.id===currentId)&&<Button color="error" startIcon={<DeleteOutlineIcon/>} onClick={()=>{if(window.confirm('Delete this locally saved conversation?'))onDelete(currentId)}}>Delete selected conversation</Button>}
+    <Divider/>
+    <Typography variant="caption" color="text.secondary">Conversation history is stored in this browser.</Typography>
+  </Stack>
+}
 
 export function AssistantChat() {
   const [threads, setThreads] = useState<ChatThread[]>(() => [freshThread()])
@@ -208,6 +179,10 @@ export function AssistantChat() {
   const [datasets, setDatasets] = useState<DatasetInfo[]>([])
   const [loaded, setLoaded] = useState(false)
   const [keysOpen, setKeysOpen] = useState(false)
+  const [desktopOpen,setDesktopOpen] = useState(true)
+  const [mobileOpen,setMobileOpen] = useState(false)
+  const theme=useTheme()
+  const isDesktop=useMediaQuery(theme.breakpoints.up('md'))
   const abortRefs = useRef(new Map<string, AbortController>())
   const threadsRef = useRef(threads)
 
@@ -509,41 +484,30 @@ export function AssistantChat() {
     currentId: current.id,
     onSelect: (id: string) => {
       setCurrentId(id)
+      setMobileOpen(false)
     },
-    onNew: newThread,
+    onNew: () => {newThread();setMobileOpen(false)},
     onDelete: deleteThread,
   }
 
   return (
-    <SidebarProvider defaultOpen={false} className="flex min-h-0 flex-1 flex-col [--sidebar-width:22rem] [--sidebar-width-mobile:min(92vw,24rem)]">
-      <div className="flex h-full min-h-0 w-full flex-1">
-        <Sidebar side="left" collapsible="offcanvas" className="w-[var(--sidebar-width)] border-r border-black/[0.08] dark:border-white/[0.09]">
-          <ThreadList {...sidebarProps} />
-        </Sidebar>
-        <SidebarInset className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border/60 bg-background/95 px-4 sm:px-6">
-            <SidebarTrigger aria-label="Open conversation history"
-              className="grid size-10 shrink-0 place-items-center rounded-lg border border-border/70 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" />
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand text-brand-foreground">
-                <Scale className="size-5" aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <div className="truncate text-[16px] font-semibold leading-5 tracking-tight">California Law</div>
-                <div className="hidden text-xs leading-4 text-muted-foreground sm:block">Independent legal research</div>
-              </div>
-            </div>
-            <nav aria-label="Research sections" className="ml-auto hidden items-center gap-1 lg:flex">
-              <Link className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground" href="/corpus"><BookOpen className="size-4" aria-hidden="true" /> Sources</Link>
-              <Link className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground" href="/method"><FileSearch className="size-4" aria-hidden="true" /> Method</Link>
-              <button type="button" onClick={() => setKeysOpen(true)} className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"><KeyRound className="size-4" aria-hidden="true" /> Keys</button>
-            </nav>
-            <button type="button" onClick={newThread}
-              className="ml-auto lg:ml-1 inline-flex shrink-0 items-center gap-2 rounded-lg border border-border/70 px-3 py-2 text-sm font-medium transition-colors hover:bg-muted"
-              aria-label="Start a new chat">
-              <Plus className="size-4" aria-hidden="true" /> <span className="hidden sm:inline">New chat</span>
-            </button>
-          </header>
+    <Box sx={{height:'100%',minHeight:0,display:'flex',flexDirection:'column',bgcolor:'background.default',color:'text.primary'}}>
+      <AppBar position="static" color="default" elevation={0} sx={{bgcolor:'background.paper',borderBottom:1,borderColor:'divider'}}>
+        <Toolbar sx={{gap:{xs:.5,sm:1.5},px:{xs:1,sm:3}}}>
+          <Tooltip title="Conversation history"><IconButton aria-label="Open conversation history" aria-expanded={isDesktop?desktopOpen:mobileOpen} onClick={()=>isDesktop?setDesktopOpen(!desktopOpen):setMobileOpen(true)}><MenuOpenIcon/></IconButton></Tooltip>
+          <Brand/>
+          <Box sx={{flex:1}}/>
+          <NavigationLinks/>
+          <Button startIcon={<SettingsOutlinedIcon/>} onClick={()=>setKeysOpen(true)} color="inherit" sx={{display:{xs:'none',lg:'inline-flex'}}}>API keys</Button>
+          <ThemeToggle/>
+          <MoreMenu onOpenKeys={()=>setKeysOpen(true)}/>
+          <Button variant="contained" onClick={newThread} aria-label="Start a new chat" sx={{minWidth:{xs:40,sm:100},px:{xs:1,sm:2}}}><AddIcon/><Box component="span" sx={{display:{xs:'none',sm:'inline'},ml:.5}}>New chat</Box></Button>
+        </Toolbar>
+      </AppBar>
+      <Box sx={{display:'flex',flex:1,minHeight:0,overflow:'hidden'}}>
+        {isDesktop && desktopOpen && <Drawer variant="permanent" sx={{width:DRAWER_WIDTH,flexShrink:0,'& .MuiDrawer-paper':{width:DRAWER_WIDTH,position:'relative',height:'100%',boxSizing:'border-box'}}}><ThreadList {...sidebarProps}/></Drawer>}
+        <Drawer open={!isDesktop&&mobileOpen} onClose={()=>setMobileOpen(false)} ModalProps={{keepMounted:false}} sx={{'& .MuiDrawer-paper':{width:'min(88vw,320px)'}}}><ThreadList {...sidebarProps}/></Drawer>
+        <Box sx={{display:'flex',flexDirection:'column',flex:1,minWidth:0,minHeight:0,overflow:'hidden'}}>
           <ResearchRuntimeProvider
             key={current.id}
             messages={current.messages}
@@ -561,12 +525,12 @@ export function AssistantChat() {
               }
             />
           </ResearchRuntimeProvider>
-        </SidebarInset>
-      </div>
+        </Box>
+      </Box>
       <ApiKeyDialog
         open={keysOpen}
         onOpenChange={setKeysOpen}
       />
-    </SidebarProvider>
+    </Box>
   )
 }

@@ -1,35 +1,5 @@
-
-/* Neue Haas Grotesk Display Pro — the interface typeface. */
-@font-face {
-  font-family: "Neue Haas Grotesk Display Pro";
-  src: url("/fonts/NeueHaasDisplayRoman.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Neue Haas Grotesk Display Pro";
-  src: url("/fonts/NeueHaasDisplayLight.ttf") format("truetype");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Neue Haas Grotesk Display Pro";
-  src: url("/fonts/NeueHaasDisplayMedium.ttf") format("truetype");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Neue Haas Grotesk Display Pro";
-  src: url("/fonts/NeueHaasDisplayBold.ttf") format("truetype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------------------------------------------------------------------------
    Typography tokens
@@ -45,7 +15,7 @@
   --font-body: "Public Sans Variable", "Public Sans", ui-sans-serif, system-ui,
     -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   /* Display: headings and the interface chrome only. */
-  --font-display: "Neue Haas Grotesk Display Pro", "Public Sans Variable", "Public Sans", ui-sans-serif, system-ui,
+  --font-display: "Public Sans Variable", "Public Sans", ui-sans-serif, system-ui,
     -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-sans: var(--font-display);
   --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -67,8 +37,8 @@
 
 /* Design-system colour tokens. Higher-contrast muted text and borders. */
 @theme {
-  --color-background: hsl(0 0% 100%);
-  --color-foreground: hsl(240 10% 3.9%);
+  --color-background: #f7f8fa;
+  --color-foreground: #182438;
   --color-card: hsl(0 0% 100%);
   --color-card-foreground: hsl(240 10% 3.9%);
   --color-popover: hsl(0 0% 100%);
@@ -125,9 +95,9 @@
     --color-sidebar-accent-foreground: hsl(0 0% 98%);
     --color-sidebar-border: hsl(240 4% 28%);
     --color-sidebar-ring: hsl(240 4.9% 83.9%);
-    --color-background: hsl(240 10% 3.9%);
-    --color-foreground: hsl(0 0% 98%);
-    --color-card: hsl(240 10% 3.9%);
+    --color-background: #111721;
+    --color-foreground: #f0f4fa;
+    --color-card: #1b2432;
     --color-card-foreground: hsl(0 0% 98%);
     --color-popover: hsl(240 10% 3.9%);
     --color-popover-foreground: hsl(0 0% 98%);

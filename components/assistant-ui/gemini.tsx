@@ -13,43 +13,30 @@ import {
   useAuiState,
 } from "@assistant-ui/react";
 import {
-  ArrowUpIcon,
   ArrowUpRight,
   Scale,
   ShieldCheck,
   BookOpen,
   CheckIcon,
-  ChevronDown,
   FileSearch,
   Globe2,
   Search,
   CopyIcon,
   Lightbulb,
-  KeyRound,
   Mic,
   PencilIcon,
   PenLine,
-  PlusIcon,
   RefreshCwIcon,
-  Telescope,
   XIcon,
 } from "lucide-react";
 import { type FC, useRef, useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Card, CardActionArea, CardContent, Chip, Container, Divider, FormControl, IconButton, MenuItem, Paper, Stack, TextField, Tooltip, Typography, TextareaAutosize } from "@mui/material";
+import { styled } from "@mui/material/styles";
+import SendIcon from "@mui/icons-material/Send";
+import StopIcon from "@mui/icons-material/Stop";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useAttachmentSrc } from "@/hooks/use-attachment-src";
 import { MarkdownText } from "@/components/assistant-ui/markdown-text";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-
 export const Gemini: FC<{
   onOpenKeys?: () => void;
   datasets?: Array<{ code: string; name: string; group: string }>;
@@ -57,46 +44,44 @@ export const Gemini: FC<{
   onScopeChange?: (scope: string) => void;
 }> = ({ onOpenKeys, datasets = [], scope = "", onScopeChange }) => {
   return (
-      <ThreadPrimitive.Root className="flex h-full flex-col overflow-hidden bg-background text-foreground">
-        <AuiIf condition={(s) => s.thread.messages.length === 0}>
-          <div className="min-h-0 grow overflow-y-auto px-4 py-7 sm:px-8 sm:py-12">
-            <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center">
-              <div className="mb-6">
-                <Badge variant="outline" className="mb-4 border-border text-brand-ink"><Scale aria-hidden="true" /> Independent California legal research</Badge>
-                <h2 className="max-w-2xl font-serif text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Start with the law.</h2>
-                <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground">
-                  Find the governing authority, read its text, compare related provisions and trace every answer back to its sources.
-                </p>
-              </div>
-              <Composer onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} />
-              <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-ink" aria-hidden="true" /> Research results are cited; bundled texts are not a guarantee of current law. This is not legal advice.</p>
-              <Suggestions />
-              <div className="mt-6 flex flex-wrap gap-2 border-t border-border pt-4">
-                <Button variant="ghost" size="sm" asChild><a href="/corpus"><BookOpen aria-hidden="true" /> Source library <ArrowUpRight aria-hidden="true" /></a></Button>
-                <Button variant="ghost" size="sm" asChild><a href="/method"><FileSearch aria-hidden="true" /> Research method <ArrowUpRight aria-hidden="true" /></a></Button>
-                <Button variant="ghost" size="sm" onClick={onOpenKeys}><KeyRound aria-hidden="true" /> API keys</Button>
-              </div>
-            </div>
-          </div>
-        </AuiIf>
-
-        <AuiIf condition={(s) => s.thread.messages.length > 0}>
-          <div className="relative flex min-h-0 grow flex-col">
-            <ThreadPrimitive.Viewport className="relative flex min-h-0 grow flex-col overflow-y-auto overscroll-contain scroll-smooth px-0 pt-8 pb-4">
-              <ThreadPrimitive.Messages components={{ Message: ChatMessage }} />
-            </ThreadPrimitive.Viewport>
-            <ThreadPrimitive.ScrollToBottom className="absolute bottom-4 left-1/2 z-30 grid size-10 -translate-x-1/2 place-items-center rounded-full border border-border/70 bg-background/90 text-brand-ink shadow-lg backdrop-blur-xl transition hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-ink" aria-label="Scroll to latest message">
-              <ChevronDown className="size-5" />
-            </ThreadPrimitive.ScrollToBottom>
-          </div>
-          <div className="relative z-20 flex w-full shrink-0 flex-col items-center gap-2 border-t border-border/35 bg-background/78 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-12px_32px_rgba(0,0,0,0.035)] backdrop-blur-2xl supports-[backdrop-filter]:bg-background/68">
-            <Composer onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} />
-            <p className="text-center text-[11px] leading-4 text-muted-foreground/75">
-              Not legal advice. Check the cited section before relying on it.
-            </p>
-          </div>
-        </AuiIf>
-      </ThreadPrimitive.Root>
+    <ThreadPrimitive.Root className="flex h-full min-h-0 flex-col overflow-hidden" style={{background:'var(--mui-palette-background-default)',color:'var(--mui-palette-text-primary)'}}>
+      <AuiIf condition={(s) => s.thread.messages.length === 0}>
+        <Box sx={{flex:1,minHeight:0,overflowY:'auto',py:{xs:4,md:6}}}>
+          <Container maxWidth="md">
+            <Stack spacing={3}>
+              <Box>
+                <Chip icon={<Scale size={18}/>} label="Independent California legal research" color="primary" variant="outlined" sx={{mb:2}}/>
+                <Typography component="h2" variant="h4" sx={{fontSize:{xs:'2rem',md:'2.65rem'},letterSpacing:'-.035em'}}>Start with the law.</Typography>
+                <Typography variant="body1" color="text.secondary" sx={{mt:1,maxWidth:640}}>Find the governing authority, read its text, compare related provisions and trace every answer back to its sources.</Typography>
+              </Box>
+              <Composer onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange}/>
+              <Stack direction="row" spacing={1} sx={{alignItems:'flex-start'}}><ShieldCheck size={19} aria-hidden="true"/><Typography variant="caption" color="text.secondary">Research results are cited. Bundled texts do not guarantee current law. This is not legal advice.</Typography></Stack>
+              <Suggestions/>
+              <Divider/>
+              <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap:'wrap'}}>
+                <Button href="/corpus" startIcon={<BookOpen size={17}/>} endIcon={<ArrowUpRight size={15}/>}>Source library</Button>
+                <Button href="/method" startIcon={<FileSearch size={17}/>}>Research method</Button>
+                <Button onClick={onOpenKeys}>API keys</Button>
+              </Stack>
+            </Stack>
+          </Container>
+        </Box>
+      </AuiIf>
+      <AuiIf condition={(s) => s.thread.messages.length > 0}>
+        <Box sx={{position:'relative',display:'flex',flexDirection:'column',flex:1,minHeight:0}}>
+          <ThreadPrimitive.Viewport className="relative flex min-h-0 grow flex-col overflow-y-auto overscroll-contain scroll-smooth pt-6 pb-4">
+            <ThreadPrimitive.Messages components={{Message:ChatMessage}}/>
+          </ThreadPrimitive.Viewport>
+          <ThreadPrimitive.ScrollToBottom asChild>
+            <IconButton aria-label="Scroll to latest message" sx={{position:'absolute',bottom:16,left:'50%',transform:'translateX(-50%)',bgcolor:'background.paper',border:1,borderColor:'divider',boxShadow:1}}><ExpandMoreIcon/></IconButton>
+          </ThreadPrimitive.ScrollToBottom>
+        </Box>
+        <Paper square sx={{borderTop:1,borderColor:'divider',p:2}}>
+          <Container maxWidth="md" disableGutters><Composer compact onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange}/>
+          <Typography variant="caption" component="p" align="center" color="text.secondary" sx={{mt:1}}>Not legal advice. Check the cited section before relying on it.</Typography></Container>
+        </Paper>
+      </AuiIf>
+    </ThreadPrimitive.Root>
   );
 };
 
@@ -111,161 +96,69 @@ const SUGGESTIONS = [
 
 const Suggestions: FC = () => {
   const aui = useAui();
-  return (
-    <div className="mt-8">
-      <h3 className="mb-3 text-sm font-semibold">Explore by research task</h3>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {SUGGESTIONS.map(({ Icon, title, label }) => (
-          <Button key={title} type="button" variant="outline"
-            onClick={() => { aui.composer().setText(label); aui.composer().send(); }}
-            className="h-auto min-h-24 justify-start gap-3 whitespace-normal rounded-xl p-4 text-left hover:border-ring">
-            <Icon className="size-5 shrink-0 self-start text-brand-ink" aria-hidden="true" />
-            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{title}</span><span className="mt-1 block text-xs font-normal leading-relaxed text-muted-foreground">{label}</span></span>
-            <ArrowUpRight className="size-4 shrink-0 self-start text-muted-foreground" aria-hidden="true" />
-          </Button>
-        ))}
-      </div>
-    </div>
-  );
+  return <Box>
+    <Typography variant="subtitle2" component="h3" sx={{mb:1.5}}>Explore by research task</Typography>
+    <Box sx={{display:'grid',gridTemplateColumns:{xs:'1fr',sm:'repeat(2,minmax(0,1fr))'},gap:2}}>
+      {SUGGESTIONS.map(({Icon,title,label})=><Card variant="outlined" key={title}>
+        <CardActionArea onClick={()=>{aui.composer().setText(label);aui.composer().send()}} sx={{height:'100%'}}>
+          <CardContent><Stack direction="row" spacing={1.5} sx={{alignItems:'flex-start'}}>
+            <Box sx={{color:'primary.main',pt:.25}}><Icon size={21}/></Box>
+            <Box sx={{flex:1,minWidth:0}}><Typography variant="subtitle2">{title}</Typography><Typography variant="body2" color="text.secondary" sx={{mt:.5}}>{label}</Typography></Box>
+            <ArrowUpRight size={16} aria-hidden="true"/>
+          </Stack></CardContent>
+        </CardActionArea>
+      </Card>)}
+    </Box>
+  </Box>;
 };
+
+const MaterialTextarea = styled(TextareaAutosize)(({theme})=>({
+  width:'100%', resize:'none', background:'transparent', color:(theme.vars||theme).palette.text.primary, font:'inherit',
+  lineHeight:1.5, padding:'12px 8px', border:0, outline:'none', minWidth:0,
+  '&::placeholder':{color:(theme.vars||theme).palette.text.secondary,opacity:1},
+}));
 
 const Composer: FC<{
+  compact?: boolean;
   onOpenKeys?: () => void;
-  datasets?: Array<{ code: string; name: string; group: string }>;
+  datasets?: Array<{code:string;name:string;group:string}>;
   scope?: string;
-  onScopeChange?: (scope: string) => void;
-  onFocusChange?: (focused: boolean) => void;
-}> = ({ onOpenKeys, datasets = [], scope = "", onScopeChange, onFocusChange }) => {
-  return (
-    <div className="w-full max-w-3xl">
-    <ComposerPrimitive.Root className="mx-auto flex w-full max-w-3xl flex-col rounded-2xl border border-border bg-card p-2 shadow-[0_4px_18px_rgba(15,23,42,0.06)] transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/15">
-      <AuiIf condition={(s) => s.composer.attachments.length > 0}>
-        <div className="flex flex-row gap-2.5 overflow-x-auto px-1 pt-1 pb-2.5">
-          <ComposerPrimitive.Attachments
-            components={{ Attachment: GeminiAttachment }}
-          />
-        </div>
+  onScopeChange?: (scope:string)=>void;
+}> = ({compact=false,onOpenKeys,datasets=[],scope="",onScopeChange}) => {
+  return <Paper variant="outlined" sx={{p:2}}>
+    <ComposerPrimitive.Root>
+      <AuiIf condition={(s)=>s.composer.attachments.length>0}>
+        <Stack direction="row" spacing={1} sx={{overflowX:'auto'}}><ComposerPrimitive.Attachments components={{Attachment:GeminiAttachment}}/></Stack>
       </AuiIf>
-
-      <div className="flex items-end gap-1">
-        <GeminiPlusMenu onOpenKeys={onOpenKeys} datasets={datasets} scope={scope} onScopeChange={onScopeChange} />
-        <ComposerPrimitive.Input
-            rows={1}
-            placeholder="Ask about California law, a citation, or a legal issue…"
-            aria-label="Legal research question"
-            onFocus={() => onFocusChange?.(true)}
-            onBlur={() => onFocusChange?.(false)}
-            className="composer-input max-h-40 min-h-10 flex-1 resize-none rounded-xl bg-transparent px-2.5 py-2 text-base leading-[1.45] text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none"
-          />
-        <VoiceButton />
-        <GeminiSendButton />
-      </div>
+      <FormControl fullWidth sx={{'&:focus-within':{outline:'2px solid',outlineColor:'primary.main',outlineOffset:2},borderRadius:1}}>
+        <ComposerPrimitive.Input asChild aria-label="Legal research question" placeholder="Ask about California law, a citation, or a legal issue…">
+          <MaterialTextarea minRows={compact?1:3} maxRows={6}/>
+        </ComposerPrimitive.Input>
+      </FormControl>
+      <Divider sx={{my:1.5}}/>
+      <Stack direction="row" spacing={1} useFlexGap sx={{alignItems:'center',flexWrap:'wrap'}}>
+        <TextField select size="small" id="research-scope" label="Search scope" value={scope} onChange={e=>onScopeChange?.(e.target.value)} slotProps={{select:{displayEmpty:true},inputLabel:{shrink:true}}} sx={{minWidth:{xs:0,sm:220},maxWidth:{xs:'100%',sm:340},flex:{xs:'0 0 100%',sm:1}}}>
+          <MenuItem value="">All California sources</MenuItem>
+          {datasets.map(d=><MenuItem key={d.code} value={d.code.toUpperCase()}>{d.name}</MenuItem>)}
+        </TextField>
+        <Box sx={{flexGrow:1}}/><Button onClick={onOpenKeys} color="inherit" size="small" aria-label="Configure API keys">Keys</Button>
+        <VoiceButton/>
+        <GeminiSendButton/>
+      </Stack>
     </ComposerPrimitive.Root>
-    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-      <span>Scope: <strong className="font-medium text-foreground">{datasets.find(d => d.code.toUpperCase() === scope)?.name ?? (scope || "All California sources")}</strong></span>
-      {scope && <Button variant="ghost" size="sm" onClick={() => onScopeChange?.("")}>Clear scope</Button>}
-    </div>
-    </div>
-  );
+  </Paper>;
 };
 
-// Real destinations only: the Google tool rows the example ships with do not
-// exist in this app.
-const APP_LINKS = [
-  { id: "corpus", label: "Codes & sources", Icon: Telescope, href: "/corpus" },
-];
-
-const GeminiPlusMenu: FC<{
-  onOpenKeys?: () => void;
-  datasets?: Array<{ code: string; name: string; group: string }>;
-  scope?: string;
-  onScopeChange?: (scope: string) => void;
-}> = ({ onOpenKeys, datasets = [], scope = "", onScopeChange }) => {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Research options and source scope"
-          className="size-9 shrink-0 rounded-full text-muted-foreground transition-colors hover:bg-muted/65 hover:text-foreground"
-        >
-          <PlusIcon width={20} height={20} />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" side="bottom" className="min-w-56">
-        {APP_LINKS.map(({ id, label, Icon, href }) => (
-          <DropdownMenuItem key={id} asChild>
-            <a href={href}>
-              <Icon className="size-4" />
-              {label}
-            </a>
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        {/* Scoping the search to one code was lost when the old thread view
-            went; it lives here now. */}
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <BookOpen className="size-4" />
-            Search scope
-            <span className="text-muted-foreground ml-auto text-xs">
-              {scope || "All"}
-            </span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
-            <DropdownMenuItem onSelect={() => onScopeChange?.("")}>
-              <CheckIcon className={scope ? "size-4 opacity-0" : "size-4"} />
-              All California law
-            </DropdownMenuItem>
-            {datasets.map((dataset) => (
-              <DropdownMenuItem
-                key={dataset.code}
-                onSelect={() => onScopeChange?.(dataset.code.toUpperCase())}
-              >
-                <CheckIcon className={scope === dataset.code.toUpperCase() ? "size-4" : "size-4 opacity-0"} />
-                {dataset.name}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => onOpenKeys?.()}>
-          <KeyRound className="size-4" />
-          API keys
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-};
-
-const sendBtnClass =
-  "flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground transition-[background-color,box-shadow,transform] hover:bg-brand/90 active:scale-95";
-
-const GeminiSendButton: FC = () => {
-  return (
-    <>
-      <AuiIf condition={(s) => !s.thread.isRunning && !s.composer.isEmpty}>
-        <ComposerPrimitive.Send
-          aria-label="Send message"
-          className={`${sendBtnClass} disabled:bg-muted disabled:text-muted-foreground`}
-        >
-          <ArrowUpIcon width={20} height={20} />
-        </ComposerPrimitive.Send>
-      </AuiIf>
-      <AuiIf condition={(s) => s.thread.isRunning}>
-        <ComposerPrimitive.Cancel
-          aria-label="Stop generating"
-          className={sendBtnClass}
-        >
-          <span className="size-3 rounded-[3px] bg-current" />
-        </ComposerPrimitive.Cancel>
-      </AuiIf>
-    </>
-  );
-};
-
+const GeminiSendButton: FC = () => (
+  <>
+    <AuiIf condition={s=>!s.thread.isRunning}>
+      <ComposerPrimitive.Send asChild><Button variant="contained" aria-label="Send message" endIcon={<SendIcon fontSize="small"/>}>Research</Button></ComposerPrimitive.Send>
+    </AuiIf>
+    <AuiIf condition={s=>s.thread.isRunning}>
+      <ComposerPrimitive.Cancel asChild><Button variant="outlined" aria-label="Stop generating" endIcon={<StopIcon/>}>Stop</Button></ComposerPrimitive.Cancel>
+    </AuiIf>
+  </>
+);
 
 // Dictation through the browser's own speech recognition, writing the
 // transcript into the composer. No key and no server round trip.
@@ -329,22 +222,11 @@ const VoiceButton: FC = () => {
   };
 
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      aria-label={listening ? "Stop dictation" : "Dictate"}
-      aria-pressed={listening}
-      onClick={toggle}
-      className={`size-9 shrink-0 rounded-full text-muted-foreground hover:text-foreground ${listening ? "bg-muted text-foreground" : ""}`}
-    >
-      <Mic width={20} height={20} />
-    </Button>
+    <Tooltip title={listening?"Stop dictation":"Dictate"}><IconButton type="button" aria-label={listening?"Stop dictation":"Dictate"} aria-pressed={listening} onClick={toggle} color={listening?"primary":"default"}><Mic size={20}/></IconButton></Tooltip>
   );
 };
 
-const actionBtnClass =
-  "flex size-8 items-center justify-center rounded-full border border-transparent text-muted-foreground/75 transition-[background-color,border-color,color] duration-150 hover:border-border/45 hover:bg-background/75 hover:text-foreground hover:shadow-sm focus-visible:border-border/50 focus-visible:bg-background/80";
+
 
 const ChatMessage: FC = () => {
   return (
@@ -352,22 +234,22 @@ const ChatMessage: FC = () => {
       <AuiIf condition={(s) => s.message.role === "user"}>
         <div className="flex items-center justify-end gap-1">
           <ActionBarPrimitive.Root className="flex items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 group-focus-within/message:opacity-100 group-hover/message:opacity-100">
-            <ActionBarPrimitive.Copy aria-label="Copy message" className={actionBtnClass}>
+            <ActionBarPrimitive.Copy asChild><IconButton size="small" aria-label="Copy message">
               <CopyIcon width={16} height={16} />
-            </ActionBarPrimitive.Copy>
-            <ActionBarPrimitive.Edit aria-label="Edit question" className={actionBtnClass}>
+            </IconButton></ActionBarPrimitive.Copy>
+            <ActionBarPrimitive.Edit asChild><IconButton size="small" aria-label="Edit question">
               <PencilIcon width={16} height={16} />
-            </ActionBarPrimitive.Edit>
+            </IconButton></ActionBarPrimitive.Edit>
           </ActionBarPrimitive.Root>
-          <div className="max-w-[82%] rounded-3xl border border-border/65 bg-muted/65 px-5 py-3 wrap-break-word text-foreground">
+          <Paper variant="outlined" sx={{maxWidth:"82%",px:2.5,py:1.5,overflowWrap:"anywhere"}}>
             <MessagePrimitive.Parts components={{ Text: MarkdownText }} />
-          </div>
+          </Paper>
         </div>
       </AuiIf>
 
       <AuiIf condition={(s) => s.message.role === "assistant"}>
-        <div className="flex flex-col">
-          <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><span className="grid size-7 place-items-center rounded-md bg-brand text-brand-foreground"><Scale className="size-4" aria-hidden="true" /></span>California Law research</div>
+        <Paper variant="outlined" sx={{p:{xs:2,sm:3}}}>
+          <Stack direction="row" spacing={1} sx={{alignItems:'center',mb:2}}><Scale size={20} aria-hidden="true"/><Typography variant="subtitle2">California Law research</Typography></Stack>
           <div className="wrap-break-word text-foreground">
                         <MessagePrimitive.Parts>
               {({ part }) => {
@@ -384,17 +266,12 @@ const ChatMessage: FC = () => {
                         : FileSearch;
                   const complete = part.result !== undefined;
                   return (
-                    <details className="research-step research-tool-step group/step" open={!complete}>
-                      <summary className="research-step-summary">
-                        <Icon className="size-3.5 shrink-0 text-muted-foreground" />
-                        <span className="min-w-0 flex-1 truncate">{label}</span>
-                        <span className={`research-step-status ${complete ? "is-complete" : "is-active"}`}>{complete ? "Complete" : "In progress"}</span>
-                        <ChevronDown className="research-step-chevron" />
-                      </summary>
-                      {part.result !== undefined && (
-                        <div className="research-step-detail whitespace-pre-wrap">{typeof part.result === "string" ? part.result : JSON.stringify(part.result)}</div>
-                      )}
-                    </details>
+                    <Accordion disableGutters defaultExpanded={!complete} variant="outlined" sx={{mb:1,"&:before":{display:"none"}}}>
+                      <AccordionSummary expandIcon={<ExpandMoreIcon/>}>
+                        <Stack direction="row" spacing={1} sx={{alignItems:'center',width:"100%",minWidth:0}}><Icon size={17}/><Typography variant="body2" sx={{flex:1,overflowWrap:"anywhere"}}>{label}</Typography><Chip size="small" label={complete?"Complete":"In progress"} color={complete?"default":"primary"}/></Stack>
+                      </AccordionSummary>
+                      {part.result!==undefined&&<AccordionDetails><Typography variant="body2" color="text.secondary" sx={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{typeof part.result==="string"?part.result:JSON.stringify(part.result)}</Typography></AccordionDetails>}
+                    </Accordion>
                   );
                 }
                 return null;
@@ -407,19 +284,19 @@ const ChatMessage: FC = () => {
             </ErrorPrimitive.Root>
           </MessagePrimitive.Error>
           <ActionBarPrimitive.Root className="mt-1.5 -ml-2 flex items-center gap-0.5 opacity-100 transition-opacity">
-            <ActionBarPrimitive.Copy aria-label="Copy answer" className={actionBtnClass}>
+            <ActionBarPrimitive.Copy asChild><IconButton size="small" aria-label="Copy answer">
               <AuiIf condition={(s) => s.message.isCopied}>
                 <CheckIcon width={16} height={16} />
               </AuiIf>
               <AuiIf condition={(s) => !s.message.isCopied}>
                 <CopyIcon width={16} height={16} />
               </AuiIf>
-            </ActionBarPrimitive.Copy>
-            <ActionBarPrimitive.Reload aria-label="Regenerate answer" className={actionBtnClass}>
+            </IconButton></ActionBarPrimitive.Copy>
+            <ActionBarPrimitive.Reload asChild><IconButton size="small" aria-label="Regenerate answer">
               <RefreshCwIcon width={16} height={16} />
-            </ActionBarPrimitive.Reload>
+            </IconButton></ActionBarPrimitive.Reload>
           </ActionBarPrimitive.Root>
-        </div>
+        </Paper>
       </AuiIf>
     </MessagePrimitive.Root>
   );
